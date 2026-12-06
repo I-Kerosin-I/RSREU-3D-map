@@ -8,6 +8,8 @@ import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.domain.campus.CategoryDef;
 import org.rsreu.map.domain.campus.CategoryTaxonomy;
 import org.rsreu.map.domain.campus.Floor;
+import org.rsreu.map.domain.campus.ObjectAttribute;
+import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.domain.campus.SpaceType;
 import org.rsreu.map.domain.campus.SubcategoryDef;
@@ -42,7 +44,7 @@ public class ManifestParser {
         }
 
         try {
-            return parseFullCampus(root);
+            return parseFullCampus(root, parseCategories(root));
         } catch (Exception e) {
             Gdx.app.error("ManifestParser", "Failed to parse full manifest, using stub data: " + e.getMessage(), e);
             return createStubCampus();
@@ -87,13 +89,13 @@ public class ManifestParser {
         return new CategoryTaxonomy(categories);
     }
 
-    private Campus parseFullCampus(JsonValue root) {
+    Campus parseFullCampus(JsonValue root, CategoryTaxonomy taxonomy) {
         List<Building> buildings = new ArrayList<>();
 
         JsonValue buildingsArray = root.get("buildings");
         if (buildingsArray != null) {
             for (JsonValue buildingValue : buildingsArray) {
-                Building building = parseBuilding(buildingValue);
+                Building building = parseBuilding(buildingValue, taxonomy);
                 if (building != null) {
                     buildings.add(building);
                 }
@@ -103,7 +105,7 @@ public class ManifestParser {
         return new Campus(buildings);
     }
 
-    private Building parseBuilding(JsonValue buildingValue) {
+    private Building parseBuilding(JsonValue buildingValue, CategoryTaxonomy taxonomy) {
         String id = buildingValue.getString("id", null);
         String name = buildingValue.getString("name", "Unknown Building");
 
@@ -113,7 +115,7 @@ public class ManifestParser {
         JsonValue floorsArray = buildingValue.get("floors");
         if (floorsArray != null) {
             for (JsonValue floorValue : floorsArray) {
-                Floor floor = parseFloor(floorValue, id);
+                Floor floor = parseFloor(floorValue, id, taxonomy);
                 if (floor != null) {
                     floors.add(floor);
                 }
@@ -123,7 +125,7 @@ public class ManifestParser {
         return new Building(new BuildingId(id), name, floors);
     }
 
-    private Floor parseFloor(JsonValue floorValue, String buildingId) {
+    private Floor parseFloor(JsonValue floorValue, String buildingId, CategoryTaxonomy taxonomy) {
         String id = floorValue.getString("id", null);
         int level = floorValue.getInt("level", 1);
         float heightMeters = (float) floorValue.getFloat("heightMeters", 0f);
@@ -134,7 +136,7 @@ public class ManifestParser {
         JsonValue spacesArray = floorValue.get("spaces");
         if (spacesArray != null) {
             for (JsonValue spaceValue : spacesArray) {
-                Space space = parseSpace(spaceValue, id);
+                Space space = parseSpace(spaceValue, id, taxonomy);
                 if (space != null) {
                     spaces.add(space);
                 }
@@ -144,7 +146,7 @@ public class ManifestParser {
         return new Floor(new FloorId(id), new BuildingId(buildingId), level, heightMeters, spaces);
     }
 
-    private Space parseSpace(JsonValue spaceValue, String floorId) {
+    private Space parseSpace(JsonValue spaceValue, String floorId, CategoryTaxonomy taxonomy) {
         String id = spaceValue.getString("id", null);
         String name = spaceValue.getString("name", "Unknown Space");
         String typeStr = spaceValue.getString("type", "OTHER");
@@ -161,8 +163,83 @@ public class ManifestParser {
 
         SpaceType type = parseSpaceType(typeStr);
 
+        JsonValue savedType = spaceValue.get("objectType");
+        ObjectType objectType = savedType == null ? legacyType(type, category, taxonomy)
+            : new ObjectType(savedType.getString("id"), savedType.getString("name"));
+        List<ObjectAttribute> values = savedType == null
+            ? legacyAttributes(category, subcategory, seats, equipment, attributes, taxonomy)
+            : readObjectAttributes(spaceValue.get("objectAttributes"));
         return new Space(new RoomId(id), name, new FloorId(floorId), type, modelNode, description,
-            category, subcategory, seats, equipment, attributes, edited);
+            category, subcategory, seats, equipment, attributes, edited, objectType, values);
+    }
+
+    private static ObjectType legacyType(SpaceType type, String category, CategoryTaxonomy taxonomy) {
+        if (category == null) return ObjectType.fromLegacy(type);
+        return switch (category) {
+            case "departments", "rooms" -> ObjectType.ROOM;
+            case "wc" -> ObjectType.RESTROOM;
+            case "amphitheater" -> ObjectType.AMPHITHEATER;
+            case "canteen" -> ObjectType.named("Столовая / буфет");
+            case "coffee" -> ObjectType.named("Кофе-автомат");
+            case "lounge" -> ObjectType.named("Лаунж-зона");
+            case "monument" -> ObjectType.named("Памятник");
+            case "open_room" -> ObjectType.named("Открытая аудитория");
+            default -> ObjectType.named(taxonomy.find(category).map(CategoryDef::name).orElse(category));
+        };
+    }
+
+    private static List<ObjectAttribute> legacyAttributes(String category, String subcategory, Integer seats,
+                                                           List<String> equipment, Map<String, String> attributes,
+                                                           CategoryTaxonomy taxonomy) {
+        Map<String, ObjectAttribute> values = new LinkedHashMap<>();
+        if (subcategory != null && !subcategory.isBlank() && category != null) {
+            String name = switch (category) {
+                case "departments" -> ObjectAttribute.DEPARTMENT;
+                case "wc" -> ObjectAttribute.GENDER;
+                default -> "Подкатегория";
+            };
+            String value = taxonomy.find(category).stream().flatMap(def -> def.subcategories().stream())
+                .filter(sub -> sub.id().equals(subcategory)).findFirst().map(SubcategoryDef::name)
+                .orElse(subcategory);
+            if (!"wc".equals(category) || "m".equals(subcategory) || "f".equals(subcategory)) {
+                addLegacyValue(values, name, ObjectAttribute.Kind.ENUM, value);
+            }
+        }
+        if (seats != null) addLegacyValue(values, ObjectAttribute.SEATS, ObjectAttribute.Kind.INTEGER, seats);
+        equipment.stream().filter(item -> !item.isBlank()).forEach(item ->
+            addLegacyValue(values, item, ObjectAttribute.Kind.BOOLEAN, true));
+        attributes.forEach((name, value) -> {
+            if (!value.isBlank()) addLegacyValue(values, name, ObjectAttribute.Kind.ENUM, value);
+        });
+        return List.copyOf(values.values());
+    }
+
+    private static void addLegacyValue(Map<String, ObjectAttribute> values, String name,
+                                       ObjectAttribute.Kind kind, Object value) {
+        ObjectAttribute attribute = new ObjectAttribute(name, kind, value);
+        ObjectAttribute existing = values.get(attribute.key());
+        if (attribute.equals(existing)) return;
+        for (int i = 2; values.containsKey(attribute.key()); i++) {
+            attribute = new ObjectAttribute(name + " (" + i + ")", kind, value);
+        }
+        values.put(attribute.key(), attribute);
+    }
+
+    private static List<ObjectAttribute> readObjectAttributes(JsonValue attributes) {
+        if (attributes == null) return List.of();
+        if (!attributes.isObject()) throw new IllegalArgumentException("Ожидается объект атрибутов");
+        List<ObjectAttribute> values = new ArrayList<>();
+        for (JsonValue value : attributes) {
+            ObjectAttribute attribute = switch (value.type()) {
+                case longValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.INTEGER,
+                    Math.toIntExact(value.asLong()));
+                case booleanValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.BOOLEAN, value.asBoolean());
+                case stringValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.ENUM, value.asString());
+                default -> throw new IllegalArgumentException("Недопустимый вид атрибута: " + value.name);
+            };
+            values.add(attribute);
+        }
+        return List.copyOf(values);
     }
 
     private List<String> parseStringList(JsonValue arrayValue) {

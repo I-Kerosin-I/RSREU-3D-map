@@ -87,7 +87,636 @@
 			{
 				"id": "1",
 				"level": 1,
-				"heightMeters": 0.0
+				"heightMeters": 0.0,
+				"spaces": [
+					{
+						"id": "main_room_001",
+						"name": "а.001",
+						"type": "ROOM",
+						"modelNode": "main_room_001_hitbox"
+					},
+					{
+						"id": "main_room_101",
+						"name": "а.101",
+						"type": "ROOM",
+						"modelNode": "main_room_101_hitbox"
+					},
+					{
+						"id": "main_room_102k",
+						"name": "а.102k",
+						"type": "ROOM",
+						"modelNode": "main_room_102k_hitbox"
+					},
+					{
+						"id": "main_room_102l",
+						"name": "а.102l",
+						"type": "ROOM",
+						"modelNode": "main_room_102l_hitbox"
+					},
+					{
+						"id": "main_room_102m",
+						"name": "а.102m",
+						"type": "ROOM",
+						"modelNode": "main_room_102m_hitbox"
+					},
+					{
+						"id": "main_room_103",
+						"name": "а.103",
+						"type": "ROOM",
+						"modelNode": "main_room_103_hitbox"
+					},
+					{
+						"id": "main_room_104",
+						"name": "а.104",
+						"type": "ROOM",
+						"modelNode": "main_room_104_hitbox"
+					},
+					{
+						"id": "main_room_105",
+						"name": "а.105",
+						"type": "ROOM",
+						"modelNode": "main_room_105_hitbox"
+					},
+					{
+						"id": "main_room_106",
+						"name": "а.106",
+						"type": "ROOM",
+						"modelNode": "main_room_106_hitbox"
+					},
+					{
+						"id": "main_room_106a",
+						"name": "а.106a",
+						"type": "ROOM",
+						"modelNode": "main_room_106a_hitbox",
+						"description": "Учебная лаборатория"
+					},
+					{
+						"id": "main_room_107",
+						"name": "а.107",
+						"type": "ROOM",
+						"modelNode": "main_room_107_hitbox"
+					},
+					{
+						"id": "main_room_108a",
+						"name": "а.108a",
+						"type": "ROOM",
+						"modelNode": "main_room_108a_hitbox"
+					},
+					{
+						"id": "main_room_109",
+						"name": "а.109",
+						"type": "ROOM",
+						"modelNode": "main_room_109_hitbox"
+					},
+					{
+						"id": "main_room_110",
+						"name": "а.110",
+						"type": "ROOM",
+						"modelNode": "main_room_110_hitbox",
+						"description": "Учебный центр"
+					},
+					{
+						"id": "main_room_111",
+						"name": "а.111",
+						"type": "ROOM",
+						"modelNode": "main_room_111_hitbox",
+						"description": "Аудитория"
+					},
+					{
+						"id": "main_room_111a",
+						"name": "а.111a",
+						"type": "ROOM",
+						"modelNode": "main_room_111a_hitbox",
+						"description": "Аудитория"
+					},
+					{
+						"id": "main_room_112",
+						"name": "а.112",
+						"type": "ROOM",
+						"modelNode": "main_room_112_hitbox"
+					},
+					{
+						"id": "main_room_113b",
+						"name": "а.113b",
+						"type": "ROOM",
+						"modelNode": "main_room_113b_hitbox",
+						"description": "ОВР"
+					},
+					{
+						"id": "main_room_114",
+						"name": "а.114",
+						"type": "ROOM",
+						"modelNode": "main_room_114_hitbox"
+					},
+					{
+						"id": "main_room_116",
+						"name": "а.116",
+						"type": "ROOM",
+						"modelNode": "main_room_116_hitbox"
+					},
+					{
+						"id": "main_room_116a",
+						"name": "а.116a",
+						"type": "ROOM",
+						"modelNode": "main_room_116a_hitbox"
+					},
+					{
+						"id": "main_room_117",
+						"name": "а.117",
+						"type": "ROOM",
+						"modelNode": "main_room_117_hitbox"
+					},
+					{
+						"id": "main_room_117a",
+						"name": "а.117a",
+						"type": "ROOM",
+						"modelNode": "main_room_117a_hitbox"
+					},
+					{
+						"id": "main_room_117v",
+						"name": "а.117v",
+						"type": "ROOM",
+						"modelNode": "main_room_117v_hitbox"
+					},
+					{
+						"id": "main_room_118",
+						"name": "а.118",
+						"type": "ROOM",
+						"modelNode": "main_room_118_hitbox"
+					},
+					{
+						"id": "main_room_119",
+						"name": "а.119",
+						"type": "ROOM",
+						"modelNode": "main_room_119_hitbox"
+					},
+					{
+						"id": "main_room_120",
+						"name": "а.120",
+						"type": "ROOM",
+						"modelNode": "main_room_120_hitbox"
+					},
+					{
+						"id": "main_room_121",
+						"name": "а.121",
+						"type": "ROOM",
+						"modelNode": "main_room_121_hitbox"
+					},
+					{
+						"id": "main_room_122",
+						"name": "а.122",
+						"type": "ROOM",
+						"modelNode": "main_room_122_hitbox",
+						"description": "Компьютерный класс кафедры ЭВМ"
+					},
+					{
+						"id": "main_room_122a",
+						"name": "а.122a",
+						"type": "ROOM",
+						"modelNode": "main_room_122a_hitbox",
+						"description": "Серверная"
+					},
+					{
+						"id": "main_room_123",
+						"name": "а.123",
+						"type": "ROOM",
+						"modelNode": "main_room_123_hitbox"
+					},
+					{
+						"id": "main_room_124",
+						"modelNode": "main_room_124_hitbox",
+						"name": "а.124",
+						"type": "ROOM",
+						"description": "ЦДО",
+						"edited": true
+					},
+					{
+						"id": "main_room_125",
+						"name": "а.125",
+						"type": "ROOM",
+						"modelNode": "main_room_125_hitbox"
+					},
+					{
+						"id": "main_room_125a",
+						"name": "а.125a",
+						"type": "ROOM",
+						"modelNode": "main_room_125a_hitbox"
+					},
+					{
+						"id": "main_room_125b_1",
+						"name": "а.125b (1)",
+						"type": "ROOM",
+						"modelNode": "main_room_125b (1)_hitbox"
+					},
+					{
+						"id": "main_room_125b",
+						"name": "а.125b",
+						"type": "ROOM",
+						"modelNode": "main_room_125b_hitbox"
+					},
+					{
+						"id": "main_room_126a",
+						"name": "а.126a",
+						"type": "ROOM",
+						"modelNode": "main_room_126a_hitbox"
+					},
+					{
+						"id": "main_room_127",
+						"name": "а.127",
+						"type": "ROOM",
+						"modelNode": "main_room_127_hitbox"
+					},
+					{
+						"id": "main_room_127a",
+						"name": "а.127a",
+						"type": "ROOM",
+						"modelNode": "main_room_127a_hitbox"
+					},
+					{
+						"id": "main_room_128",
+						"name": "а.128",
+						"type": "ROOM",
+						"modelNode": "main_room_128_hitbox"
+					},
+					{
+						"id": "main_room_129",
+						"name": "а.129",
+						"type": "ROOM",
+						"modelNode": "main_room_129_hitbox"
+					},
+					{
+						"id": "main_room_129a",
+						"name": "а.129a",
+						"type": "ROOM",
+						"modelNode": "main_room_129a_hitbox"
+					},
+					{
+						"id": "main_room_12a",
+						"name": "а.12a",
+						"type": "ROOM",
+						"modelNode": "main_room_12a_hitbox"
+					},
+					{
+						"id": "main_room_130",
+						"name": "а.130",
+						"type": "ROOM",
+						"modelNode": "main_room_130_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_131",
+						"name": "а.131",
+						"type": "ROOM",
+						"modelNode": "main_room_131_hitbox"
+					},
+					{
+						"id": "main_room_132",
+						"name": "а.132",
+						"type": "ROOM",
+						"modelNode": "main_room_132_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_133",
+						"name": "а.133",
+						"type": "ROOM",
+						"modelNode": "main_room_133_hitbox"
+					},
+					{
+						"id": "main_room_134",
+						"name": "а.134",
+						"type": "ROOM",
+						"modelNode": "main_room_134_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_134a",
+						"name": "а.134a",
+						"type": "ROOM",
+						"modelNode": "main_room_134a_hitbox"
+					},
+					{
+						"id": "main_room_135",
+						"name": "а.135",
+						"type": "ROOM",
+						"modelNode": "main_room_135_hitbox"
+					},
+					{
+						"id": "main_room_135a",
+						"name": "а.135a",
+						"type": "ROOM",
+						"modelNode": "main_room_135a_hitbox"
+					},
+					{
+						"id": "main_room_136",
+						"name": "а.136",
+						"type": "ROOM",
+						"modelNode": "main_room_136_hitbox",
+						"description": "Кафедра физического воспитания"
+					},
+					{
+						"id": "main_room_139",
+						"name": "а.139",
+						"type": "ROOM",
+						"modelNode": "main_room_139_hitbox"
+					},
+					{
+						"id": "main_room_139a",
+						"name": "а.139a",
+						"type": "ROOM",
+						"modelNode": "main_room_139a_hitbox"
+					},
+					{
+						"id": "main_room_145",
+						"name": "а.145",
+						"type": "ROOM",
+						"modelNode": "main_room_145_hitbox"
+					},
+					{
+						"id": "main_room_147",
+						"name": "а.147",
+						"type": "ROOM",
+						"modelNode": "main_room_147_hitbox"
+					},
+					{
+						"id": "main_room_149",
+						"name": "а.149",
+						"type": "ROOM",
+						"modelNode": "main_room_149_hitbox"
+					},
+					{
+						"id": "main_room_151",
+						"name": "а.151",
+						"type": "ROOM",
+						"modelNode": "main_room_151_hitbox"
+					},
+					{
+						"id": "main_room_151b",
+						"name": "а.151b",
+						"type": "ROOM",
+						"modelNode": "main_room_151b_hitbox"
+					},
+					{
+						"id": "main_room_153",
+						"name": "а.153",
+						"type": "ROOM",
+						"modelNode": "main_room_153_hitbox"
+					},
+					{
+						"id": "main_room_153a",
+						"name": "а.153a",
+						"type": "ROOM",
+						"modelNode": "main_room_153a_hitbox"
+					},
+					{
+						"id": "main_room_153b",
+						"name": "а.153b",
+						"type": "ROOM",
+						"modelNode": "main_room_153b_hitbox"
+					},
+					{
+						"id": "main_room_155",
+						"name": "а.155",
+						"type": "ROOM",
+						"modelNode": "main_room_155_hitbox"
+					},
+					{
+						"id": "main_room_155a",
+						"name": "а.155a",
+						"type": "ROOM",
+						"modelNode": "main_room_155a_hitbox"
+					},
+					{
+						"id": "main_room_157a",
+						"name": "а.157a",
+						"type": "ROOM",
+						"modelNode": "main_room_157a_hitbox",
+						"description": "Аудитория кафедры САПР ВС"
+					},
+					{
+						"id": "main_room_157b",
+						"name": "а.157b",
+						"type": "ROOM",
+						"modelNode": "main_room_157b_hitbox"
+					},
+					{
+						"id": "main_room_1Archive1",
+						"name": "Архив (2)",
+						"type": "OTHER",
+						"modelNode": "main_room_1Archive1_hitbox"
+					},
+					{
+						"id": "main_room_1Archive",
+						"name": "Архив",
+						"type": "OTHER",
+						"modelNode": "main_room_1Archive_hitbox"
+					},
+					{
+						"id": "main_room_1buffet_1L",
+						"name": "Буфет (левое крыло)",
+						"type": "OTHER",
+						"modelNode": "main_room_1buffet_1L_hitbox",
+						"category": "canteen"
+					},
+					{
+						"id": "main_room_1buffet_c",
+						"name": "Буфет (центр)",
+						"type": "OTHER",
+						"modelNode": "main_room_1buffet_c_hitbox",
+						"category": "canteen"
+					},
+					{
+						"id": "main_room_1copy_center",
+						"name": "Копировальный центр",
+						"type": "OTHER",
+						"modelNode": "main_room_1copy_center_hitbox"
+					},
+					{
+						"id": "main_room_1estimate",
+						"name": "Сметный отдел",
+						"type": "OTHER",
+						"modelNode": "main_room_1estimate_hitbox"
+					},
+					{
+						"id": "main_room_1gym",
+						"name": "Спортивный зал",
+						"type": "OTHER",
+						"modelNode": "main_room_1gym_hitbox"
+					},
+					{
+						"id": "main_room_1head_of_department",
+						"name": "Кабинет руководителя подразделения",
+						"type": "OTHER",
+						"modelNode": "main_room_1head_of_department_hitbox"
+					},
+					{
+						"id": "main_room_1head_of_security_department",
+						"name": "Кабинет начальника отдела охраны",
+						"type": "OTHER",
+						"modelNode": "main_room_1head_of_security_department_hitbox"
+					},
+					{
+						"id": "main_room_1kassa",
+						"name": "Касса",
+						"type": "OTHER",
+						"modelNode": "main_room_1kassa_hitbox"
+					},
+					{
+						"id": "main_room_1Locker_F1",
+						"name": "Женская раздевалка (2)",
+						"type": "OTHER",
+						"modelNode": "main_room_1Locker_F1_hitbox"
+					},
+					{
+						"id": "main_room_1Locker_F",
+						"name": "Женская раздевалка",
+						"type": "OTHER",
+						"modelNode": "main_room_1Locker_F_hitbox"
+					},
+					{
+						"id": "main_room_1Locker_M",
+						"name": "Мужская раздевалка",
+						"type": "OTHER",
+						"modelNode": "main_room_1Locker_M_hitbox"
+					},
+					{
+						"id": "main_room_1medical",
+						"name": "Медпункт",
+						"type": "OTHER",
+						"modelNode": "main_room_1medical_hitbox"
+					},
+					{
+						"id": "main_room_1pomeshenie_SAPR_VS",
+						"name": "Помещение кафедры САПР ВС",
+						"type": "OTHER",
+						"modelNode": "main_room_1pomeshenie_SAPR_VS_hitbox",
+						"category": "departments",
+						"subcategory": "sapr_vs"
+					},
+					{
+						"id": "main_room_1SAPR_VS",
+						"name": "Кафедра САПР ВС",
+						"type": "OTHER",
+						"modelNode": "main_room_1SAPR_VS_hitbox",
+						"category": "departments",
+						"subcategory": "sapr_vs"
+					},
+					{
+						"id": "main_room_1secretary_of_the_rectors_council",
+						"name": "Секретарь совета ректора",
+						"type": "OTHER",
+						"modelNode": "main_room_1secretary_of_the_rectors_council_hitbox"
+					},
+					{
+						"id": "main_room_1security",
+						"name": "Охрана",
+						"type": "OTHER",
+						"modelNode": "main_room_1security_hitbox"
+					},
+					{
+						"id": "main_room_1Shower_F1",
+						"name": "Женская душевая (2)",
+						"type": "OTHER",
+						"modelNode": "main_room_1Shower_F1_hitbox"
+					},
+					{
+						"id": "main_room_1Shower_F",
+						"name": "Женская душевая",
+						"type": "OTHER",
+						"modelNode": "main_room_1Shower_F_hitbox"
+					},
+					{
+						"id": "main_room_1Shower_M",
+						"name": "Мужская душевая",
+						"type": "OTHER",
+						"modelNode": "main_room_1Shower_M_hitbox"
+					},
+					{
+						"id": "main_room_1telecom_department",
+						"name": "Отдел связи",
+						"type": "OTHER",
+						"modelNode": "main_room_1telecom_department_hitbox"
+					},
+					{
+						"id": "main_room_1telecommunications_department",
+						"name": "Отдел телекоммуникаций",
+						"type": "OTHER",
+						"modelNode": "main_room_1telecommunications_department_hitbox"
+					},
+					{
+						"id": "main_room_1wardrobe_l",
+						"name": "Гардероб (левый)",
+						"type": "OTHER",
+						"modelNode": "main_room_1wardrobe_l_hitbox"
+					},
+					{
+						"id": "main_room_1wardrobe_r",
+						"name": "Гардероб (правый)",
+						"type": "OTHER",
+						"modelNode": "main_room_1wardrobe_r_hitbox"
+					},
+					{
+						"id": "main_room_1WC_F0",
+						"name": "WC (Ж)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_1WC_F0_hitbox",
+						"category": "wc",
+						"subcategory": "f"
+					},
+					{
+						"id": "main_room_1WC_F1",
+						"name": "WC (Ж)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_1WC_F1_hitbox",
+						"category": "wc",
+						"subcategory": "f"
+					},
+					{
+						"id": "main_room_1WC_F4",
+						"name": "WC (Ж)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_1WC_F4_hitbox",
+						"category": "wc",
+						"subcategory": "f"
+					},
+					{
+						"id": "main_room_1WC_M0",
+						"name": "WC (М)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_1WC_M0_hitbox",
+						"category": "wc",
+						"subcategory": "m"
+					},
+					{
+						"id": "main_room_1WC_M3",
+						"name": "WC (М)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_1WC_M3_hitbox",
+						"category": "wc",
+						"subcategory": "m"
+					},
+					{
+						"id": "main_room_1WC_M4",
+						"name": "WC (М)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_1WC_M4_hitbox",
+						"category": "wc",
+						"subcategory": "m"
+					},
+					{
+						"id": "main_room_1WC_X0",
+						"name": "WC",
+						"type": "RESTROOM",
+						"modelNode": "main_room_1WC_X0_hitbox",
+						"category": "wc"
+					},
+					{
+						"id": "main_room_boiler",
+						"name": "Котельная",
+						"type": "OTHER",
+						"modelNode": "main_room_boiler_hitbox"
+					}
+				]
 			},
 			{
 				"id": "2",
@@ -103,6 +732,654 @@
 						"category": "departments",
 						"subcategory": "evm",
 						"edited": true
+					},
+					{
+						"id": "main_room_201",
+						"name": "а.201",
+						"type": "ROOM",
+						"modelNode": "main_room_201_hitbox"
+					},
+					{
+						"id": "main_room_202",
+						"name": "а.202",
+						"type": "ROOM",
+						"modelNode": "main_room_202_hitbox"
+					},
+					{
+						"id": "main_room_203a",
+						"name": "а.203a",
+						"type": "ROOM",
+						"modelNode": "main_room_203a_hitbox"
+					},
+					{
+						"id": "main_room_203b",
+						"name": "а.203b",
+						"type": "ROOM",
+						"modelNode": "main_room_203b_hitbox"
+					},
+					{
+						"id": "main_room_204",
+						"name": "а.204",
+						"type": "ROOM",
+						"modelNode": "main_room_204_hitbox"
+					},
+					{
+						"id": "main_room_204a",
+						"name": "а.204a",
+						"type": "ROOM",
+						"modelNode": "main_room_204a_hitbox"
+					},
+					{
+						"id": "main_room_206-1",
+						"name": "а.206-1",
+						"type": "ROOM",
+						"modelNode": "main_room_206-1_hitbox"
+					},
+					{
+						"id": "main_room_206-2",
+						"name": "а.206-2",
+						"type": "ROOM",
+						"modelNode": "main_room_206-2_hitbox"
+					},
+					{
+						"id": "main_room_206-3",
+						"name": "а.206-3",
+						"type": "ROOM",
+						"modelNode": "main_room_206-3_hitbox"
+					},
+					{
+						"id": "main_room_206-4",
+						"name": "а.206-4",
+						"type": "ROOM",
+						"modelNode": "main_room_206-4_hitbox"
+					},
+					{
+						"id": "main_room_206",
+						"name": "а.206",
+						"type": "ROOM",
+						"modelNode": "main_room_206_hitbox"
+					},
+					{
+						"id": "main_room_207",
+						"name": "а.207",
+						"type": "ROOM",
+						"modelNode": "main_room_207_hitbox",
+						"description": "Кабинет заведующего кафедрой ЭВМ"
+					},
+					{
+						"id": "main_room_207a",
+						"name": "а.207a",
+						"type": "ROOM",
+						"modelNode": "main_room_207a_hitbox"
+					},
+					{
+						"id": "main_room_208",
+						"name": "а.208",
+						"type": "ROOM",
+						"modelNode": "main_room_208_hitbox",
+						"description": "НИИ «Фотон»"
+					},
+					{
+						"id": "main_room_208a",
+						"name": "а.208a",
+						"type": "ROOM",
+						"modelNode": "main_room_208a_hitbox",
+						"description": "НИИ «Фотон»"
+					},
+					{
+						"id": "main_room_208b",
+						"name": "а.208b",
+						"type": "ROOM",
+						"modelNode": "main_room_208b_hitbox"
+					},
+					{
+						"id": "main_room_209",
+						"name": "а.209",
+						"type": "ROOM",
+						"modelNode": "main_room_209_hitbox",
+						"description": "Лаборатория кафедры ЭВМ"
+					},
+					{
+						"id": "main_room_209a",
+						"name": "а.209a",
+						"type": "ROOM",
+						"modelNode": "main_room_209a_hitbox",
+						"description": "Кафедра ЭВМ"
+					},
+					{
+						"id": "main_room_211",
+						"name": "а.211",
+						"type": "ROOM",
+						"modelNode": "main_room_211_hitbox"
+					},
+					{
+						"id": "main_room_211a",
+						"name": "а.211a",
+						"type": "ROOM",
+						"modelNode": "main_room_211a_hitbox"
+					},
+					{
+						"id": "main_room_212",
+						"modelNode": "main_room_212_hitbox",
+						"name": "а.212",
+						"type": "ROOM",
+						"description": "Преподавательская кафедры ЭВМ",
+						"category": "departments",
+						"subcategory": "evm",
+						"edited": true
+					},
+					{
+						"id": "main_room_213",
+						"name": "а.213",
+						"type": "ROOM",
+						"modelNode": "main_room_213_hitbox",
+						"description": "Кафедра АИТП"
+					},
+					{
+						"id": "main_room_213a",
+						"name": "а.213a",
+						"type": "ROOM",
+						"modelNode": "main_room_213a_hitbox",
+						"description": "Лаборатория кафедры АИТП"
+					},
+					{
+						"id": "main_room_214",
+						"type": "ROOM",
+						"modelNode": "main_room_214_hitbox",
+						"name": "а.214",
+						"description": "Преподавательская кафедры ЭВМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭВМ"
+						},
+						"edited": true
+					},
+					{
+						"id": "main_room_215",
+						"name": "а.215",
+						"type": "ROOM",
+						"modelNode": "main_room_215_hitbox"
+					},
+					{
+						"id": "main_room_217",
+						"name": "а.217",
+						"type": "ROOM",
+						"modelNode": "main_room_217_hitbox",
+						"description": "Бухгалтерия"
+					},
+					{
+						"id": "main_room_218",
+						"name": "а.218",
+						"type": "ROOM",
+						"modelNode": "main_room_218_hitbox",
+						"description": "Лаборатория кафедры ИБ"
+					},
+					{
+						"id": "main_room_219",
+						"name": "а.219",
+						"type": "ROOM",
+						"modelNode": "main_room_219_hitbox"
+					},
+					{
+						"id": "main_room_219a",
+						"name": "а.219a",
+						"type": "ROOM",
+						"modelNode": "main_room_219a_hitbox"
+					},
+					{
+						"id": "main_room_220",
+						"name": "а.220",
+						"type": "ROOM",
+						"modelNode": "main_room_220_hitbox"
+					},
+					{
+						"id": "main_room_221",
+						"name": "а.221",
+						"type": "ROOM",
+						"modelNode": "main_room_221_hitbox"
+					},
+					{
+						"id": "main_room_224",
+						"name": "а.224",
+						"type": "ROOM",
+						"modelNode": "main_room_224_hitbox",
+						"description": "Деканат ФАИ"
+					},
+					{
+						"id": "main_room_225a",
+						"name": "а.225a",
+						"type": "ROOM",
+						"modelNode": "main_room_225a_hitbox"
+					},
+					{
+						"id": "main_room_225b",
+						"name": "а.225b",
+						"type": "ROOM",
+						"modelNode": "main_room_225b_hitbox"
+					},
+					{
+						"id": "main_room_225v",
+						"name": "а.225v",
+						"type": "ROOM",
+						"modelNode": "main_room_225v_hitbox"
+					},
+					{
+						"id": "main_room_226",
+						"name": "а.226",
+						"type": "ROOM",
+						"modelNode": "main_room_226_hitbox",
+						"description": "Деканат ФЭ"
+					},
+					{
+						"id": "main_room_228",
+						"name": "а.228",
+						"type": "ROOM",
+						"modelNode": "main_room_228_hitbox"
+					},
+					{
+						"id": "main_room_228a",
+						"name": "а.228a",
+						"type": "ROOM",
+						"modelNode": "main_room_228a_hitbox"
+					},
+					{
+						"id": "main_room_228b",
+						"name": "а.228b",
+						"type": "ROOM",
+						"modelNode": "main_room_228b_hitbox",
+						"description": "Учебный отдел"
+					},
+					{
+						"id": "main_room_229",
+						"name": "а.229",
+						"type": "ROOM",
+						"modelNode": "main_room_229_hitbox"
+					},
+					{
+						"id": "main_room_229a",
+						"name": "а.229a",
+						"type": "ROOM",
+						"modelNode": "main_room_229a_hitbox"
+					},
+					{
+						"id": "main_room_230",
+						"name": "а.230",
+						"type": "ROOM",
+						"modelNode": "main_room_230_hitbox"
+					},
+					{
+						"id": "main_room_231",
+						"name": "а.231",
+						"type": "ROOM",
+						"modelNode": "main_room_231_hitbox"
+					},
+					{
+						"id": "main_room_232",
+						"name": "а.232",
+						"type": "ROOM",
+						"modelNode": "main_room_232_hitbox"
+					},
+					{
+						"id": "main_room_233",
+						"name": "а.233",
+						"type": "ROOM",
+						"modelNode": "main_room_233_hitbox"
+					},
+					{
+						"id": "main_room_234",
+						"name": "а.234",
+						"type": "ROOM",
+						"modelNode": "main_room_234_hitbox"
+					},
+					{
+						"id": "main_room_235",
+						"name": "а.235",
+						"type": "ROOM",
+						"modelNode": "main_room_235_hitbox"
+					},
+					{
+						"id": "main_room_236",
+						"name": "а.236",
+						"type": "ROOM",
+						"modelNode": "main_room_236_hitbox"
+					},
+					{
+						"id": "main_room_237",
+						"name": "а.237",
+						"type": "ROOM",
+						"modelNode": "main_room_237_hitbox"
+					},
+					{
+						"id": "main_room_238",
+						"name": "а.238",
+						"type": "ROOM",
+						"modelNode": "main_room_238_hitbox"
+					},
+					{
+						"id": "main_room_240",
+						"name": "а.240",
+						"type": "ROOM",
+						"modelNode": "main_room_240_hitbox"
+					},
+					{
+						"id": "main_room_241",
+						"name": "а.241",
+						"type": "ROOM",
+						"modelNode": "main_room_241_hitbox"
+					},
+					{
+						"id": "main_room_243",
+						"name": "а.243",
+						"type": "ROOM",
+						"modelNode": "main_room_243_hitbox"
+					},
+					{
+						"id": "main_room_244",
+						"name": "а.244",
+						"type": "ROOM",
+						"modelNode": "main_room_244_hitbox"
+					},
+					{
+						"id": "main_room_245",
+						"name": "а.245",
+						"type": "ROOM",
+						"modelNode": "main_room_245_hitbox",
+						"description": "Отдел документационного обеспечения"
+					},
+					{
+						"id": "main_room_246",
+						"name": "а.246",
+						"type": "ROOM",
+						"modelNode": "main_room_246_hitbox",
+						"description": "Научный отдел"
+					},
+					{
+						"id": "main_room_247",
+						"name": "а.247",
+						"type": "ROOM",
+						"modelNode": "main_room_247_hitbox",
+						"description": "ФЭУ"
+					},
+					{
+						"id": "main_room_248",
+						"name": "а.248",
+						"type": "ROOM",
+						"modelNode": "main_room_248_hitbox",
+						"description": "Госприёмка"
+					},
+					{
+						"id": "main_room_249",
+						"name": "а.249",
+						"type": "ROOM",
+						"modelNode": "main_room_249_hitbox",
+						"description": "Отдел кадров сотрудников"
+					},
+					{
+						"id": "main_room_249a",
+						"name": "а.249a",
+						"type": "ROOM",
+						"modelNode": "main_room_249a_hitbox",
+						"description": "Правовое управление"
+					},
+					{
+						"id": "main_room_250",
+						"name": "а.250",
+						"type": "ROOM",
+						"modelNode": "main_room_250_hitbox",
+						"description": "Центр новых информационных технологий"
+					},
+					{
+						"id": "main_room_251",
+						"name": "а.251",
+						"type": "ROOM",
+						"modelNode": "main_room_251_hitbox",
+						"description": "Отдел кадров студентов"
+					},
+					{
+						"id": "main_room_252",
+						"name": "а.252",
+						"type": "ROOM",
+						"modelNode": "main_room_252_hitbox",
+						"description": "Учебная лаборатория АСУ"
+					},
+					{
+						"id": "main_room_254",
+						"name": "а.254",
+						"type": "ROOM",
+						"modelNode": "main_room_254_hitbox",
+						"description": "Учебная аудитория АСУ"
+					},
+					{
+						"id": "main_room_255",
+						"name": "а.255",
+						"type": "ROOM",
+						"modelNode": "main_room_255_hitbox",
+						"description": "Кабинет начальника управления кадров"
+					},
+					{
+						"id": "main_room_256",
+						"name": "а.256",
+						"type": "ROOM",
+						"modelNode": "main_room_256_hitbox",
+						"description": "Лаборатория кафедры О и ЭФ"
+					},
+					{
+						"id": "main_room_256a",
+						"name": "а.256a",
+						"type": "ROOM",
+						"modelNode": "main_room_256a_hitbox",
+						"description": "Лаборатория кафедры О и ЭФ"
+					},
+					{
+						"id": "main_room_257",
+						"name": "а.257",
+						"type": "ROOM",
+						"modelNode": "main_room_257_hitbox",
+						"description": "Деканат вечернего факультета"
+					},
+					{
+						"id": "main_room_258",
+						"name": "а.258",
+						"type": "ROOM",
+						"modelNode": "main_room_258_hitbox"
+					},
+					{
+						"id": "main_room_260",
+						"name": "а.260",
+						"type": "ROOM",
+						"modelNode": "main_room_260_hitbox",
+						"description": "Лаборатория прикладной механики"
+					},
+					{
+						"id": "main_room_261",
+						"name": "а.261",
+						"type": "ROOM",
+						"modelNode": "main_room_261_hitbox"
+					},
+					{
+						"id": "main_room_261a",
+						"name": "а.261a",
+						"type": "ROOM",
+						"modelNode": "main_room_261a_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_262",
+						"name": "а.262",
+						"type": "ROOM",
+						"modelNode": "main_room_262_hitbox",
+						"description": "Профком студентов"
+					},
+					{
+						"id": "main_room_262a",
+						"name": "а.262a",
+						"type": "ROOM",
+						"modelNode": "main_room_262a_hitbox"
+					},
+					{
+						"id": "main_room_263",
+						"name": "а.263",
+						"type": "ROOM",
+						"modelNode": "main_room_263_hitbox"
+					},
+					{
+						"id": "main_room_264",
+						"name": "а.264",
+						"type": "ROOM",
+						"modelNode": "main_room_264_hitbox"
+					},
+					{
+						"id": "main_room_265",
+						"name": "а.265",
+						"type": "ROOM",
+						"modelNode": "main_room_265_hitbox",
+						"description": "Кафедра ТПМ"
+					},
+					{
+						"id": "main_room_266",
+						"name": "а.266",
+						"type": "ROOM",
+						"modelNode": "main_room_266_hitbox",
+						"description": "Учебная лаборатория кафедры ТПМ"
+					},
+					{
+						"id": "main_room_267",
+						"name": "а.267",
+						"type": "ROOM",
+						"modelNode": "main_room_267_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_268",
+						"name": "а.268",
+						"type": "ROOM",
+						"modelNode": "main_room_268_hitbox",
+						"description": "Учебная лаборатория кафедры САПР ВС"
+					},
+					{
+						"id": "main_room_270",
+						"name": "а.270",
+						"type": "ROOM",
+						"modelNode": "main_room_270_hitbox"
+					},
+					{
+						"id": "main_room_2Director_Postgraduate_Master",
+						"name": "Кабинет директора аспирантуры и магистратуры",
+						"type": "OTHER",
+						"modelNode": "main_room_2Director_Postgraduate_Master_hitbox"
+					},
+					{
+						"id": "main_room_2electric_2",
+						"name": "Электрощитовая (2)",
+						"type": "OTHER",
+						"modelNode": "main_room_2electric_2_hitbox"
+					},
+					{
+						"id": "main_room_2electric",
+						"name": "Электрощитовая",
+						"type": "OTHER",
+						"modelNode": "main_room_2electric_hitbox"
+					},
+					{
+						"id": "main_room_2kladovaya_0",
+						"name": "Кладовая (2)",
+						"type": "OTHER",
+						"modelNode": "main_room_2kladovaya_0_hitbox"
+					},
+					{
+						"id": "main_room_2kladovaya",
+						"name": "Кладовая",
+						"type": "OTHER",
+						"modelNode": "main_room_2kladovaya_hitbox"
+					},
+					{
+						"id": "main_room_2podsobka",
+						"name": "Подсобное помещение",
+						"type": "OTHER",
+						"modelNode": "main_room_2podsobka_hitbox"
+					},
+					{
+						"id": "main_room_2Prepod_Vpm_0",
+						"name": "Преподавательская кафедры ВПМ (2)",
+						"type": "OTHER",
+						"modelNode": "main_room_2Prepod_Vpm_0_hitbox"
+					},
+					{
+						"id": "main_room_2Prepod_VPM",
+						"name": "Преподавательская кафедры ВПМ",
+						"type": "OTHER",
+						"modelNode": "main_room_2Prepod_VPM_hitbox"
+					},
+					{
+						"id": "main_room_2secretar_vpm",
+						"name": "Секретарь кафедры ВПМ",
+						"type": "OTHER",
+						"modelNode": "main_room_2secretar_vpm_hitbox"
+					},
+					{
+						"id": "main_room_2sluzhebnoe_vpm",
+						"name": "Служебное помещение кафедры ВПМ",
+						"type": "OTHER",
+						"modelNode": "main_room_2sluzhebnoe_vpm_hitbox"
+					},
+					{
+						"id": "main_room_2TCO",
+						"name": "Помещение ТСО",
+						"type": "OTHER",
+						"modelNode": "main_room_2TCO_hitbox"
+					},
+					{
+						"id": "main_room_2VPM_SVC",
+						"name": "Помещение ВПМ / СВЦ",
+						"type": "OTHER",
+						"modelNode": "main_room_2VPM_SVC_hitbox"
+					},
+					{
+						"id": "main_room_2WC_F3_0",
+						"name": "WC (Ж)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_2WC_F3_0_hitbox",
+						"category": "wc",
+						"subcategory": "f"
+					},
+					{
+						"id": "main_room_2WC_F3",
+						"modelNode": "main_room_2WC_F3_hitbox",
+						"type": "RESTROOM",
+						"name": "WC (Ж)",
+						"description": "",
+						"objectType": {
+							"id": "wc",
+							"name": "WC"
+						},
+						"objectAttributes": {
+							"Пол": "Ж"
+						},
+						"edited": true
+					},
+					{
+						"id": "main_room_2WC_M2",
+						"name": "WC (М)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_2WC_M2_hitbox",
+						"category": "wc",
+						"subcategory": "m"
+					},
+					{
+						"id": "main_room_2WC_A1",
+						"name": "WC",
+						"type": "RESTROOM",
+						"modelNode": "main_room_2WC_А1_hitbox",
+						"category": "wc"
+					},
+					{
+						"id": "main_room_Body406",
+						"name": "Помещение 406 (2-й этаж)",
+						"type": "OTHER",
+						"modelNode": "main_room_Body406_hitbox"
 					}
 				]
 			},
@@ -142,12 +1419,6 @@
 						"modelNode": "main_room_306_hitbox"
 					},
 					{
-						"id": "main_room_307",
-						"name": "а.307",
-						"type": "ROOM",
-						"modelNode": "main_room_307_hitbox"
-					},
-					{
 						"id": "main_room_307a",
 						"name": "а.307a",
 						"type": "ROOM",
@@ -155,9 +1426,13 @@
 					},
 					{
 						"id": "main_room_308",
+						"modelNode": "main_room_308_hitbox",
 						"name": "а.308",
 						"type": "ROOM",
-						"modelNode": "main_room_308_hitbox"
+						"description": "Аудитория русского языка",
+						"category": "departments",
+						"subcategory": "ИНЯЗ",
+						"edited": true
 					},
 					{
 						"id": "main_room_309",
@@ -175,7 +1450,8 @@
 						"id": "main_room_310",
 						"name": "а.310",
 						"type": "ROOM",
-						"modelNode": "main_room_310_hitbox"
+						"modelNode": "main_room_310_hitbox",
+						"description": "Аудитория русского языка"
 					},
 					{
 						"id": "main_room_311",
@@ -193,19 +1469,15 @@
 						"id": "main_room_313",
 						"name": "а.313",
 						"type": "ROOM",
-						"modelNode": "main_room_313_hitbox"
+						"modelNode": "main_room_313_hitbox",
+						"description": "Кафедра ХТ"
 					},
 					{
 						"id": "main_room_313a",
 						"name": "а.313a",
 						"type": "ROOM",
-						"modelNode": "main_room_313a_hitbox"
-					},
-					{
-						"id": "main_room_313b",
-						"name": "а.313b",
-						"type": "ROOM",
-						"modelNode": "main_room_313b_hitbox"
+						"modelNode": "main_room_313a_hitbox",
+						"description": "Преподавательская кафедры ГМКУ"
 					},
 					{
 						"id": "main_room_314",
@@ -217,7 +1489,8 @@
 						"id": "main_room_315",
 						"name": "а.315",
 						"type": "ROOM",
-						"modelNode": "main_room_315_hitbox"
+						"modelNode": "main_room_315_hitbox",
+						"description": "Химическая лаборатория"
 					},
 					{
 						"id": "main_room_316",
@@ -229,7 +1502,8 @@
 						"id": "main_room_317",
 						"name": "а.317",
 						"type": "ROOM",
-						"modelNode": "main_room_317_hitbox"
+						"modelNode": "main_room_317_hitbox",
+						"description": "Лаборатория"
 					},
 					{
 						"id": "main_room_318",
@@ -241,7 +1515,8 @@
 						"id": "main_room_319",
 						"name": "а.319",
 						"type": "ROOM",
-						"modelNode": "main_room_319_hitbox"
+						"modelNode": "main_room_319_hitbox",
+						"description": "Аудитория"
 					},
 					{
 						"id": "main_room_320",
@@ -256,7 +1531,8 @@
 						"id": "main_room_321",
 						"name": "а.321",
 						"type": "ROOM",
-						"modelNode": "main_room_321_hitbox"
+						"modelNode": "main_room_321_hitbox",
+						"description": "Учебная аудитория"
 					},
 					{
 						"id": "main_room_322",
@@ -268,37 +1544,43 @@
 						"id": "main_room_323",
 						"name": "а.323",
 						"type": "ROOM",
-						"modelNode": "main_room_323_hitbox"
+						"modelNode": "main_room_323_hitbox",
+						"description": "Учебная лаборатория"
 					},
 					{
 						"id": "main_room_325",
 						"name": "а.325",
 						"type": "ROOM",
-						"modelNode": "main_room_325_hitbox"
+						"modelNode": "main_room_325_hitbox",
+						"description": "Лаборатория кафедры ИИБМТ"
 					},
 					{
 						"id": "main_room_326",
 						"name": "а.326",
 						"type": "ROOM",
-						"modelNode": "main_room_326_hitbox"
+						"modelNode": "main_room_326_hitbox",
+						"description": "Химическая лаборатория"
 					},
 					{
 						"id": "main_room_327",
 						"name": "а.327",
 						"type": "ROOM",
-						"modelNode": "main_room_327_hitbox"
+						"modelNode": "main_room_327_hitbox",
+						"description": "Лаборатория кафедры ИИБМТ"
 					},
 					{
 						"id": "main_room_328",
 						"name": "а.328",
 						"type": "ROOM",
-						"modelNode": "main_room_328_hitbox"
+						"modelNode": "main_room_328_hitbox",
+						"description": "Лаборатория кафедры ХТ"
 					},
 					{
 						"id": "main_room_329",
 						"name": "а.329",
 						"type": "ROOM",
-						"modelNode": "main_room_329_hitbox"
+						"modelNode": "main_room_329_hitbox",
+						"description": "Кафедра ИИБМТ"
 					},
 					{
 						"id": "main_room_331",
@@ -316,31 +1598,36 @@
 						"id": "main_room_333",
 						"name": "а.333",
 						"type": "ROOM",
-						"modelNode": "main_room_333_hitbox"
+						"modelNode": "main_room_333_hitbox",
+						"description": "Учебная аудитория"
 					},
 					{
 						"id": "main_room_334",
 						"name": "а.334",
 						"type": "ROOM",
-						"modelNode": "main_room_334_hitbox"
+						"modelNode": "main_room_334_hitbox",
+						"description": "Чертёжный зал"
 					},
 					{
 						"id": "main_room_335",
 						"name": "а.335",
 						"type": "ROOM",
-						"modelNode": "main_room_335_hitbox"
+						"modelNode": "main_room_335_hitbox",
+						"description": "Кафедра ИТГД"
 					},
 					{
 						"id": "main_room_336",
 						"name": "а.336",
 						"type": "ROOM",
-						"modelNode": "main_room_336_hitbox"
+						"modelNode": "main_room_336_hitbox",
+						"description": "Преподавательская"
 					},
 					{
 						"id": "main_room_337",
 						"name": "а.337",
 						"type": "ROOM",
-						"modelNode": "main_room_337_hitbox"
+						"modelNode": "main_room_337_hitbox",
+						"description": "Учебная аудитория"
 					},
 					{
 						"id": "main_room_338",
@@ -358,7 +1645,8 @@
 						"id": "main_room_339a",
 						"name": "а.339a",
 						"type": "ROOM",
-						"modelNode": "main_room_339a_hitbox"
+						"modelNode": "main_room_339a_hitbox",
+						"description": "Кабинет проректора по РБ"
 					},
 					{
 						"id": "main_room_340",
@@ -370,13 +1658,8 @@
 						"id": "main_room_341",
 						"name": "а.341",
 						"type": "ROOM",
-						"modelNode": "main_room_341_hitbox"
-					},
-					{
-						"id": "main_room_341_1",
-						"name": "а.341-1",
-						"type": "ROOM",
-						"modelNode": "main_room_341_1_hitbox"
+						"modelNode": "main_room_341_hitbox",
+						"description": "Лаборатория кафедры МНЭЛ"
 					},
 					{
 						"id": "main_room_342",
@@ -388,7 +1671,8 @@
 						"id": "main_room_343",
 						"name": "а.343",
 						"type": "ROOM",
-						"modelNode": "main_room_343_hitbox"
+						"modelNode": "main_room_343_hitbox",
+						"description": "Кафедра МНЭЛ"
 					},
 					{
 						"id": "main_room_344",
@@ -404,7 +1688,8 @@
 						"id": "main_room_345",
 						"name": "а.345",
 						"type": "ROOM",
-						"modelNode": "main_room_345_hitbox"
+						"modelNode": "main_room_345_hitbox",
+						"description": "Лаборатория кафедры О и ЭФ"
 					},
 					{
 						"id": "main_room_346",
@@ -419,7 +1704,8 @@
 						"id": "main_room_347",
 						"name": "а.347",
 						"type": "ROOM",
-						"modelNode": "main_room_347_hitbox"
+						"modelNode": "main_room_347_hitbox",
+						"description": "Лаборатория кафедры О и ЭФ"
 					},
 					{
 						"id": "main_room_348",
@@ -431,37 +1717,43 @@
 						"id": "main_room_349",
 						"name": "а.349",
 						"type": "ROOM",
-						"modelNode": "main_room_349_hitbox"
+						"modelNode": "main_room_349_hitbox",
+						"description": "Лаборатория кафедры О и ЭФ"
 					},
 					{
-						"id": "main_room_349a",
+						"id": "main_room_349a_sklad",
 						"name": "а.349a",
 						"type": "ROOM",
-						"modelNode": "main_room_349a_hitbox"
+						"modelNode": "main_room_349a sklad_hitbox",
+						"description": "Кладовая"
 					},
 					{
 						"id": "main_room_350",
 						"name": "а.350",
 						"type": "ROOM",
-						"modelNode": "main_room_350_hitbox"
+						"modelNode": "main_room_350_hitbox",
+						"description": "Лаборатория кафедры О и ЭФ"
 					},
 					{
 						"id": "main_room_352",
 						"name": "а.352",
 						"type": "ROOM",
-						"modelNode": "main_room_352_hitbox"
+						"modelNode": "main_room_352_hitbox",
+						"description": "УМК кафедры О и ЭФ"
 					},
 					{
 						"id": "main_room_353",
 						"name": "а.353",
 						"type": "ROOM",
-						"modelNode": "main_room_353_hitbox"
+						"modelNode": "main_room_353_hitbox",
+						"description": "Лаборатория кафедры О и ЭФ"
 					},
 					{
 						"id": "main_room_354",
 						"name": "а.354",
 						"type": "ROOM",
-						"modelNode": "main_room_354_hitbox"
+						"modelNode": "main_room_354_hitbox",
+						"description": "Кафедра О и ЭФ"
 					},
 					{
 						"id": "main_room_355",
@@ -473,7 +1765,8 @@
 						"id": "main_room_356",
 						"name": "а.356",
 						"type": "ROOM",
-						"modelNode": "main_room_356_hitbox"
+						"modelNode": "main_room_356_hitbox",
+						"description": "Кафедра О и ЭФ"
 					},
 					{
 						"id": "main_room_360",
@@ -506,65 +1799,26 @@
 						"modelNode": "main_room_368_hitbox"
 					},
 					{
-						"id": "main_room_buffet",
-						"name": "Буфет",
-						"type": "OTHER",
-						"category": "canteen",
-						"modelNode": "main_room_buffet_hitbox"
-					},
-					{
-						"id": "main_room_electric",
+						"id": "main_room_3Electric",
 						"name": "Электрощитовая",
 						"type": "OTHER",
-						"modelNode": "main_room_electric_hitbox"
+						"modelNode": "main_room_3Electric_hitbox"
 					},
 					{
-						"id": "main_room_Kladovaya",
+						"id": "main_room_3kladovaya",
 						"name": "Кладовая",
 						"type": "OTHER",
-						"modelNode": "main_room_Kladovaya_hitbox"
+						"modelNode": "main_room_3kladovaya_hitbox"
 					},
 					{
-						"id": "main_room_musem",
-						"modelNode": "main_room_musem_hitbox",
+						"id": "main_room_3musem",
+						"modelNode": "main_room_3musem_hitbox",
 						"name": "Музей",
 						"type": "ROOM"
 					},
 					{
-						"id": "main_room_WC_f3l",
-						"name": "WC (Ж, лев.)",
-						"type": "RESTROOM",
-						"category": "wc",
-						"subcategory": "f",
-						"modelNode": "main_room_WC_f3l_hitbox"
-					},
-					{
-						"id": "main_room_WC_f3r",
-						"name": "WC (Ж, прав.)",
-						"type": "RESTROOM",
-						"category": "wc",
-						"subcategory": "f",
-						"modelNode": "main_room_WC_f3r_hitbox"
-					},
-					{
-						"id": "main_room_WC_f3r2",
-						"name": "WC (Ж, прав. 2)",
-						"type": "RESTROOM",
-						"category": "wc",
-						"subcategory": "f",
-						"modelNode": "main_room_WC_f3r2_hitbox"
-					},
-					{
-						"id": "main_room_WC_m3l",
-						"name": "WC (М)",
-						"type": "RESTROOM",
-						"category": "wc",
-						"subcategory": "m",
-						"modelNode": "main_room_WC_m3l_hitbox"
-					},
-					{
-						"id": "main_room_Buffet",
-						"modelNode": "main_room_Buffet_hitbox",
+						"id": "main_room_3Buffet",
+						"modelNode": "main_room_3Buffet_hitbox",
 						"name": "Буфет",
 						"type": "ROOM",
 						"description": "Буфет на третьем этаже",
@@ -575,13 +1829,16 @@
 					{
 						"id": "main_room_324",
 						"modelNode": "main_room_324_hitbox",
-						"name": "а.324",
 						"type": "ROOM",
+						"name": "а.324",
 						"description": "Лекционная аудитория-амфитеатр",
-						"category": "amphitheater",
-						"equipment": [
-							"Проектор"
-						],
+						"objectType": {
+							"id": "аудитория-амфитеатр",
+							"name": "Аудитория-амфитеатр"
+						},
+						"objectAttributes": {
+							"Проектор": true
+						},
 						"edited": true
 					},
 					{
@@ -590,12 +1847,13 @@
 						"type": "ROOM",
 						"modelNode": "main_room_358_hitbox",
 						"category": "amphitheater",
-						"edited": true
+						"edited": true,
+						"description": "Поточная аудитория"
 					},
 					{
 						"id": "main_room_3WC_M2",
 						"name": "WC (M)",
-						"type": "ROOM",
+						"type": "RESTROOM",
 						"modelNode": "main_room_3WC_M2_hitbox",
 						"category": "wc",
 						"subcategory": "m",
@@ -613,17 +1871,70 @@
 						"id": "main_room_3WC_F4",
 						"modelNode": "main_room_3WC_F4_hitbox",
 						"name": "WC (Ж)",
-						"type": "ROOM",
+						"type": "RESTROOM",
 						"category": "wc",
 						"subcategory": "f",
 						"edited": true
 					},
 					{
-						"id": "main_room_Act",
+						"id": "main_room_3Act",
 						"name": "Актовый зал",
 						"type": "ROOM",
-						"modelNode": "main_room_Act_hitbox",
+						"modelNode": "main_room_3Act_hitbox",
 						"edited": true
+					},
+					{
+						"id": "main_room_307_307b",
+						"name": "а.307 / а.307b",
+						"type": "ROOM",
+						"modelNode": "main_room_307_307b_hitbox"
+					},
+					{
+						"id": "main_room_307b",
+						"name": "а.307b",
+						"type": "ROOM",
+						"modelNode": "main_room_307b_hitbox"
+					},
+					{
+						"id": "main_room_339",
+						"name": "а.339",
+						"type": "ROOM",
+						"modelNode": "main_room_339_hitbox",
+						"description": "Первый отдел"
+					},
+					{
+						"id": "main_room_3Foye_act",
+						"name": "Фойе актового зала",
+						"type": "OTHER",
+						"modelNode": "main_room_3Foye_act_hitbox"
+					},
+					{
+						"id": "main_room_3GMKU",
+						"name": "Кафедра ГМКУ",
+						"type": "OTHER",
+						"modelNode": "main_room_3GMKU_hitbox"
+					},
+					{
+						"id": "main_room_3TOP",
+						"name": "Кафедра ТОР",
+						"type": "OTHER",
+						"modelNode": "main_room_3TOP_hitbox"
+					},
+					{
+						"id": "main_room_3WC_F1",
+						"name": "WC (Ж)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_3WC_F1_hitbox",
+						"category": "wc",
+						"subcategory": "f"
+					},
+					{
+						"id": "main_room_3WC_F3",
+						"name": "WC (Ж)",
+						"type": "RESTROOM",
+						"modelNode": "main_room_3WC_F3_hitbox",
+						"category": "wc",
+						"subcategory": "f"
 					}
 				]
 			},
@@ -636,10 +1947,476 @@
 						"id": "main_room_4WC_M4",
 						"modelNode": "main_room_4WC_M4_hitbox",
 						"name": "WC (М)",
-						"type": "ROOM",
+						"type": "RESTROOM",
 						"category": "wc",
 						"subcategory": "m",
 						"edited": true
+					},
+					{
+						"id": "main_room_401",
+						"name": "а.401",
+						"type": "ROOM",
+						"modelNode": "main_room_401_hitbox"
+					},
+					{
+						"id": "main_room_402",
+						"name": "а.402",
+						"type": "ROOM",
+						"modelNode": "main_room_402_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_403",
+						"name": "а.403",
+						"type": "ROOM",
+						"modelNode": "main_room_403_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_404",
+						"name": "а.404",
+						"type": "ROOM",
+						"modelNode": "main_room_404_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_405",
+						"name": "а.405",
+						"type": "ROOM",
+						"modelNode": "main_room_405_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_406",
+						"name": "а.406",
+						"type": "ROOM",
+						"modelNode": "main_room_406_hitbox",
+						"description": "Лаборатория кафедры ТОР"
+					},
+					{
+						"id": "main_room_406a",
+						"name": "а.406a",
+						"type": "ROOM",
+						"modelNode": "main_room_406a_hitbox"
+					},
+					{
+						"id": "main_room_407",
+						"name": "а.407",
+						"type": "ROOM",
+						"modelNode": "main_room_407_hitbox"
+					},
+					{
+						"id": "main_room_408",
+						"name": "а.408",
+						"type": "ROOM",
+						"modelNode": "main_room_408_hitbox"
+					},
+					{
+						"id": "main_room_409",
+						"name": "а.409",
+						"type": "ROOM",
+						"modelNode": "main_room_409_hitbox",
+						"description": "Химическая лаборатория"
+					},
+					{
+						"id": "main_room_412",
+						"name": "а.412",
+						"type": "ROOM",
+						"modelNode": "main_room_412_hitbox"
+					},
+					{
+						"id": "main_room_412a",
+						"name": "а.412a",
+						"type": "ROOM",
+						"modelNode": "main_room_412a_hitbox",
+						"description": "СКБ"
+					},
+					{
+						"id": "main_room_413",
+						"name": "а.413",
+						"type": "ROOM",
+						"modelNode": "main_room_413_hitbox",
+						"description": "Кафедра ТОР"
+					},
+					{
+						"id": "main_room_413a",
+						"name": "а.413a",
+						"type": "ROOM",
+						"modelNode": "main_room_413a_hitbox",
+						"description": "Кафедра ХТ"
+					},
+					{
+						"id": "main_room_414",
+						"name": "а.414",
+						"type": "ROOM",
+						"modelNode": "main_room_414_hitbox",
+						"description": "Компьютерный класс кафедры ГМКУ"
+					},
+					{
+						"id": "main_room_415",
+						"name": "а.415",
+						"type": "ROOM",
+						"modelNode": "main_room_415_hitbox",
+						"description": "Учебная аудитория кафедры ТОР"
+					},
+					{
+						"id": "main_room_418",
+						"name": "а.418",
+						"type": "ROOM",
+						"modelNode": "main_room_418_hitbox",
+						"description": "Лаборатория"
+					},
+					{
+						"id": "main_room_418a",
+						"name": "а.418a",
+						"type": "ROOM",
+						"modelNode": "main_room_418a_hitbox"
+					},
+					{
+						"id": "main_room_419",
+						"name": "а.419",
+						"type": "ROOM",
+						"modelNode": "main_room_419_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_420",
+						"name": "а.420",
+						"type": "ROOM",
+						"modelNode": "main_room_420_hitbox"
+					},
+					{
+						"id": "main_room_421",
+						"name": "а.421",
+						"type": "ROOM",
+						"modelNode": "main_room_421_hitbox"
+					},
+					{
+						"id": "main_room_422",
+						"name": "а.422",
+						"type": "ROOM",
+						"modelNode": "main_room_422_hitbox",
+						"description": "Лаборатория"
+					},
+					{
+						"id": "main_room_423",
+						"name": "а.423",
+						"type": "ROOM",
+						"modelNode": "main_room_423_hitbox",
+						"description": "Учебная аудитория кафедры ТОР"
+					},
+					{
+						"id": "main_room_424",
+						"name": "а.424",
+						"type": "ROOM",
+						"modelNode": "main_room_424_hitbox",
+						"description": "Аудитория"
+					},
+					{
+						"id": "main_room_424a",
+						"name": "а.424a",
+						"type": "ROOM",
+						"modelNode": "main_room_424a_hitbox"
+					},
+					{
+						"id": "main_room_424b",
+						"name": "а.424b",
+						"type": "ROOM",
+						"modelNode": "main_room_424b_hitbox",
+						"description": "Кафедра ГМКУ"
+					},
+					{
+						"id": "main_room_425",
+						"name": "а.425",
+						"type": "ROOM",
+						"modelNode": "main_room_425_hitbox",
+						"description": "Лаборатория"
+					},
+					{
+						"id": "main_room_425a",
+						"name": "а.425a",
+						"type": "ROOM",
+						"modelNode": "main_room_425a_hitbox"
+					},
+					{
+						"id": "main_room_426",
+						"name": "а.426",
+						"type": "ROOM",
+						"modelNode": "main_room_426_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_427",
+						"name": "а.427",
+						"type": "ROOM",
+						"modelNode": "main_room_427_hitbox"
+					},
+					{
+						"id": "main_room_428",
+						"name": "а.428",
+						"type": "ROOM",
+						"modelNode": "main_room_428_hitbox"
+					},
+					{
+						"id": "main_room_429",
+						"name": "а.429",
+						"type": "ROOM",
+						"modelNode": "main_room_429_hitbox"
+					},
+					{
+						"id": "main_room_430",
+						"name": "а.430",
+						"type": "ROOM",
+						"modelNode": "main_room_430_hitbox"
+					},
+					{
+						"id": "main_room_431",
+						"name": "а.431",
+						"type": "ROOM",
+						"modelNode": "main_room_431_hitbox"
+					},
+					{
+						"id": "main_room_432",
+						"name": "а.432",
+						"type": "ROOM",
+						"modelNode": "main_room_432_hitbox"
+					},
+					{
+						"id": "main_room_434",
+						"name": "а.434",
+						"type": "ROOM",
+						"modelNode": "main_room_434_hitbox"
+					},
+					{
+						"id": "main_room_435",
+						"name": "а.435",
+						"type": "ROOM",
+						"modelNode": "main_room_435_hitbox",
+						"description": "Кабинет заведующего кафедрой"
+					},
+					{
+						"id": "main_room_436",
+						"name": "а.436",
+						"type": "ROOM",
+						"modelNode": "main_room_436_hitbox"
+					},
+					{
+						"id": "main_room_437",
+						"name": "а.437",
+						"type": "ROOM",
+						"modelNode": "main_room_437_hitbox",
+						"description": "Аудитория"
+					},
+					{
+						"id": "main_room_437a",
+						"name": "а.437a",
+						"type": "ROOM",
+						"modelNode": "main_room_437a_hitbox",
+						"description": "Преподавательская"
+					},
+					{
+						"id": "main_room_439",
+						"name": "а.439",
+						"type": "ROOM",
+						"modelNode": "main_room_439_hitbox",
+						"description": "Кабинет заведующего кафедрой ГМКУ"
+					},
+					{
+						"id": "main_room_440",
+						"name": "а.440",
+						"type": "ROOM",
+						"modelNode": "main_room_440_hitbox",
+						"description": "Учебная аудитория кафедры ЭиММ"
+					},
+					{
+						"id": "main_room_440a",
+						"name": "а.440a",
+						"type": "ROOM",
+						"modelNode": "main_room_440a_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_441",
+						"name": "а.441",
+						"type": "ROOM",
+						"modelNode": "main_room_441_hitbox"
+					},
+					{
+						"id": "main_room_442",
+						"name": "а.442",
+						"type": "ROOM",
+						"modelNode": "main_room_442_hitbox"
+					},
+					{
+						"id": "main_room_443",
+						"name": "а.443",
+						"type": "ROOM",
+						"modelNode": "main_room_443_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_444",
+						"name": "а.444",
+						"type": "ROOM",
+						"modelNode": "main_room_444_hitbox"
+					},
+					{
+						"id": "main_room_445",
+						"name": "а.445",
+						"type": "ROOM",
+						"modelNode": "main_room_445_hitbox",
+						"description": "Учебная аудитория кафедры АИТУ"
+					},
+					{
+						"id": "main_room_446",
+						"name": "а.446",
+						"type": "ROOM",
+						"modelNode": "main_room_446_hitbox"
+					},
+					{
+						"id": "main_room_447",
+						"name": "а.447",
+						"type": "ROOM",
+						"modelNode": "main_room_447_hitbox",
+						"description": "Лаборатория кафедры АИТУ"
+					},
+					{
+						"id": "main_room_448",
+						"name": "а.448",
+						"type": "ROOM",
+						"modelNode": "main_room_448_hitbox"
+					},
+					{
+						"id": "main_room_449",
+						"name": "а.449",
+						"type": "ROOM",
+						"modelNode": "main_room_449_hitbox",
+						"description": "Лаборатория кафедры АИТУ"
+					},
+					{
+						"id": "main_room_449a",
+						"name": "а.449a",
+						"type": "ROOM",
+						"modelNode": "main_room_449a_hitbox",
+						"description": "Кафедра АИТУ"
+					},
+					{
+						"id": "main_room_450",
+						"name": "а.450",
+						"type": "ROOM",
+						"modelNode": "main_room_450_hitbox"
+					},
+					{
+						"id": "main_room_451",
+						"name": "а.451",
+						"type": "ROOM",
+						"modelNode": "main_room_451_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_452",
+						"name": "а.452",
+						"type": "ROOM",
+						"modelNode": "main_room_452_hitbox"
+					},
+					{
+						"id": "main_room_453",
+						"name": "а.453",
+						"type": "ROOM",
+						"modelNode": "main_room_453_hitbox"
+					},
+					{
+						"id": "main_room_455",
+						"name": "а.455",
+						"type": "ROOM",
+						"modelNode": "main_room_455_hitbox",
+						"description": "Кафедра ЭиММ"
+					},
+					{
+						"id": "main_room_457",
+						"name": "а.457",
+						"type": "ROOM",
+						"modelNode": "main_room_457_hitbox",
+						"description": "Преподавательская кафедры ЭиММ"
+					},
+					{
+						"id": "main_room_459",
+						"name": "а.459",
+						"type": "ROOM",
+						"modelNode": "main_room_459_hitbox",
+						"description": "Кабинет заведующего кафедрой ЭиММ"
+					},
+					{
+						"id": "main_room_461",
+						"name": "а.461",
+						"type": "ROOM",
+						"modelNode": "main_room_461_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_463",
+						"name": "а.463",
+						"type": "ROOM",
+						"modelNode": "main_room_463_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_465",
+						"name": "а.465",
+						"type": "ROOM",
+						"modelNode": "main_room_465_hitbox",
+						"description": "Учебная аудитория"
+					},
+					{
+						"id": "main_room_4electric",
+						"name": "Электрощитовая",
+						"type": "OTHER",
+						"modelNode": "main_room_4electric_hitbox"
+					},
+					{
+						"id": "main_room_4Gumanitary",
+						"name": "Гуманитарные кафедры",
+						"type": "OTHER",
+						"modelNode": "main_room_4Gumanitary_hitbox"
+					},
+					{
+						"id": "main_room_4podsobka",
+						"name": "Подсобное помещение",
+						"type": "OTHER",
+						"modelNode": "main_room_4podsobka_hitbox"
+					},
+					{
+						"id": "main_room_4sluzhebnoe_1",
+						"name": "Служебное помещение (1)",
+						"type": "OTHER",
+						"modelNode": "main_room_4sluzhebnoe_1_hitbox"
+					},
+					{
+						"id": "main_room_4sluzhebnoe_2",
+						"name": "Служебное помещение (2)",
+						"type": "OTHER",
+						"modelNode": "main_room_4sluzhebnoe_2_hitbox"
+					},
+					{
+						"id": "main_room_4WC_X1",
+						"name": "WC",
+						"type": "RESTROOM",
+						"modelNode": "main_room_4WC_X1_hitbox",
+						"category": "wc"
+					},
+					{
+						"id": "main_room_4WC_X2",
+						"name": "WC",
+						"type": "RESTROOM",
+						"modelNode": "main_room_4WC_X2_hitbox",
+						"category": "wc"
+					},
+					{
+						"id": "main_room_4WC_X3",
+						"name": "WC",
+						"type": "RESTROOM",
+						"modelNode": "main_room_4WC_X3_hitbox",
+						"category": "wc"
 					}
 				]
 			}

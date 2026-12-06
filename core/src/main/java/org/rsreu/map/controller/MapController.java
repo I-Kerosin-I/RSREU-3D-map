@@ -3,10 +3,13 @@ package org.rsreu.map.controller;
 import org.rsreu.map.application.usecase.FindRoomsUseCase;
 import org.rsreu.map.content.InMemoryCampusRepository;
 import org.rsreu.map.domain.campus.Campus;
+import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.Space;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -52,7 +55,7 @@ public class MapController {
     private MapActions actions;
     private Supplier<String> hoveredHitboxSupplier = () -> null;
     private MapUiState state = MapUiState.EMPTY;
-
+    private String searchQuery;
     public MapController(FindRoomsUseCase findRooms, InMemoryCampusRepository campusRepository) {
         if (findRooms == null) throw new IllegalArgumentException("FindRoomsUseCase cannot be null");
         if (campusRepository == null) throw new IllegalArgumentException("CampusRepository cannot be null");
@@ -97,12 +100,15 @@ public class MapController {
         return campusRepository.findSpaceById(roomId);
     }
 
-    /**
-     * All spaces of a category (optionally of one subcategory), for the category
-     * tree of the object browser panel.
-     */
-    public List<Space> findByCategory(String category, String subcategory) {
-        return findRooms.findByCategory(category, subcategory);
+    /** The current campus snapshot, used by the object browser. */
+    public Campus campus() {
+        return campusRepository.getCampus();
+    }
+
+    /** A subgroup's stable key, independent of display spelling. */
+    public static String objectGroupId(Space space) {
+        String group = space.objectGroup();
+        return group == null ? null : ObjectCatalog.key(group);
     }
 
     /**
@@ -111,7 +117,8 @@ public class MapController {
      * @param query search query, blank queries yield no results
      */
     public void search(String query) {
-        state = new MapUiState(findRooms.findByQuery(query), state.selectedRoomId(),
+        searchQuery = query;
+        state = new MapUiState(findRooms.findByQuery(searchQuery), state.selectedRoomId(),
             state.selectedCategoryId(), state.selectedSubcategoryId(), state.editMode());
         notifyListeners();
     }
@@ -133,20 +140,31 @@ public class MapController {
     }
 
     /**
-     * Enters the category visualization: every room of the category (optionally
-     * of one subcategory) is highlighted over the dimmed building, across all
-     * floors. Replaces any previous room or category selection.
+     * Highlights the rooms of an object type, optionally restricted to the
+     * normalized subgroup represented in the tree. Replaces any previous selection.
      */
-    public void selectCategory(String categoryId, String subcategoryId) {
-        List<Space> spaces = findRooms.findByCategory(categoryId, subcategoryId);
-        if (spaces.isEmpty()) {
+    public void selectCategory(String typeId, String groupId) {
+        List<String> hitboxes = groupHitboxes(typeId, groupId);
+        if (hitboxes.isEmpty()) {
             return;
         }
-        state = new MapUiState(state.searchResults(), null, categoryId, subcategoryId, state.editMode());
+        state = new MapUiState(state.searchResults(), null, typeId, groupId, state.editMode());
         if (actions != null) {
-            actions.focusCategory(spaces.stream().map(Space::modelNodeName).toList());
+            actions.focusCategory(hitboxes);
         }
         notifyListeners();
+    }
+
+    private List<String> groupHitboxes(String typeId, String groupId) {
+        List<Space> spaces = campus().getAllSpaces().stream()
+            .filter(space -> space.objectType().id().equals(typeId))
+            .filter(space -> groupId == null || Objects.equals(groupId, objectGroupId(space)))
+            .sorted(Comparator.comparing(Space::displayName))
+            .toList();
+        // Only groups with a tree row are selectable. Include matching imported
+        // rooms in the 3D visualization even though they have no rows of their own.
+        return spaces.stream().anyMatch(Space::edited)
+            ? spaces.stream().map(Space::modelNodeName).toList() : List.of();
     }
 
     /**
@@ -191,11 +209,26 @@ public class MapController {
     }
 
     /**
-     * Swaps the campus data after the room editor persisted changes and
-     * republishes the state, so lists and the tree serve the fresh data.
+     * Publishes the committed campus and refreshes the active search and group
+     * highlight. Keeping a selected room by ID does not trigger a camera flight.
      */
     public void replaceCampus(Campus campus) {
         campusRepository.replaceCampus(campus);
+        String roomId = state.selectedRoomId();
+        String typeId = state.selectedCategoryId();
+        String groupId = state.selectedSubcategoryId();
+        List<String> hitboxes = typeId == null ? List.of() : groupHitboxes(typeId, groupId);
+        boolean lostGroup = typeId != null && hitboxes.isEmpty();
+        boolean lostRoom = roomId != null && findSpaceById(roomId).isEmpty();
+        state = new MapUiState(findRooms.findByQuery(searchQuery), lostRoom ? null : roomId,
+            lostGroup ? null : typeId, lostGroup ? null : groupId, state.editMode());
+        if (actions != null) {
+            if (lostGroup || lostRoom) {
+                actions.clearFocus();
+            } else if (typeId != null) {
+                actions.focusCategory(hitboxes);
+            }
+        }
         notifyListeners();
     }
 

@@ -2,249 +2,190 @@ package org.rsreu.map.content;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 
 import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.domain.campus.CategoryTaxonomy;
+import org.rsreu.map.domain.campus.ObjectAttribute;
+import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.Space;
 
-import java.io.StringWriter;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashSet;
+import java.util.Set;
 
-/**
- * Owns the raw manifest.json tree: serves the parsed domain data, applies
- * editor changes in place and writes the file back to disk.
- * <p>
- * Editing mutates the raw {@link JsonValue} (unknown fields of untouched
- * entries survive), then the domain objects are re-parsed from the same tree,
- * so the in-memory campus and the file always stay in sync.
- */
+/** Owns the raw manifest and publishes a new campus only after a successful save. */
 public final class ManifestStore {
 
-    /** Path the manifest is saved to, relative to the application working dir. */
     private static final String MANIFEST_PATH = "assets/manifest.json";
+    private static final String[] LEGACY_EDITOR_FIELDS = {
+        "category", "subcategory", "seats", "equipment", "attributes"
+    };
 
     private final ManifestParser parser = new ManifestParser();
-    private JsonValue root;
-    private Campus campus;
-    private CategoryTaxonomy taxonomy;
+    private final Path localPath;
+    private Snapshot current;
 
-    /**
-     * Loads and parses the manifest. Throws when the manifest is missing or
-     * broken: the editor cannot work without it, while the map itself can.
-     */
-    public void load() {
-        root = new ManifestLoader().load();
-        parseRoot();
+    private record Snapshot(JsonValue root, Campus campus, CategoryTaxonomy taxonomy, ObjectCatalog catalog) {
     }
 
-    private void parseRoot() {
-        campus = parser.parse(root);
-        taxonomy = parser.parseCategories(root);
+    public ManifestStore() {
+        this(null);
+    }
+
+    public ManifestStore(Path localPath) {
+        this.localPath = localPath;
+    }
+
+    public void load() {
+        FileHandle file = new FileHandle(path().toFile());
+        JsonValue root = localPath != null || file.exists() ? new JsonReader().parse(file) : new ManifestLoader().load();
+        current = parse(root);
     }
 
     public Campus campus() {
-        return campus;
+        return current == null ? new Campus(java.util.List.of()) : current.campus();
     }
 
     public CategoryTaxonomy taxonomy() {
-        return taxonomy;
+        return current == null ? CategoryTaxonomy.EMPTY : current.taxonomy();
     }
 
-    /** Finds the raw JSON entry of a space by its stable id. */
-    public Optional<JsonValue> findSpaceEntry(String spaceId) {
-        JsonValue buildings = root.get("buildings");
-        for (JsonValue building = buildings.child(); building != null; building = building.next()) {
-            JsonValue floors = building.get("floors");
-            for (JsonValue floor = floors.child(); floor != null; floor = floor.next()) {
-                JsonValue spaces = floor.get("spaces");
-                for (JsonValue space = spaces == null ? null : spaces.child();
-                     space != null; space = space.next()) {
-                    if (spaceId.equals(space.getString("id", null))) {
-                        return Optional.of(space);
-                    }
-                }
-            }
-        }
-        return Optional.empty();
+    public ObjectCatalog catalog() {
+        return current == null ? ObjectCatalog.from(campus()) : current.catalog();
     }
 
-    /**
-     * Creates or updates the JSON entry of a space and re-parses the domain
-     * objects, keeping the campus in sync with the file tree.
-     *
-     * @param space   the space metadata to persist
-     * @param floorId the floor id used when the space entry does not exist yet
-     */
-    public void upsertSpace(Space space, String floorId) {
-        Optional<JsonValue> existing = findSpaceEntry(space.id().value());
-        if (existing.isPresent()) {
-            updateSpaceEntry(existing.get(), space);
-        } else {
-            createSpaceEntry(space, floorId);
-        }
-        parseRoot();
-    }
-
-    /**
-     * Writes the manifest to disk and returns the absolute file path for status
-     * messages.
-     */
-    public String save() {
-        FileHandle file = Gdx.files.local(MANIFEST_PATH);
-        file.writeString(root.prettyPrint(JsonWriter.OutputType.json, 2), false, "UTF-8");
-        return file.file().getAbsolutePath();
-    }
-
-    /**
-     * Registers a subcategory typed by the user in the room editor (for example
-     * a department missing from the list). Its id equals its name, which keeps
-     * matching simple: a repeated registration is a no-op. Re-parses the
-     * taxonomy afterwards, so the new item reaches every list.
-     *
-     * @throws IllegalArgumentException when the category is unknown
-     */
-    public void addSubcategory(String categoryId, String subcategoryName) {
-        JsonValue categories = root.get("categories");
-        for (JsonValue category = categories.child(); category != null; category = category.next()) {
-            if (categoryId.equals(category.getString("id", null))) {
-                JsonValue subcategories = category.get("subcategories");
-                if (subcategories == null || !subcategories.isArray()) {
-                    subcategories = new JsonValue(JsonValue.ValueType.array);
-                    category.addChild("subcategories", subcategories);
-                }
-                if (findSubcategory(subcategories, subcategoryName) != null) {
-                    return;
-                }
-                JsonValue entry = new JsonValue(JsonValue.ValueType.object);
-                entry.addChild("id", new JsonValue(subcategoryName));
-                entry.addChild("name", new JsonValue(subcategoryName));
-                subcategories.addChild(entry);
-                parseRoot();
-                return;
-            }
-        }
-        throw new IllegalArgumentException("Категория не найдена в манифесте: " + categoryId);
-    }
-
-    private static JsonValue findSubcategory(JsonValue subcategories, String subcategoryId) {
-        for (JsonValue subcategory = subcategories.child(); subcategory != null;
-             subcategory = subcategory.next()) {
-            if (subcategoryId.equals(subcategory.getString("id", null))) {
-                return subcategory;
-            }
-        }
-        return null;
-    }
-
-    private void updateSpaceEntry(JsonValue entry, Space space) {
+    /** Stages changes on a copy so a failed write cannot change the active campus. */
+    public String upsertAndSave(Space space, String floorId) throws IOException {
+        JsonValue staged = new JsonReader().parse(json(loadedRoot()));
+        JsonValue entry = findEntry(staged, space, floorId);
         setString(entry, "name", space.displayName());
-        setString(entry, "type", space.type().name());
-        setString(entry, "description", space.description());
-        setString(entry, "category", space.category());
-        setString(entry, "subcategory", space.subcategory());
-        setNumber(entry, "seats", space.seats());
-        setStringList(entry, "equipment", space.equipment());
-        setStringObject(entry, "attributes", space.attributes());
-        // Every editor save marks the room as registered: the object hierarchy
-        // lists only editor-registered rooms.
-        setFlag(entry, "edited");
+        setString(entry, "description", space.description() == null ? "" : space.description());
+        setObjectDetails(entry, space);
+        entry.remove("edited");
+        entry.addChild("edited", new JsonValue(true));
+
+        Snapshot next = parse(staged);
+        String saved = write(staged);
+        current = next;
+        return saved;
     }
 
-    private void createSpaceEntry(Space space, String floorId) {
-        JsonValue floorEntry = findFloorEntry(floorId);
-        if (floorEntry == null) {
-            throw new IllegalStateException("Floor not found in manifest: " + floorId);
-        }
-        JsonValue spaces = floorEntry.get("spaces");
-        if (spaces == null || !spaces.isArray()) {
-            spaces = new JsonValue(JsonValue.ValueType.array);
-            floorEntry.addChild("spaces", spaces);
-        }
+    public String save() throws IOException {
+        return write(loadedRoot());
+    }
 
+    private JsonValue loadedRoot() {
+        if (current == null) throw new IllegalStateException("Манифест не загружен");
+        return current.root();
+    }
+
+    private Snapshot parse(JsonValue root) {
+        CategoryTaxonomy taxonomy = parser.parseCategories(root);
+        Campus campus = parser.parseFullCampus(root, taxonomy);
+        Set<String> ids = new HashSet<>();
+        Set<String> nodes = new HashSet<>();
+        for (Space space : campus.getAllSpaces()) {
+            if (!ids.add(space.id().value()) || !nodes.add(space.modelNodeName())) {
+                throw new IllegalArgumentException("Повторяющийся ID или хитбокс: " + space.id().value());
+            }
+        }
+        return new Snapshot(root, campus, taxonomy, ObjectCatalog.from(campus));
+    }
+
+    private static JsonValue findEntry(JsonValue root, Space space, String floorId) {
+        String id = space.id().value();
+        JsonValue destination = null;
+        boolean ambiguousFloor = false;
+        for (JsonValue building : root.require("buildings")) {
+            for (JsonValue floor : building.require("floors")) {
+                String currentFloor = floor.getString("id");
+                if (currentFloor.equals(floorId)) {
+                    ambiguousFloor = destination != null;
+                    destination = floor;
+                }
+                JsonValue spaces = floor.get("spaces");
+                if (spaces == null) continue;
+                for (JsonValue entry : spaces) {
+                    boolean sameId = id.equals(entry.getString("id"));
+                    boolean sameNode = space.modelNodeName().equals(entry.getString("modelNode"));
+                    if (!sameId && !sameNode) continue;
+                    if (!sameId || !sameNode || !currentFloor.equals(space.floorId().value())) {
+                        throw new IllegalArgumentException("ID или хитбокс уже используется другим объектом");
+                    }
+                    return entry;
+                }
+            }
+        }
+        if (destination == null || ambiguousFloor || !space.floorId().value().equals(floorId)) {
+            throw new IllegalArgumentException("Не удалось определить этаж объекта: " + floorId);
+        }
+        JsonValue spaces = destination.get("spaces");
+        if (spaces == null) {
+            spaces = new JsonValue(JsonValue.ValueType.array);
+            destination.addChild("spaces", spaces);
+        }
         JsonValue entry = new JsonValue(JsonValue.ValueType.object);
-        entry.addChild("id", new JsonValue(space.id().value()));
-        entry.addChild("name", new JsonValue(space.displayName()));
+        entry.addChild("id", new JsonValue(id));
         entry.addChild("type", new JsonValue(space.type().name()));
         entry.addChild("modelNode", new JsonValue(space.modelNodeName()));
-        setString(entry, "description", space.description());
-        setString(entry, "category", space.category());
-        setString(entry, "subcategory", space.subcategory());
-        setNumber(entry, "seats", space.seats());
-        setStringList(entry, "equipment", space.equipment());
-        setStringObject(entry, "attributes", space.attributes());
-        setFlag(entry, "edited");
         spaces.addChild(entry);
+        return entry;
     }
 
-    private JsonValue findFloorEntry(String floorId) {
-        JsonValue buildings = root.get("buildings");
-        for (JsonValue building = buildings.child(); building != null; building = building.next()) {
-            JsonValue floors = building.get("floors");
-            for (JsonValue floor = floors.child(); floor != null; floor = floor.next()) {
-                if (floorId.equals(floor.getString("id", null))) {
-                    return floor;
-                }
+    private static void setObjectDetails(JsonValue entry, Space space) {
+        for (String field : LEGACY_EDITOR_FIELDS) entry.remove(field);
+        entry.remove("objectType");
+        JsonValue type = new JsonValue(JsonValue.ValueType.object);
+        type.addChild("id", new JsonValue(space.objectType().id()));
+        type.addChild("name", new JsonValue(space.objectType().name()));
+        entry.addChild("objectType", type);
+
+        entry.remove("objectAttributes");
+        JsonValue values = new JsonValue(JsonValue.ValueType.object);
+        Set<String> used = new HashSet<>();
+        for (ObjectAttribute attribute : space.objectAttributes()) {
+            if (!used.add(attribute.key())) {
+                throw new IllegalArgumentException("Повторяющийся атрибут: " + attribute.name());
             }
+            JsonValue value = switch (attribute.kind()) {
+                case INTEGER -> new JsonValue(((Integer) attribute.value()).longValue());
+                case BOOLEAN -> new JsonValue((Boolean) attribute.value());
+                case ENUM -> new JsonValue((String) attribute.value());
+            };
+            values.addChild(attribute.name(), value);
         }
-        return null;
+        if (values.notEmpty()) entry.addChild("objectAttributes", values);
     }
 
-    private static void setString(JsonValue entry, String name, String value) {
-        removeField(entry, name);
-        if (value != null && !value.isBlank()) {
-            entry.addChild(name, new JsonValue(value));
-        }
+    private static void setString(JsonValue entry, String field, String value) {
+        entry.remove(field);
+        entry.addChild(field, new JsonValue(value));
     }
 
-    private static void setNumber(JsonValue entry, String name, Integer value) {
-        removeField(entry, name);
-        if (value != null) {
-            entry.addChild(name, new JsonValue(value.longValue()));
-        }
+    private Path path() {
+        return (localPath == null ? Gdx.files.local(MANIFEST_PATH).file().toPath() : localPath).toAbsolutePath();
     }
 
-    private static void setFlag(JsonValue entry, String name) {
-        removeField(entry, name);
-        entry.addChild(name, new JsonValue(true));
+    private String write(JsonValue root) throws IOException {
+        Path target = path();
+        Files.createDirectories(target.getParent());
+        Path pending = Files.createTempFile(target.getParent(), "manifest-", ".tmp");
+        try {
+            Files.writeString(pending, json(root));
+            Files.move(pending, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(pending);
+        }
+        return target.toString();
     }
 
-    private static void setStringList(JsonValue entry, String name, List<String> values) {
-        removeField(entry, name);
-        if (values == null || values.isEmpty()) {
-            return;
-        }
-        JsonValue array = new JsonValue(JsonValue.ValueType.array);
-        for (String item : values) {
-            array.addChild(new JsonValue(item));
-        }
-        entry.addChild(name, array);
-    }
-
-    private static void setStringObject(JsonValue entry, String name, Map<String, String> values) {
-        removeField(entry, name);
-        if (values == null || values.isEmpty()) {
-            return;
-        }
-        JsonValue object = new JsonValue(JsonValue.ValueType.object);
-        for (Map.Entry<String, String> item : values.entrySet()) {
-            object.addChild(item.getKey(), new JsonValue(item.getValue()));
-        }
-        entry.addChild(name, object);
-    }
-
-    public void reloadFromRoot() {
-        parseRoot();
-    }
-
-    private static void removeField(JsonValue entry, String name) {
-        // JsonValue.hasChild(name) is a trap in 1.12.1: it reports whether the
-        // found child has children of its own, so it is false for every scalar
-        // field and the field would never be replaced. remove(String) is a
-        // no-op when the field is absent.
-        entry.remove(name);
+    private static String json(JsonValue root) {
+        return root.prettyPrint(JsonWriter.OutputType.json, 2);
     }
 }

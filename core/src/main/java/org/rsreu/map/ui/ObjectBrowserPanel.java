@@ -12,28 +12,23 @@ import com.badlogic.gdx.scenes.scene2d.ui.Tree;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 import org.rsreu.map.controller.MapController;
-import org.rsreu.map.domain.campus.CategoryDef;
-import org.rsreu.map.domain.campus.CategoryTaxonomy;
+import org.rsreu.map.controller.MapUiState;
+import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.domain.campus.Space;
-import org.rsreu.map.domain.campus.SubcategoryDef;
 
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 
 /**
- * The category tree of the navigation panel: category → subcategory → objects,
- * built from the manifest taxonomy, so new categories appear without a code
- * change. Rows are quiet text lines: categories in bold, rooms in the
- * secondary color; a hovered row lightens, the selected row carries the muted
- * selection wash. Clicking an object selects it on the map (every click
- * re-runs the camera flight, even for the already selected room). Clicking a
- * category or a subcategory highlights all its rooms over the dimmed
- * building, across floors. The visual selection follows the application
- * state, so a selection cleared in the 3D scene (Escape, click on empty
- * space) clears the row highlight too.
+ * The navigation tree groups editor-registered objects by type and, where
+ * applicable, by attribute value. Rows are quiet text lines: types in bold,
+ * rooms in the secondary color; a hovered row lightens and a selected row
+ * carries the muted selection wash. Clicking a room selects it on the map
+ * (each click re-runs the camera flight). Clicking a branch highlights its
+ * rooms across floors. The visual selection follows the application state,
+ * including when Escape or a scene click clears it.
  */
 public final class ObjectBrowserPanel {
 
@@ -50,8 +45,9 @@ public final class ObjectBrowserPanel {
 
     /** Leaves by room id, for syncing the visual selection with the app state. */
     private final Map<String, BrowserNode> nodesByRoomId = new HashMap<>();
-    /** Category / subcategory nodes by {@code category[/subcategory]} key. */
-    private final Map<String, BrowserNode> nodesByCategoryKey = new HashMap<>();
+    /** Type and subgroup nodes keyed independently of their display labels. */
+    private final Map<GroupKey, BrowserNode> nodesByGroupKey = new HashMap<>();
+    private Campus displayedCampus;
     /** The node whose row is lit with the selection color. */
     private BrowserNode styledNode;
     /** The node whose row carries the hover highlight. */
@@ -77,6 +73,8 @@ public final class ObjectBrowserPanel {
                 onNodeClicked(x, y);
             }
         });
+        controller.addStateListener(this::update);
+        update(controller.getState());
     }
 
     /** The browser wrapped in a vertically scrolling pane. */
@@ -92,61 +90,60 @@ public final class ObjectBrowserPanel {
         roomContextMenuHandler = handler;
     }
 
-    /**
-     * Rebuilds the tree from the manifest taxonomy and the room data. Only
-     * editor-registered rooms are listed: rooms that sit in the manifest
-     * without ever being saved through the room editor stay out of the tree
-     * (search and tooltips still know them).
-     */
-    public void rebuild(CategoryTaxonomy taxonomy) {
+    private void update(MapUiState state) {
+        Campus campus = controller.campus();
+        if (displayedCampus != campus) {
+            rebuild(campus, state.selectedRoomId());
+            displayedCampus = campus;
+        }
+        syncSelection(state.selectedRoomId(), state.selectedCategoryId(), state.selectedSubcategoryId());
+    }
+
+    /** Imported rooms remain searchable, but only editor-registered rooms have rows. */
+    private void rebuild(Campus campus, String selectedRoomId) {
+        Map<GroupKey, Boolean> expanded = new HashMap<>();
+        nodesByGroupKey.forEach((key, node) -> expanded.put(key, node.isExpanded()));
+        BrowserNode oldRoom = selectedRoomId == null ? null : nodesByRoomId.get(selectedRoomId);
+        GroupKey oldParent = oldRoom == null ? null : oldRoom.getParent().groupKey;
+
         tree.clearChildren();
         nodesByRoomId.clear();
-        nodesByCategoryKey.clear();
+        nodesByGroupKey.clear();
         styledNode = null;
         hoveredNode = null;
 
-        for (CategoryDef category : taxonomy.categories()) {
-            List<Space> spaces = controller.findByCategory(category.id(), null).stream()
-                .filter(Space::edited)
-                .toList();
-            if (spaces.isEmpty()) {
-                continue;
-            }
+        campus.getAllSpaces().stream()
+            .filter(Space::edited)
+            .sorted(Comparator.comparing((Space space) -> space.objectType().name())
+                .thenComparing(space -> space.objectType().id())
+                .thenComparing(MapController::objectGroupId, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(Space::displayName)
+                .thenComparing(space -> space.id().value()))
+            .forEachOrdered(this::addSpace);
 
-            BrowserNode categoryNode = new BrowserNode(rowLabel(category.name(), "heading"),
-                "heading", category.id(), null, null);
-            nodesByCategoryKey.put(category.id(), categoryNode);
-            trackHover(categoryNode);
-            Set<String> placed = new HashSet<>();
-
-            for (SubcategoryDef subcategory : category.subcategories()) {
-                List<Space> subSpaces = spaces.stream()
-                    .filter(space -> subcategory.id().equals(space.subcategory()))
-                    .toList();
-                if (subSpaces.isEmpty()) {
-                    continue;
-                }
-                BrowserNode subNode = new BrowserNode(rowLabel(subcategory.name(), "tree-sub"),
-                    "tree-sub", category.id(), subcategory.id(), null);
-                nodesByCategoryKey.put(categoryKey(category.id(), subcategory.id()), subNode);
-                trackHover(subNode);
-                for (Space space : subSpaces) {
-                    subNode.add(leaf(space));
-                    placed.add(space.id().value());
-                }
-                categoryNode.add(subNode);
-            }
-
-            // Rooms whose subcategory is not declared in the taxonomy.
-            for (Space space : spaces) {
-                if (!placed.contains(space.id().value())) {
-                    categoryNode.add(leaf(space));
-                }
-            }
-
-            tree.add(categoryNode);
-            categoryNode.setExpanded(true);
+        nodesByGroupKey.forEach((key, node) ->
+            node.setExpanded(expanded.getOrDefault(key, key.subgroupId() == null)));
+        BrowserNode selectedRoom = selectedRoomId == null ? null : nodesByRoomId.get(selectedRoomId);
+        if (selectedRoom != null && !Objects.equals(oldParent, selectedRoom.getParent().groupKey)) {
+            selectedRoom.expandTo();
         }
+    }
+
+    private void addSpace(Space space) {
+        String typeId = space.objectType().id();
+        BrowserNode typeNode = nodesByGroupKey.computeIfAbsent(new GroupKey(typeId, null), key -> {
+            BrowserNode node = branch(space.objectType().name(), "heading", key);
+            tree.add(node);
+            return node;
+        });
+        String subgroupId = MapController.objectGroupId(space);
+        BrowserNode parent = subgroupId == null ? typeNode : nodesByGroupKey.computeIfAbsent(
+            new GroupKey(typeId, subgroupId), key -> {
+                BrowserNode node = branch(space.objectGroup(), "tree-sub", key);
+                typeNode.add(node);
+                return node;
+            });
+        parent.add(leaf(space));
     }
 
     /**
@@ -154,13 +151,12 @@ public final class ObjectBrowserPanel {
      * the selected category, or nothing. The selected row carries the selection
      * wash and a brighter text.
      */
-    public void syncSelection(String selectedRoomId, String selectedCategoryId,
-                              String selectedSubcategoryId) {
+    private void syncSelection(String selectedRoomId, String typeId, String subgroupId) {
         BrowserNode node = null;
         if (selectedRoomId != null) {
             node = nodesByRoomId.get(selectedRoomId);
-        } else if (selectedCategoryId != null) {
-            node = nodesByCategoryKey.get(categoryKey(selectedCategoryId, selectedSubcategoryId));
+        } else if (typeId != null) {
+            node = nodesByGroupKey.get(new GroupKey(typeId, subgroupId));
         }
         if (node != styledNode) {
             BrowserNode previous = styledNode;
@@ -191,8 +187,8 @@ public final class ObjectBrowserPanel {
         }
         if (node.space != null) {
             controller.selectObject(node.space);
-        } else if (node.categoryId != null) {
-            controller.selectCategory(node.categoryId, node.subcategoryId);
+        } else {
+            controller.selectCategory(node.groupKey.typeId(), node.groupKey.subgroupId());
         }
     }
 
@@ -208,9 +204,15 @@ public final class ObjectBrowserPanel {
         roomContextMenuHandler.onRoomContextMenu(node.space, event.getStageX(), event.getStageY());
     }
 
+    private BrowserNode branch(String text, String style, GroupKey key) {
+        BrowserNode node = new BrowserNode(rowLabel(text, style), style, key, null);
+        trackHover(node);
+        return node;
+    }
+
     private BrowserNode leaf(Space space) {
         BrowserNode node = new BrowserNode(rowLabel(space.displayName(), "secondary"),
-            "secondary", null, null, space);
+            "secondary", null, space);
         trackHover(node);
         nodesByRoomId.put(space.id().value(), node);
         return node;
@@ -265,33 +267,26 @@ public final class ObjectBrowserPanel {
         applyRowBackground(node);
     }
 
-    private static String categoryKey(String categoryId, String subcategoryId) {
-        return subcategoryId == null ? categoryId : categoryId + "/" + subcategoryId;
-    }
+    private record GroupKey(String typeId, String subgroupId) { }
 
-    /**
-     * Tree node type used for every row: category and subcategory rows carry
-     * their taxonomy ids, leaves carry the room metadata.
-     */
+    /** Branches carry their stable tree key; leaves carry the room metadata. */
     private static final class BrowserNode extends Tree.Node<BrowserNode, String, Container<Label>> {
 
         final Container<Label> chip;
         final Label label;
         final String style;
         final Label.LabelStyle selectedStyle;
-        final String categoryId;
-        final String subcategoryId;
+        final GroupKey groupKey;
         final Space space;
 
-        BrowserNode(Container<Label> chip, String style, String categoryId, String subcategoryId, Space space) {
+        BrowserNode(Container<Label> chip, String style, GroupKey groupKey, Space space) {
             super(chip);
             this.chip = chip;
             this.label = chip.getActor();
             this.style = style;
             this.selectedStyle = new Label.LabelStyle(label.getStyle());
             this.selectedStyle.fontColor = UiTheme.ACCENT;
-            this.categoryId = categoryId;
-            this.subcategoryId = subcategoryId;
+            this.groupKey = groupKey;
             this.space = space;
         }
     }

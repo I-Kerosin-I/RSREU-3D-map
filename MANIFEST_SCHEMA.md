@@ -113,10 +113,15 @@ Spaces reference a category by `id` (and a subcategory by `id`). The category tr
 | id | string | yes | Stable identifier, ASCII only (e.g. `"main_room_210"`) — hitbox name minus `_hitbox` |
 | name | string | yes | Display name (e.g. `"а.210"`, `"WC (Ж, лев.)"`, `"Буфет"`) |
 | description | string | no | Shown in the hover tooltip and searched by the search bar |
-| type | string | yes | One of: ROOM, CORRIDOR, STAIRS, ELEVATOR, ENTRANCE, RESTROOM, OTHER |
-| category | string | no | Category id from `categories` — puts the space into the browser tree |
-| subcategory | string | no | Subcategory id within the category |
+| type | string | yes | Legacy classification: ROOM, CORRIDOR, STAIRS, ELEVATOR, ENTRANCE, RESTROOM, OTHER |
+| category | string | no | Legacy category id from `categories`, converted on read |
+| subcategory | string | no | Legacy subcategory id, converted on read |
+| objectType | object | no | Editor type `{ "id": "аудитория", "name": "Аудитория" }`; derived from legacy fields when absent |
+| objectAttributes | object | no | Assigned properties, e.g. `{ "Количество мест": 20, "Проектор": false, "Кафедра": "ЭВМ" }` |
+| edited | boolean | no | Whether the object is registered in the hierarchy |
 | modelNode | string | yes | **Full hitbox node name in the GLB** including the `_hitbox` suffix (e.g. `"main_room_210_hitbox"`) — the exact join key for ray picking |
+
+The editor derives its catalog from saved objects. A type, property name within a type, or string option disappears when it is no longer assigned. Property kinds are inferred from JSON values: 32-bit integers, booleans, or strings (enum options). Omitting the property is distinct from `0` and `false`. On the first editor save of a legacy entry, the editable metadata is written as `objectType` and `objectAttributes`; other entries remain readable without migration.
 
 Floor membership is expressed by nesting the space in the floor's `spaces` array; there is no separate `floor` field.
 
@@ -157,5 +162,5 @@ Scene Collection
 
 1. Ensure the GLB has a `*_hitbox` cube for the object, child of its floor node.
 2. Add a space entry to the floor's `spaces` array with `modelNode` = the full hitbox node name.
-3. To expose it in the browser tree, reference a `categories` id (declare a new category in the same edit if needed).
-4. Rebuild and run — no Java code changes needed.
+3. To expose it in the browser tree, register it by saving it in the room editor (`edited: true`).
+4. The editor updates the tree and search results immediately after saving.

@@ -10,17 +10,19 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.ui.Tree;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import org.rsreu.map.application.usecase.FindRoomsUseCase;
 import org.rsreu.map.content.InMemoryCampusRepository;
 import org.rsreu.map.controller.MapController;
 import org.rsreu.map.domain.campus.Building;
 import org.rsreu.map.domain.campus.Campus;
-import org.rsreu.map.domain.campus.CategoryDef;
-import org.rsreu.map.domain.campus.CategoryTaxonomy;
 import org.rsreu.map.domain.campus.Floor;
+import org.rsreu.map.domain.campus.ObjectAttribute;
+import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.domain.campus.SpaceType;
 import org.rsreu.map.domain.model.BuildingId;
@@ -31,9 +33,10 @@ import org.rsreu.map.ui.SearchBar;
 import org.rsreu.map.ui.UiTheme;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Stable tree-row metrics and compact, symmetric search-icon layout. */
+/** Tree refresh and row metrics, plus compact, symmetric search-icon layout. */
 public final class UiNavigationTest {
 
     public static void main(String[] args) {
@@ -64,16 +67,13 @@ public final class UiNavigationTest {
         try {
             Space first = room("346");
             Space second = room("344");
-            BuildingId buildingId = new BuildingId("main");
-            Floor floor = new Floor(first.floorId(), buildingId, 3, 3f, List.of(first, second));
-            Campus campus = new Campus(List.of(new Building(buildingId, "Главный корпус", List.of(floor))));
-            InMemoryCampusRepository repository = new InMemoryCampusRepository(campus);
+            InMemoryCampusRepository repository = new InMemoryCampusRepository(campus(first, second));
             MapController controller = new MapController(new FindRoomsUseCase(repository), repository);
             ObjectBrowserPanel browser = new ObjectBrowserPanel(theme, controller);
-            browser.rebuild(new CategoryTaxonomy(List.of(new CategoryDef("rooms", "Аудитории", List.of()))));
+            ScrollPane browserPane = browser.getActor();
             Table root = new Table();
             root.setFillParent(true);
-            root.add(browser.getActor()).width(300).growY();
+            root.add(browserPane).width(300).growY();
             stage.addActor(root);
             stage.draw();
             Container<?> firstRow = row(stage.getRoot(), "а.346");
@@ -88,13 +88,13 @@ public final class UiNavigationTest {
                 hover(firstRow, true);
                 stage.draw();
                 checkRow(firstRow, secondRow, x, y, width, height, nextY);
-                browser.syncSelection(first.id().value(), null, null);
+                controller.selectObject(first);
                 stage.draw();
                 checkRow(firstRow, secondRow, x, y, width, height, nextY);
                 require(label.getStyle().font == font && label.getStyle().fontColor.equals(UiTheme.ACCENT),
                     "selected row changes color, not typography");
                 require(label.getX() == labelX, "selection never shifts text padding");
-                browser.syncSelection(null, null, null);
+                controller.clearSelection();
                 hover(firstRow, false);
                 stage.draw();
                 checkRow(firstRow, secondRow, x, y, width, height, nextY);
@@ -115,15 +115,134 @@ public final class UiNavigationTest {
             wrapper.setSize(wrapper.getMinWidth(), 36);
             wrapper.validate();
             require(Math.abs(icon.getX() - iconX) < 0.5f, "search icon inset survives compression");
+            checkTreeRefresh(controller, (Tree<?, ?>) browserPane.getActor());
         } finally {
             stage.dispose();
             theme.dispose();
         }
     }
 
+    private static void checkTreeRefresh(MapController controller, Tree<?, ?> tree) {
+        ObjectType laboratory = ObjectType.named("Лаборатория");
+        Space room = object("001", "Старая аудитория", ObjectType.ROOM, true,
+            option(ObjectAttribute.DEPARTMENT, "ЭВМ"));
+        Space imported = object("002", "Импортированная", ObjectType.ROOM, false,
+            option(ObjectAttribute.DEPARTMENT, "Математика"));
+        Space stillImported = object("003", "Другая импортированная", ObjectType.ROOM, false,
+            option(ObjectAttribute.DEPARTMENT, "ЭВМ"));
+        Space wc = object("004", "Санузел", ObjectType.RESTROOM, true,
+            option(ObjectAttribute.GENDER, "Ж"));
+        Space lab = object("005", "Лаборатория оптики", laboratory, true,
+            option(ObjectAttribute.DEPARTMENT, "ЭВМ"), option(ObjectAttribute.GENDER, "Ж"));
+        NavigationActions actions = new NavigationActions();
+        controller.setMapActions(actions);
+        controller.replaceCampus(campus(room, imported, stillImported, wc, lab));
+
+        Tree.Node<?, ?, ?> department = branch(branch(tree.getRootNodes(), ObjectType.ROOM.name()).getChildren(), "ЭВМ");
+        require(department.getChildren().size == 1, "imported objects do not have tree rows");
+        require(branch(tree.getRootNodes(), laboratory.name()).getChildren().size == 1
+            && branch(branch(tree.getRootNodes(), laboratory.name()).getChildren(), lab.displayName()).getChildren().isEmpty(),
+            "department and gender do not subdivide a custom type");
+        Tree.Node<?, ?, ?> wcBranch = branch(tree.getRootNodes(), ObjectType.RESTROOM.name());
+        branch(wcBranch.getChildren(), "Ж");
+        wcBranch.setExpanded(false);
+        department.setExpanded(true);
+        String departmentId = MapController.objectGroupId(room);
+        controller.selectCategory(ObjectType.ROOM.id(), departmentId);
+        controller.search("зарегистрирована");
+        require(controller.getState().searchResults().isEmpty(), "active query begins with no match");
+        require(actions.group.equals(Set.of(room.modelNodeName(), stillImported.modelNodeName())),
+            "group visualization starts with matching objects only");
+
+        Space registered = object("002", "Уже зарегистрирована", ObjectType.ROOM, true,
+            option(ObjectAttribute.DEPARTMENT, "эвм"));
+        controller.replaceCampus(campus(room, registered, stillImported, wc, lab));
+        department = branch(branch(tree.getRootNodes(), ObjectType.ROOM.name()).getChildren(), "ЭВМ");
+        require(department.isExpanded() && selected(tree, department), "expanded, selected group survives refresh");
+        require(!branch(tree.getRootNodes(), ObjectType.RESTROOM.name()).isExpanded(),
+            "other collapsed type survives refresh");
+        require(department.getChildren().size == 2, "first registration appears and equivalent subgroup keys merge");
+        branch(department.getChildren(), registered.displayName());
+        require(controller.getState().searchResults().equals(List.of(registered)), "active query refreshes after saving");
+        require(actions.group.equals(Set.of(room.modelNodeName(), registered.modelNodeName(), stillImported.modelNodeName())),
+            "group visualization includes imported objects without tree rows");
+
+        controller.selectObject(room);
+        Space moved = object("001", "Переименованный санузел", ObjectType.RESTROOM, true,
+            option(ObjectAttribute.GENDER, "Ж"));
+        controller.replaceCampus(campus(moved, registered, stillImported, wc, lab));
+        wcBranch = branch(tree.getRootNodes(), ObjectType.RESTROOM.name());
+        Tree.Node<?, ?, ?> gender = branch(wcBranch.getChildren(), "Ж");
+        require(wcBranch.isExpanded() && gender.isExpanded(), "the selected room's new path is opened");
+        require(selected(tree, branch(gender.getChildren(), moved.displayName())) && actions.roomFocusCalls == 1,
+            "a renamed and moved room stays selected without a new camera flight");
+
+        controller.selectCategory(ObjectType.ROOM.id(), departmentId);
+        require(actions.group.equals(Set.of(registered.modelNodeName(), stillImported.modelNodeName())),
+            "group visualization excludes objects moved out of the type");
+        Space addedType = object("006", "Пульт", ObjectType.named("Аппаратная"), true);
+        controller.replaceCampus(campus(moved, registered, stillImported, wc, lab, addedType));
+        branch(tree.getRootNodes(), addedType.objectType().name());
+        require(controller.getState().selectedCategoryId().equals(ObjectType.ROOM.id()),
+            "viewing a group survives registering a different type");
+        controller.replaceCampus(campus(moved, stillImported, wc, lab, addedType));
+        require(controller.getState().selectedCategoryId() == null && tree.getSelection().isEmpty()
+            && actions.clearFocusCalls == 1, "removing the last edited object clears selection of its group");
+        require(controller.getState().searchResults().isEmpty(), "active query drops deleted results");
+    }
+
+    private static boolean selected(Tree<?, ?> tree, Tree.Node<?, ?, ?> node) {
+        return tree.getSelection().first() == node
+            && ((Label) ((Container<?>) node.getActor()).getActor()).getStyle().fontColor.equals(UiTheme.ACCENT);
+    }
+
+    private static Tree.Node<?, ?, ?> branch(Iterable<?> nodes, String text) {
+        for (Object item : nodes) {
+            Tree.Node<?, ?, ?> node = (Tree.Node<?, ?, ?>) item;
+            Label label = (Label) ((Container<?>) node.getActor()).getActor();
+            if (label.getText().toString().equals(text)) return node;
+        }
+        throw new AssertionError("Missing tree row: " + text);
+    }
+
+    private static Campus campus(Space... spaces) {
+        BuildingId buildingId = new BuildingId("main");
+        Floor floor = new Floor(new FloorId("3"), buildingId, 3, 3f, List.of(spaces));
+        return new Campus(List.of(new Building(buildingId, "Главный корпус", List.of(floor))));
+    }
+
+    private static ObjectAttribute option(String name, String value) {
+        return new ObjectAttribute(name, ObjectAttribute.Kind.ENUM, value);
+    }
+
+    private static Space object(String id, String name, ObjectType type, boolean edited, ObjectAttribute... attributes) {
+        return new Space(new RoomId(id), name, new FloorId("3"), SpaceType.ROOM, "main_room_" + id + "_hitbox",
+            null, null, null, null, null, null, edited, type, List.of(attributes));
+    }
+
     private static Space room(String number) {
-        return new Space(new RoomId(number), "а." + number, new FloorId("3"), SpaceType.ROOM,
-            "main_room_" + number + "_hitbox", null, "rooms", null, null, null, null, true);
+        return object(number, "а." + number, ObjectType.ROOM, true);
+    }
+
+    private static final class NavigationActions implements MapController.MapActions {
+        private int roomFocusCalls;
+        private int clearFocusCalls;
+        private Set<String> group = Set.of();
+
+        @Override
+        public void focusRoom(String hitboxNodeName) {
+            roomFocusCalls++;
+        }
+
+        @Override
+        public void focusCategory(List<String> hitboxNodeNames) {
+            group = Set.copyOf(hitboxNodeNames);
+        }
+
+        @Override
+        public void clearFocus() {
+            clearFocusCalls++;
+        }
     }
 
     private static void checkRow(Container<?> first, Container<?> second, float x, float y,

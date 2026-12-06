@@ -24,6 +24,7 @@ import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.input.WorkArea;
 import org.rsreu.map.schedule.RsreuScheduleService;
 
+import java.io.IOException;
 import java.util.function.Function;
 
 /**
@@ -86,6 +87,7 @@ public final class MapHud implements Disposable {
 
     private String lastHint = "";
 
+    // Retains the existing launcher signature; the browser uses the campus, not the legacy taxonomy.
     public MapHud(UiTheme theme, MapController controller, CategoryTaxonomy taxonomy,
                   ManifestStore manifestStore, Function<String, String> floorIdResolver) {
         this.controller = controller;
@@ -97,11 +99,10 @@ public final class MapHud implements Disposable {
         searchBar = new SearchBar(theme, controller);
         resultsPanel = new SearchResultsPanel(theme, controller);
         browserPanel = new ObjectBrowserPanel(theme, controller);
-        browserPanel.rebuild(taxonomy);
         schedulePanel = new SchedulePanel(theme, new RsreuScheduleService());
         tooltip = new RoomTooltip(theme, stage);
         contextMenu = new ContextMenu(theme);
-        editorDialog = new RoomEditorDialog(theme, taxonomy, this::onRoomSaved);
+        editorDialog = new RoomEditorDialog(theme, this::onRoomSaved);
         // Right-click on a room row of the hierarchy: the same context menu as
         // on a 3D room, but only in the editor mode.
         browserPanel.setRoomContextMenuHandler((space, stageX, stageY) -> {
@@ -215,8 +216,6 @@ public final class MapHud implements Disposable {
             refreshSearchMode();
             topBar.setEditMode(state.editMode());
             statusBar.setMode(state.editMode() ? "Режим: редактор" : "Режим: обычный");
-            browserPanel.syncSelection(state.selectedRoomId(),
-                state.selectedCategoryId(), state.selectedSubcategoryId());
             if (schedulePanel.isVisible()) {
                 schedulePanel.showForRoom(state.selectedRoomId() == null ? null
                     : controller.findSpaceById(state.selectedRoomId()).orElse(null));
@@ -330,24 +329,12 @@ public final class MapHud implements Disposable {
 
     private void showRoomEditor(Space space, String hitboxNodeName) {
         String floorId = floorIdResolver.apply(hitboxNodeName);
-        editorDialog.show(topBar.getActor(), space, manifestStore.taxonomy(), hitboxNodeName, floorId);
+        editorDialog.show(topBar.getActor(), space, manifestStore.catalog(), hitboxNodeName, floorId);
     }
 
-    private void onRoomSaved(Space space, String floorId, String newSubcategoryName) throws Exception {
-        if (newSubcategoryName != null) {
-            // A department typed by hand: register it in the manifest taxonomy
-            // first, so the saved space references a known subcategory.
-            manifestStore.addSubcategory(space.category(), newSubcategoryName);
-        }
-        manifestStore.upsertSpace(space, floorId);
-        String path = manifestStore.save();
-        manifestStore.reloadFromRoot();
+    private void onRoomSaved(Space space, String floorId) throws IOException {
+        String path = manifestStore.upsertAndSave(space, floorId);
         controller.replaceCampus(manifestStore.campus());
-        if (newSubcategoryName != null) {
-            // The tree is built from the taxonomy; the new department must be
-            // in it as well, not only in the editor's lists.
-            browserPanel.rebuild(manifestStore.taxonomy());
-        }
         statusBar.setTransient("Сохранено: " + path);
     }
 
