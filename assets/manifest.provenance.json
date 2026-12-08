@@ -1,0 +1,1236 @@
+{
+  "source": {
+    "url": "https://radikmap.ai.studio/data/rooms.json?v=1.5.6",
+    "retrievedOn": "2026-12-06",
+    "sha256": "bbee21e899ae467b5d7a0bc07222d2baccb192094c4f7ac5e0bf01b3b78c2df0",
+    "objectCount": 489
+  },
+  "policy": [
+    "Сведения перенесены из публичного пользовательского справочника; официальная актуальность не подтверждена.",
+    "Сопоставление по корпусу C, этажу и номеру в подписи; кириллические суффиксы транслитерированы в существующие ID.",
+    "classroom в источнике — ключ расписания, он не используется как физический номер помещения.",
+    "Безномерные объекты сопоставлены явно по назначению; неоднозначные привязки оставлены без изменений.",
+    "Заполнены отсутствующие описания и явно указанная принадлежность к кафедре; существующие описания и свойства сохранены.",
+    "Импортированные объекты зарегистрированы в дереве через edited: true и видны сразу после загрузки манифеста.",
+    "В источнике нет вместимости и оборудования, эти сведения не добавлялись.",
+    "Тип объекта сохранён по существующей классификации; objectType добавлен для чтения objectAttributes действующим парсером."
+  ],
+  "imported": {
+    "main_room_101": {
+      "sourceId": "C_spec_iibmt_lab_101",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Метод. кабинет кафедры ИИБМТ (101)"
+    },
+    "main_room_102k": {
+      "sourceId": "C_spec_iibmt_lab_102k",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ИИБМТ (102к)"
+    },
+    "main_room_102l": {
+      "sourceId": "C_spec_iibmt_lab_102l",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes"
+      ],
+      "sourceName": "Лаборатория кафедры ИИБМТ (102л)"
+    },
+    "main_room_102m": {
+      "sourceId": "C_spec_iibmt_lab_102m",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Отдел метрологии и стандартизации (102м)"
+    },
+    "main_room_103": {
+      "sourceId": "C_spec_iibmt_lab_103",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ИИБМТ (103)"
+    },
+    "main_room_104": {
+      "sourceId": "C_admin_director",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Директор ИДПО (104)"
+    },
+    "main_room_105": {
+      "sourceId": "C_spec_iibmt_lab_105",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ИИБМТ (105)"
+    },
+    "main_room_107": {
+      "sourceId": "C_spec_iibmt_prep",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры ИИБМТ (107)"
+    },
+    "main_room_108a": {
+      "sourceId": "C_buffet_f1_108a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Буфет (108а)"
+    },
+    "main_room_109": {
+      "sourceId": "C_spec_109_master",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Мастерская кафедры ИИБМТ (109)"
+    },
+    "main_room_116a": {
+      "sourceId": "C_kafedra_ASU",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра АСУ (116а)"
+    },
+    "main_room_117v": {
+      "sourceId": "C_spec_117v",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Служебное помещение кафедры АИТП (117в)"
+    },
+    "main_room_118": {
+      "sourceId": "C_auditori_118",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Компьютерный класс (118)"
+    },
+    "main_room_119": {
+      "sourceId": "C_spec_119",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Служебное помещение кафедры АИТП (119)"
+    },
+    "main_room_120": {
+      "sourceId": "C_spec_120",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Служебное помещение кафедры АИТП (120)"
+    },
+    "main_room_121": {
+      "sourceId": "C_auditori_121",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Учебная лаборатория кафедры АИТП (121)"
+    },
+    "main_room_122": {
+      "sourceId": "C_auditori_122",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Компьютерный класс кафедры ЭВМ (122)"
+    },
+    "main_room_123": {
+      "sourceId": "C_spec_123",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Служебное помещение кафедры АИТП (123)"
+    },
+    "main_room_125": {
+      "sourceId": "C_auditori_125",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры АСУ (125)"
+    },
+    "main_room_125a": {
+      "sourceId": "C_auditori_125a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры АИТП (125а)"
+    },
+    "main_room_127": {
+      "sourceId": "C_auditori_127",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры АСУ (127)"
+    },
+    "main_room_127a": {
+      "sourceId": "C_auditori_127a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры АСУ (127а)"
+    },
+    "main_room_128": {
+      "sourceId": "C_auditori_128_sapr",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры САПР ВС (128)",
+      "svgRoomId": "C_auditori_128"
+    },
+    "main_room_129": {
+      "sourceId": "C_auditori_129",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры АСУ (129)"
+    },
+    "main_room_129a": {
+      "sourceId": "C_auditori_129a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры АСУ (129а)"
+    },
+    "main_room_133": {
+      "sourceId": "C_spec_133",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Начальник охраны (133)"
+    },
+    "main_room_135": {
+      "sourceId": "C_dekanat_FVT",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Деканат ФВТ (135)"
+    },
+    "main_room_135a": {
+      "sourceId": "C_spec_135a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "АХО (135а)"
+    },
+    "main_room_136": {
+      "sourceId": "C_auditori_136",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра физвоспитания (136)"
+    },
+    "main_room_139": {
+      "sourceId": "C_spec_139",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Военно-учётный стол (139)"
+    },
+    "main_room_139a": {
+      "sourceId": "C_spec_139a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Начальник 2-го отдела (139а)"
+    },
+    "main_room_145": {
+      "sourceId": "C_spec_145",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "ОКИС ОИР (145)"
+    },
+    "main_room_147": {
+      "sourceId": "C_admin_147",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Начальник управления телеком. и инфо. ресурсов (147)"
+    },
+    "main_room_149": {
+      "sourceId": "C_kafedra_KT",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра КТ (149)"
+    },
+    "main_room_151": {
+      "sourceId": "C_spec_151",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "ЦМТСО (151)"
+    },
+    "main_room_151b": {
+      "sourceId": "C_spec_151b",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Специализированное АМР (151б)"
+    },
+    "main_room_153": {
+      "sourceId": "C_spec_153",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Гл. инженер, гл. энергетик, гл. механик (153)"
+    },
+    "main_room_153a": {
+      "sourceId": "C_spec_153a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры САПР ВС (153а)"
+    },
+    "main_room_153b": {
+      "sourceId": "C_spec_153b",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "ЦМТСО (153б)"
+    },
+    "main_room_155": {
+      "sourceId": "C_auditori_155_sapr",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Учебная аудитория кафедры САПР ВС (155)",
+      "svgRoomId": "C_auditori_155"
+    },
+    "main_room_155a": {
+      "sourceId": "C_auditori_155a_sapr",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры САПР ВС (155а)",
+      "svgRoomId": "C_auditori_155a"
+    },
+    "main_room_157a": {
+      "sourceId": "C_auditori_157a_sapr",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Учебная аудитория кафедры САПР ВС (157а)",
+      "svgRoomId": "C_auditori_157a"
+    },
+    "main_room_1copy_center": {
+      "sourceId": "C_spec_prep_courses",
+      "fields": [
+        "description"
+      ],
+      "sourceName": "Подготовительные курсы"
+    },
+    "main_room_1pomeshenie_SAPR_VS": {
+      "sourceId": "C_auditori_sapr",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Помещение кафедры САПР ВС"
+    },
+    "main_room_1SAPR_VS": {
+      "sourceId": "C_kafedra_SAPRVS",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Кафедра САПР ВС"
+    },
+    "main_room_1secretary_of_the_rectors_council": {
+      "sourceId": "C_admin_rektorat_right",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Секретарь совета ректоров"
+    },
+    "main_room_201": {
+      "sourceId": "C_auditori_201",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ИИБМТ (201)"
+    },
+    "main_room_203b": {
+      "sourceId": "C_auditori_203b",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Телестудия (203б)"
+    },
+    "main_room_207": {
+      "sourceId": "C_auditori_207",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Заведующий кафедрой ЭВМ (207)"
+    },
+    "main_room_207a": {
+      "sourceId": "C_auditori_207a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Кладовая ЭВМ (207а)"
+    },
+    "main_room_208b": {
+      "sourceId": "C_auditori_208b",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ЭВМ (208б)"
+    },
+    "main_room_209a": {
+      "sourceId": "C_kafedra_EVM",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ЭВМ (209a)"
+    },
+    "main_room_211": {
+      "sourceId": "C_auditori_211",
+      "fields": [
+        "description"
+      ],
+      "sourceName": "НЦ Специализированных ЭВМ (211)"
+    },
+    "main_room_211a": {
+      "sourceId": "C_auditori_211a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра АИТП (211а)"
+    },
+    "main_room_213": {
+      "sourceId": "C_auditori_213",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра АИТП (213)"
+    },
+    "main_room_219": {
+      "sourceId": "C_auditori_219",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Бухгалтерия (219)"
+    },
+    "main_room_219a": {
+      "sourceId": "C_auditori_219a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Бухгалтерия (219а)"
+    },
+    "main_room_221": {
+      "sourceId": "C_auditori_221",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Кабинет магистров (221)"
+    },
+    "main_room_225a": {
+      "sourceId": "C_auditori_225a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Бухгалтерия (225а)"
+    },
+    "main_room_225b": {
+      "sourceId": "C_auditori_225b",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Бухгалтерия (225б)"
+    },
+    "main_room_225v": {
+      "sourceId": "C_auditori_225v",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Бухгалтерия (225в)"
+    },
+    "main_room_228": {
+      "sourceId": "C_auditori_228",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Профком сотрудников (228)"
+    },
+    "main_room_228a": {
+      "sourceId": "C_auditori_228a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Институт магистратуры и аспирантуры (228а)"
+    },
+    "main_room_229": {
+      "sourceId": "C_auditori_229",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Начальник учебного отдела (229)"
+    },
+    "main_room_229a": {
+      "sourceId": "C_auditori_229a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Диспетчерская (229а)"
+    },
+    "main_room_230": {
+      "sourceId": "rektorat_5",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Отдел информационного обеспечения (230)"
+    },
+    "main_room_231": {
+      "sourceId": "C_auditori_231",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Учебный отдел (231)"
+    },
+    "main_room_234": {
+      "sourceId": "rektorat_7",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Деканат факультета радиотехники и телекоммуникаций (234)"
+    },
+    "main_room_235": {
+      "sourceId": "rektorat_4",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Зал учёного совета (235)"
+    },
+    "main_room_237": {
+      "sourceId": "rektorat_3",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Секретариат учёного совета (237)"
+    },
+    "main_room_238": {
+      "sourceId": "rektorat_9",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Проректор по инфраструктуре (238)"
+    },
+    "main_room_240": {
+      "sourceId": "rektorat_10",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Проректор по научной работе и инновациям (240)"
+    },
+    "main_room_241": {
+      "sourceId": "rektorat_2",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Проректор по образовательной деятельности и проректор по молодёжной политике и социальным вопросам (241)"
+    },
+    "main_room_243": {
+      "sourceId": "rektorat",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Ректор (243)"
+    },
+    "main_room_244": {
+      "sourceId": "C_auditori_244",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Начальник правового управления (244)"
+    },
+    "main_room_256": {
+      "sourceId": "C_auditori_256",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ОиЭФ (256)"
+    },
+    "main_room_261": {
+      "sourceId": "C_auditori_261",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "ЭТО (261)"
+    },
+    "main_room_263": {
+      "sourceId": "C_auditori_263",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ОиЭФ (263)"
+    },
+    "main_room_265": {
+      "sourceId": "C_kafedra_TPM",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ТПМ (265)",
+      "svgRoomId": "C_auditori_265"
+    },
+    "main_room_2Director_Postgraduate_Master": {
+      "sourceId": "C_admin_dir_iaim",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Директор института аспирантуры и магистратуры"
+    },
+    "main_room_2Prepod_VPM": {
+      "sourceId": "C_spec_vpm_prep_2",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры ВПМ"
+    },
+    "main_room_2secretar_vpm": {
+      "sourceId": "C_spec_vpm_secr",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Секретарь кафедры ВПМ"
+    },
+    "main_room_2sluzhebnoe_vpm": {
+      "sourceId": "C_spec_vpm_sluzh",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Служебное помещение кафедры ВПМ"
+    },
+    "main_room_2TCO": {
+      "sourceId": "C_spec_f2_tso",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "ТСО (2 этаж, правое крыло)"
+    },
+    "main_room_2VPM_SVC": {
+      "sourceId": "C_auditori_vpm_svc",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "СВЦ кафедры ВПМ"
+    },
+    "main_room_304a": {
+      "sourceId": "C_auditori_304a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра русского языка (304а)"
+    },
+    "main_room_309": {
+      "sourceId": "C_auditori_309",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра иностранного языка (309)"
+    },
+    "main_room_309a": {
+      "sourceId": "C_auditori_309a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Зам. кафедрой ин. яз. (309а)"
+    },
+    "main_room_311": {
+      "sourceId": "C_auditori_311",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Лаборатория 311"
+    },
+    "main_room_312": {
+      "sourceId": "C_auditori_312",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Центр инклюзивного образования (312)"
+    },
+    "main_room_313": {
+      "sourceId": "C_auditori_313",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ХТ (313)"
+    },
+    "main_room_313a": {
+      "sourceId": "C_auditori_313a",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры ГМКУ (313а)"
+    },
+    "main_room_327": {
+      "sourceId": "C_auditori_327",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ИИБМТ (327)"
+    },
+    "main_room_329": {
+      "sourceId": "C_auditori_329",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ИИБМТ (329)"
+    },
+    "main_room_332": {
+      "sourceId": "C_auditori_332",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры ИИБМТ (332)"
+    },
+    "main_room_335": {
+      "sourceId": "C_auditori_335",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ИТГД (335)"
+    },
+    "main_room_338a": {
+      "sourceId": "C_auditori_338a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры ИИБМТ (338а)"
+    },
+    "main_room_343": {
+      "sourceId": "C_auditori_343",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра МНЭЛ (343)"
+    },
+    "main_room_347": {
+      "sourceId": "C_auditori_347",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ОиЭФ (347)"
+    },
+    "main_room_349": {
+      "sourceId": "C_auditori_349",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ОиЭФ (349)"
+    },
+    "main_room_352": {
+      "sourceId": "C_auditori_352",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "УМК кафедры ОиЭФ (352)"
+    },
+    "main_room_354": {
+      "sourceId": "C_auditori_354",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ОиЭФ (354)"
+    },
+    "main_room_356": {
+      "sourceId": "C_auditori_356",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ОиЭФ (356)"
+    },
+    "main_room_360": {
+      "sourceId": "C_auditori_360",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры ОиЭФ (360)"
+    },
+    "main_room_362": {
+      "sourceId": "C_auditori_362",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Преподавательская кафедры ОиЭФ (362)"
+    },
+    "main_room_366": {
+      "sourceId": "C_auditori_366",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ОиЭФ (366)"
+    },
+    "main_room_3musem": {
+      "sourceId": "C_museum",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Музей"
+    },
+    "main_room_401": {
+      "sourceId": "C_auditori_401",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Институт дополнительного образования (401)"
+    },
+    "main_room_406a": {
+      "sourceId": "C_auditori_406a",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ТОР (406а)"
+    },
+    "main_room_408": {
+      "sourceId": "C_auditori_408",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Лаборатория кафедры ТОР (408)"
+    },
+    "main_room_413": {
+      "sourceId": "C_auditori_413",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ТОР (413)"
+    },
+    "main_room_413a": {
+      "sourceId": "C_auditori_413a",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Помещение кафедры ХТ (413а)"
+    },
+    "main_room_418a": {
+      "sourceId": "C_auditori_418a",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Мастерская (418а)"
+    },
+    "main_room_420": {
+      "sourceId": "C_auditori_420",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Лаборатория (420)"
+    },
+    "main_room_421": {
+      "sourceId": "C_auditori_421",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Преподавательская (421)"
+    },
+    "main_room_427": {
+      "sourceId": "C_auditori_427",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Преподавательская 427"
+    },
+    "main_room_431": {
+      "sourceId": "C_auditori_431",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Зав. кафедрой КТ (431)"
+    },
+    "main_room_435": {
+      "sourceId": "C_auditori_435",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Зав. кафедрой ВМ (435)"
+    },
+    "main_room_436": {
+      "sourceId": "C_utility_f4_436",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Подсобное помещение (436)"
+    },
+    "main_room_439": {
+      "sourceId": "C_auditori_439",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Зав. кафедрой ГМКУ (439)"
+    },
+    "main_room_449a": {
+      "sourceId": "C_auditori_449a",
+      "fields": [
+        "objectType",
+        "objectAttributes"
+      ],
+      "sourceName": "Кафедра АИТУ (449а)"
+    },
+    "main_room_452": {
+      "sourceId": "C_auditori_452",
+      "fields": [
+        "description",
+        "edited"
+      ],
+      "sourceName": "Дикторская (452)"
+    },
+    "main_room_453": {
+      "sourceId": "C_auditori_453",
+      "fields": [
+        "description",
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Научная лаборатория кафедры ЭиММ (453)"
+    },
+    "main_room_455": {
+      "sourceId": "C_auditori_455",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Кафедра ЭиММ (455)"
+    },
+    "main_room_459": {
+      "sourceId": "C_auditori_459",
+      "fields": [
+        "objectType",
+        "objectAttributes",
+        "edited"
+      ],
+      "sourceName": "Зав. кафедрой ЭиММ (459)"
+    }
+  },
+  "skippedConflicts": [
+    {
+      "roomId": "main_room_112",
+      "sourceIds": [
+        "C_auditori_114"
+      ],
+      "reason": "Номер в ID источника (114) расходится с подписью (112)."
+    },
+    {
+      "roomId": "main_room_114",
+      "sourceIds": [
+        "C_auditori_116"
+      ],
+      "reason": "Номер в ID источника (116) расходится с подписью (114)."
+    },
+    {
+      "roomId": "main_room_116",
+      "sourceIds": [
+        "C_auditori_112"
+      ],
+      "reason": "Номер в ID источника (112) расходится с подписью (116)."
+    },
+    {
+      "roomId": "main_room_134",
+      "sourceIds": [
+        "C_spec_134"
+      ],
+      "reason": "В манифесте учебная аудитория, в источнике охрана."
+    },
+    {
+      "roomId": "main_room_134a",
+      "sourceIds": [
+        "C_auditori_134a",
+        "C_spec_134a_aho"
+      ],
+      "reason": "В источнике одновременно приёмная комиссия и АХО."
+    },
+    {
+      "roomId": "main_room_220",
+      "sourceIds": [
+        "C_auditori_220",
+        "C_computing_f2_220"
+      ],
+      "reason": "В источнике одновременно управление и вычислительный центр."
+    },
+    {
+      "roomId": "main_room_224",
+      "sourceIds": [
+        "C_auditori_224"
+      ],
+      "reason": "В манифесте деканат ФАИ, в источнике ФАИТУ / ФЭ."
+    },
+    {
+      "roomId": "main_room_226",
+      "sourceIds": [
+        "C_auditori_226"
+      ],
+      "reason": "В манифесте деканат ФЭ, в источнике учебный отдел."
+    },
+    {
+      "roomId": "main_room_262",
+      "sourceIds": [
+        "C_auditori_262"
+      ],
+      "reason": "В манифесте профком студентов, в источнике лаборатория прикладной механики."
+    },
+    {
+      "roomId": "main_room_262a",
+      "sourceIds": [
+        "C_auditori_262a"
+      ],
+      "reason": "В источнике профком студентов, уже указанный в манифесте для 262; требуется сверка плана."
+    },
+    {
+      "roomId": "main_room_334",
+      "sourceIds": [
+        "C_auditori_334"
+      ],
+      "reason": "В манифесте чертёжный зал, в источнике мастерская ИИБМТ."
+    },
+    {
+      "roomId": "main_room_125b",
+      "sourceIds": [
+        "C_spec_125b"
+      ],
+      "reason": "В GLB есть два объекта 125b и 125b_1; единственная запись 125б не определяет нужный хитбокс."
+    },
+    {
+      "roomId": "main_room_3GMKU",
+      "sourceIds": [
+        "C_kafedra_GМКУ"
+      ],
+      "reason": "Клиент сайта связывает C_kafedra_GМКУ с C_auditori_313a; отдельная привязка к 3GMKU не подтверждена."
+    }
+  ],
+  "supportingSource": {
+    "url": "https://radikmap.ai.studio/js/app.js?v=1.5.12",
+    "retrievedOn": "2026-12-06",
+    "sha256": "3ce111f93ac4dd4c5f1308e8a6c06d6bc6811f496e935070ca34aa8bb8722dde",
+    "purpose": "Проверка SVG_ROOM_ID_ALIASES, назначения classroom и отсутствия дополнительных характеристик аудиторий."
+  }
+}
