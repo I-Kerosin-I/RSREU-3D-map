@@ -88,7 +88,7 @@ public final class WorkAreaInputTest {
         RoomMaterialManager materials = new RoomMaterialManager(instance, null);
         RoomHighlighter highlighter = new RoomHighlighter(camera, area, picker, materials);
         int[] selections = {0};
-        highlighter.setRoomClickedHandler(hitbox -> selections[0]++);
+        highlighter.setRoomClickedHandler((hitbox, additive) -> { selections[0]++; return true; });
         highlighter.onMouseMoved(614, 365);
         require(room.id.equals(highlighter.hoveredHitbox()), "visible room is hovered in viewport");
         highlighter.onMouseMoved(100, 200);
@@ -127,6 +127,44 @@ public final class WorkAreaInputTest {
         controller.touchDown(614, 365, 0, Input.Buttons.LEFT);
         controller.touchUp(614, 365, 0, Input.Buttons.LEFT);
         require(selections[0] == 1, "matching in-viewport click still selects room");
+        Input originalInput = Gdx.input;
+        try {
+            Gdx.input = (Input) java.lang.reflect.Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class},
+                (proxy, method, args) -> method.getName().equals("isKeyPressed")
+                    && ((Integer) args[0] == Input.Keys.CONTROL_LEFT || (Integer) args[0] == Input.Keys.CONTROL_RIGHT)
+                    ? true : method.invoke(originalInput, args));
+            controller.setEditModeSupplier(() -> true);
+            boolean[] additiveClick = {false};
+            highlighter.setRoomClickedHandler((hitbox, additive) -> { additiveClick[0] = additive; return true; });
+            controller.touchDown(614, 365, 0, Input.Buttons.LEFT);
+            controller.touchUp(614, 365, 0, Input.Buttons.LEFT);
+            require(additiveClick[0], "Ctrl mouse click in scene requests additive selection");
+            require(controller.touchDown(614, 365, 0, Input.Buttons.RIGHT), "right button still starts orbit in edit mode");
+            controller.touchUp(614, 365, 0, Input.Buttons.RIGHT);
+            highlighter.setRoomClickedHandler((hitbox, additive) -> { highlighter.clearSelection(); return true; });
+            highlighter.onClick(614, 365, true);
+            require(highlighter.lockedFloor() == null, "removing the final selected room does not relock its floor");
+        } finally {
+            Gdx.input = originalInput;
+        }
+
+        Node otherRoom = new Node();
+        otherRoom.id = "main_room_344_hitbox";
+        NodePart otherPart = new NodePart(meshPart, new Material(ColorAttribute.createDiffuse(Color.WHITE)));
+        otherRoom.parts.add(otherPart);
+        floor.addChild(otherRoom);
+        instance.calculateTransforms();
+        RoomPicker multiPicker = new RoomPicker(instance.nodes);
+        multiPicker.boundsOf(room.id).set(new Vector3(-1, -1, -1), new Vector3(1, 1, 1));
+        multiPicker.boundsOf(otherRoom.id).set(new Vector3(4, -1, -1), new Vector3(6, 1, 1));
+        RoomMaterialManager multiMaterials = new RoomMaterialManager(instance, null);
+        RoomHighlighter multi = new RoomHighlighter(camera, area, multiPicker, multiMaterials);
+        multi.selectRooms(List.of(room.id, otherRoom.id));
+        multi.onMouseMoved(614, 365);
+        multi.clearHover();
+        multiMaterials.update(100f);
+        require(part.enabled && otherPart.enabled && "floor3".equals(multi.lockedFloor()),
+            "both room highlights survive hover exit on their common floor");
     }
 
     private static void require(boolean condition, String message) {

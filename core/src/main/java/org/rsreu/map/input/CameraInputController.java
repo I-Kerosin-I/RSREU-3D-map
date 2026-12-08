@@ -101,20 +101,8 @@ public class CameraInputController extends InputAdapter {
     private int gesturePointer = -1;
     private int gestureButton = -1;
 
-    /** Reports whether the room editor mode is active (right-click menus). */
+    /** Reports whether Ctrl clicks may extend the editor selection. */
     private BooleanSupplier editModeSupplier = () -> false;
-
-    /**
-     * Receives right-clicks on a room while the editor mode is active; the
-     * orbit gesture is suppressed for that click.
-     */
-    public interface RoomContextMenuHandler {
-
-        void onRoomContextMenu(int screenX, int screenY);
-    }
-
-    private RoomContextMenuHandler roomContextMenuHandler = (screenX, screenY) -> {
-    };
 
     private float dragMovedSq;
 
@@ -215,16 +203,11 @@ public class CameraInputController extends InputAdapter {
         if (gesturePointer == 0 && !Gdx.input.isButtonPressed(gestureButton)) cancelGesture();
     }
 
-    /** Wires the editor mode flag checked before showing room context menus. */
+    /** Wires the mode flag that enables Ctrl multi-selection. */
     public void setEditModeSupplier(BooleanSupplier editModeSupplier) {
         this.editModeSupplier = editModeSupplier == null ? () -> false : editModeSupplier;
     }
 
-    /** Wires the handler of right-clicks on rooms (editor mode). */
-    public void setRoomContextMenuHandler(RoomContextMenuHandler handler) {
-        this.roomContextMenuHandler = handler == null ? (screenX, screenY) -> {
-        } : handler;
-    }
 
     /**
      * Smoothly moves the orbit pivot to the target point, e.g. the center of a
@@ -285,13 +268,6 @@ public class CameraInputController extends InputAdapter {
             return true;
         }
         if (button == Input.Buttons.RIGHT) {
-            // In the editor mode a right-click on a room opens its context
-            // menu instead of starting the orbit gesture.
-            if (editModeSupplier.getAsBoolean() && roomHighlighter != null
-                && roomHighlighter.hoveredHitbox() != null) {
-                roomContextMenuHandler.onRoomContextMenu(screenX, screenY);
-                return true;
-            }
             orbiting = true;
             readOrientationFromCamera();
             updatePivot();
@@ -317,7 +293,8 @@ public class CameraInputController extends InputAdapter {
                 panVelocity.setZero();
             }
             if (click && allowed && roomHighlighter != null) {
-                roomHighlighter.onClick(screenX, screenY);
+                roomHighlighter.onClick(screenX, screenY, editModeSupplier.getAsBoolean()
+                    && (Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) || Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)));
             }
         } else if (button == Input.Buttons.RIGHT) {
             orbiting = false;

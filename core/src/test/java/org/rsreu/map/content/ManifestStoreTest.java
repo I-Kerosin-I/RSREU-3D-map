@@ -34,12 +34,55 @@ public final class ManifestStoreTest {
              ]}]}]}
             """);
         try {
+            checkBulk(directory.resolve("batch.json"));
             checkRoundTrip(path);
         } finally {
             Files.deleteIfExists(path);
             Files.delete(directory);
         }
         System.out.println("ManifestStoreTest: all checks passed");
+    }
+
+    private static void checkBulk(Path path) throws IOException {
+        Files.writeString(path, """
+            {"buildings":[{"id":"main","floors":[
+              {"id":"1","spaces":[{"id":"a","name":"А.1","description":"Первое","type":"ROOM","modelNode":"a_hitbox",
+                "objectType":{"id":"аудитория","name":"Аудитория"},"objectAttributes":{"Мест":10,"Проектор":false},"sourceTag":"keep"}]},
+              {"id":"2","spaces":[{"id":"b","name":"А.2","description":"Второе","type":"ROOM","modelNode":"b_hitbox",
+                "objectType":{"id":"аудитория","name":"Аудитория"},"objectAttributes":{"Мест":20,"Проектор":true,"Кафедра":"ЭВМ"}}]}
+            ]}]}
+            """);
+        try {
+            ManifestStore store = new ManifestStore(path);
+            store.load();
+            var edit = new org.rsreu.map.domain.campus.SpaceEdit(null, false, null, null,
+                List.of(new ObjectAttribute("Мест", Kind.INTEGER, 0)), java.util.Set.of("Проектор"));
+            List<Space> batch = store.campus().getAllSpaces().stream().map(edit::applyTo).toList();
+            store.upsertAndSaveAll(batch);
+            store.load();
+            check(store.campus().getAllSpaces().stream().allMatch(space -> space.edited()
+                && space.objectAttributes().contains(new ObjectAttribute("Мест", Kind.INTEGER, 0))
+                && space.objectAttributes().stream().noneMatch(a -> a.name().equals("Проектор"))), "bulk commits across floors");
+            check(space(store, 0).description().equals("Первое") && space(store, 1).description().equals("Второе"),
+                "bulk patch keeps individual descriptions");
+            check(space(store, 1).objectAttributes().contains(new ObjectAttribute("Кафедра", Kind.ENUM, "ЭВМ")),
+                "bulk patch keeps unrelated attributes");
+            check(new JsonReader().parse(Files.readString(path)).get("buildings").get(0).get("floors").get(0)
+                .get("spaces").get(0).getString("sourceTag").equals("keep"), "bulk keeps unknown fields");
+            byte[] before = Files.readAllBytes(path);
+            var snapshot = store.campus();
+            Space a = space(store, 0), b = space(store, 1);
+            try {
+                store.upsertAndSaveAll(List.of(a.withObjectDetails("Не сохранять", a.description(), a.objectType(), a.objectAttributes()),
+                    b.withObjectDetails(b.displayName(), b.description(), b.objectType(), List.of(new ObjectAttribute("Мест", Kind.ENUM, "Ошибка")))));
+                throw new AssertionError("partial bulk save accepted");
+            } catch (IllegalArgumentException expected) {
+                check(store.campus() == snapshot && java.util.Arrays.equals(before, Files.readAllBytes(path)),
+                    "failure in second room rolls back the entire batch");
+            }
+        } finally {
+            Files.deleteIfExists(path);
+        }
     }
 
     private static void checkRoundTrip(Path path) throws IOException {

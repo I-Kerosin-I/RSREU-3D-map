@@ -53,6 +53,7 @@ public final class StatusBar {
 
     public void setMode(String mode) {
         this.mode = mode;
+        refresh();
     }
 
     /** Shows a short-lived message (save results, errors) on the left side. */

@@ -61,7 +61,8 @@ public final class SearchResultsPanel {
     private Table resultRow(Space space) {
         Table row = new Table();
         row.setTouchable(Touchable.enabled);
-        row.setBackground(theme.rowIdle());
+        boolean selected = controller.getState().selectedRoomIds().contains(space.id().value());
+        row.setBackground(selected ? theme.rowSelected() : theme.rowIdle());
         row.left();
         row.add(new Label(space.displayName(), theme.skin(), "default")).left();
         row.add(new Label("эт. " + space.floorId().value(), theme.skin(), "hint"))
@@ -70,17 +71,17 @@ public final class SearchResultsPanel {
         row.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                controller.selectObject(space);
+                controller.selectObject(space, com.badlogic.gdx.scenes.scene2d.utils.UIUtils.ctrl());
             }
 
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                row.setBackground(theme.rowHover());
+                row.setBackground(selected ? theme.rowSelected() : theme.rowHover());
             }
 
             @Override
             public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                row.setBackground(theme.rowIdle());
+                row.setBackground(selected ? theme.rowSelected() : theme.rowIdle());
             }
         });
         return row;

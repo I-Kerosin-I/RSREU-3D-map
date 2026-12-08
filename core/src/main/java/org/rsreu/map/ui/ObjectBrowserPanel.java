@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Tree;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
 
 import org.rsreu.map.controller.MapController;
 import org.rsreu.map.controller.MapUiState;
@@ -50,6 +51,7 @@ public final class ObjectBrowserPanel {
     private Campus displayedCampus;
     /** The node whose row is lit with the selection color. */
     private BrowserNode styledNode;
+    private final java.util.Set<BrowserNode> selectedRows = new java.util.HashSet<>();
     /** The node whose row carries the hover highlight. */
     private BrowserNode hoveredNode;
 
@@ -96,7 +98,7 @@ public final class ObjectBrowserPanel {
             rebuild(campus, state.selectedRoomId());
             displayedCampus = campus;
         }
-        syncSelection(state.selectedRoomId(), state.selectedCategoryId(), state.selectedSubcategoryId());
+        syncSelection(state.selectedRoomIds(), state.selectedCategoryId(), state.selectedSubcategoryId());
     }
 
     /** Imported rooms remain searchable, but only editor-registered rooms have rows. */
@@ -110,6 +112,7 @@ public final class ObjectBrowserPanel {
         nodesByRoomId.clear();
         nodesByGroupKey.clear();
         styledNode = null;
+        selectedRows.clear();
         hoveredNode = null;
 
         campus.getAllSpaces().stream()
@@ -151,10 +154,19 @@ public final class ObjectBrowserPanel {
      * the selected category, or nothing. The selected row carries the selection
      * wash and a brighter text.
      */
-    private void syncSelection(String selectedRoomId, String typeId, String subgroupId) {
+    private void syncSelection(java.util.List<String> selectedRoomIds, String typeId, String subgroupId) {
         BrowserNode node = null;
-        if (selectedRoomId != null) {
-            node = nodesByRoomId.get(selectedRoomId);
+        var previousRows = new java.util.HashSet<>(selectedRows);
+        selectedRows.clear();
+        for (String id : selectedRoomIds) {
+            BrowserNode selected = nodesByRoomId.get(id);
+            if (selected != null) {
+                selectedRows.add(selected);
+                selected.expandTo();
+            }
+        }
+        if (!selectedRoomIds.isEmpty()) {
+            node = nodesByRoomId.get(selectedRoomIds.get(selectedRoomIds.size() - 1));
         } else if (typeId != null) {
             node = nodesByGroupKey.get(new GroupKey(typeId, subgroupId));
         }
@@ -168,11 +180,11 @@ public final class ObjectBrowserPanel {
                 applyRowStyle(node);
             }
         }
-        if (node != null) {
-            tree.getSelection().set(node);
-        } else {
-            tree.getSelection().clear();
-        }
+        previousRows.addAll(selectedRows);
+        previousRows.forEach(this::applyRowStyle);
+        tree.getSelection().clear();
+        if (selectedRows.isEmpty() && node != null) tree.getSelection().add(node);
+        else selectedRows.forEach(selected -> tree.getSelection().add(selected));
     }
 
     private void onNodeClicked(float x, float y) {
@@ -186,7 +198,7 @@ public final class ObjectBrowserPanel {
             return;
         }
         if (node.space != null) {
-            controller.selectObject(node.space);
+            controller.selectObject(node.space, UIUtils.ctrl());
         } else {
             controller.selectCategory(node.groupKey.typeId(), node.groupKey.subgroupId());
         }
@@ -253,7 +265,7 @@ public final class ObjectBrowserPanel {
 
     /** Hover + selection background of one row. */
     private void applyRowBackground(BrowserNode node) {
-        node.chip.setBackground(node == styledNode ? theme.rowSelected()
+        node.chip.setBackground(node == styledNode || selectedRows.contains(node) ? theme.rowSelected()
             : node == hoveredNode ? theme.rowHover() : theme.rowIdle());
     }
 
@@ -262,7 +274,7 @@ public final class ObjectBrowserPanel {
      * brightens from the secondary color to the full text color.
      */
     private void applyRowStyle(BrowserNode node) {
-        node.label.setStyle(node == styledNode ? node.selectedStyle
+        node.label.setStyle(node == styledNode || selectedRows.contains(node) ? node.selectedStyle
             : theme.skin().get(node.style, Label.LabelStyle.class));
         applyRowBackground(node);
     }

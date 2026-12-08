@@ -107,6 +107,28 @@ Examples:
 
 Contextual UI must appear only when relevant.
 
+### Selection editor on desktop
+
+In view mode, the right dock contains the selected room's schedule. Edit
+mode replaces this content with `RoomEditorPanel`. Selecting a room in the
+tree, search results or 3D scene opens its form directly. Right-drag remains
+camera orbit. Ctrl+click toggles membership of the shared editing selection;
+a plain click replaces it. Escape or an empty scene click clears the selection.
+
+`MapController` owns the selected room IDs. The tree and hitbox highlights
+render that same selection. A selection on one floor keeps that floor isolated;
+a selection spanning floors highlights its rooms over the dimmed building.
+Returning to view mode retains only the primary saved room and restores the
+schedule dock's previous visibility.
+
+Bulk editing applies only enabled fields and explicitly changed or removed
+attributes. Other values remain individual to each room. A type change drops
+the previous type's attributes for affected rooms, as in single-object editing.
+`SpaceEdit` describes this patch independently of libGDX. `ManifestStore`
+validates the entire batch and atomically replaces the manifest once, so a
+failure cannot persist a partial batch. Geometry IDs and floor assignments
+are not editable through this form.
+
 ### 4.3 Temporary overlay
 
 Used for short-lived interaction states.

@@ -160,6 +160,11 @@ public class MapGame extends ApplicationAdapter {
             }
 
             @Override
+            public void focusSelection(List<String> hitboxNodeNames) {
+                if (roomHighlighter != null) roomHighlighter.selectRooms(hitboxNodeNames);
+            }
+
+            @Override
             public void clearFocus() {
                 if (roomHighlighter != null) {
                     roomHighlighter.clearSelection();
@@ -174,8 +179,19 @@ public class MapGame extends ApplicationAdapter {
             // Clicking a room in the scene selects it exactly like a hierarchy
             // click: the controller publishes the state, which highlights the
             // room, syncs the object tree and flies the camera.
-            roomHighlighter.setRoomClickedHandler(hitbox ->
-                mapController.findSpaceByHitbox(hitbox).ifPresent(mapController::selectObject));
+            roomHighlighter.setRoomClickedHandler((hitbox, additive) -> {
+                var space = mapController.findSpaceByHitbox(hitbox);
+                if (space.isPresent()) {
+                    mapController.selectObject(space.get(), additive);
+                    return true;
+                }
+                if (mapController.getState().editMode()) {
+                    String floor = roomPicker.floorOf(hitbox);
+                    mapController.selectUnregisteredObject(hitbox, floor == null ? null : floor.replaceFirst("floor", ""), additive);
+                    return true;
+                }
+                return false;
+            });
         }
 
         // UI overlay; the stage consumes input before the camera controller.
@@ -188,8 +204,6 @@ public class MapGame extends ApplicationAdapter {
         });
         cameraController.setKeyboardBlockedSupplier(hud::isTextFieldFocused);
         cameraController.setEditModeSupplier(hud::isEditMode);
-        cameraController.setRoomContextMenuHandler((screenX, screenY) ->
-            hud.showRoomContextMenu(screenX, screenY));
         cameraController.setPointerBlockedPredicate(hud::isPointerOverUi);
         Gdx.input.setInputProcessor(new InputMultiplexer(hud.getStage(), cameraController));
         updateWorkAreaViewport();

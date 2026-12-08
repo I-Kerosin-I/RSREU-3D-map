@@ -63,7 +63,6 @@ public final class MapHud implements Disposable {
     private float displayedScheduleWidth = SCHEDULE_WIDTH;
     private final MapController controller;
     private final ManifestStore manifestStore;
-    private final Function<String, String> floorIdResolver;
 
     private final SearchBar searchBar;
     private final SearchResultsPanel resultsPanel;
@@ -73,7 +72,12 @@ public final class MapHud implements Disposable {
     private final TopBar topBar;
     private final StatusBar statusBar;
     private final ContextMenu contextMenu;
-    private final RoomEditorDialog editorDialog;
+    private final RoomEditorPanel editorPanel;
+    private final Cell<Actor> rightContentCell;
+    private boolean rightPanelVisible;
+    private boolean showingEditor;
+    private boolean viewScheduleVisible;
+    private java.util.List<String> editorSelection = java.util.List.of();
 
     private final Table objectsPanel;
     private final Table searchRow;
@@ -92,7 +96,6 @@ public final class MapHud implements Disposable {
                   ManifestStore manifestStore, Function<String, String> floorIdResolver) {
         this.controller = controller;
         this.manifestStore = manifestStore;
-        this.floorIdResolver = floorIdResolver;
 
         stage = new Stage(new ScreenViewport());
 
@@ -102,7 +105,8 @@ public final class MapHud implements Disposable {
         schedulePanel = new SchedulePanel(theme, new RsreuScheduleService());
         tooltip = new RoomTooltip(theme, stage);
         contextMenu = new ContextMenu(theme);
-        editorDialog = new RoomEditorDialog(theme, this::onRoomSaved);
+        editorPanel = new RoomEditorPanel(theme, this::onRoomsSaved);
+        editorPanel.setVisible(false);
         // Right-click on a room row of the hierarchy: the same context menu as
         // on a 3D room, but only in the editor mode.
         browserPanel.setRoomContextMenuHandler((space, stageX, stageY) -> {
@@ -117,7 +121,7 @@ public final class MapHud implements Disposable {
             public void onEditModeChanged(boolean editMode) {
                 controller.setEditMode(editMode);
                 statusBar.setTransient(editMode
-                    ? "Режим редактора: правый клик по аудитории открывает меню"
+                    ? "Режим редактора: выберите объекты; Ctrl+клик — добавить или убрать"
                     : "Обычный режим");
             }
 
@@ -160,7 +164,7 @@ public final class MapHud implements Disposable {
         objectsToggle = new PanelToggleButton(theme, false,
             () -> setObjectsPanelVisible(!objectsPanel.isVisible()));
         scheduleToggle = new PanelToggleButton(theme, false,
-            () -> setSchedulePanelVisible(!schedulePanel.isVisible()));
+            () -> setSchedulePanelVisible(!rightPanelVisible));
         // The collapse toggle lives inside the inspector header, next to the
         // refresh action; collapsing swaps the whole panel for the bare button.
         schedulePanel.setCollapseButton(scheduleToggle);
@@ -192,7 +196,7 @@ public final class MapHud implements Disposable {
         scheduleDock.setClip(true);
         scheduleDock.add(new PanelResizeHandle(theme, false, () -> displayedScheduleWidth,
             value -> resizePanel(false, (float) value))).width(PanelResizeHandle.WIDTH).growY();
-        scheduleDock.add(schedulePanel.getActor()).minWidth(0f).grow();
+        rightContentCell = scheduleDock.add(schedulePanel.getActor()).minWidth(0f).grow();
 
         workRegion = new Table();
         workRegion.setTouchable(Touchable.disabled);
@@ -216,13 +220,10 @@ public final class MapHud implements Disposable {
             refreshSearchMode();
             topBar.setEditMode(state.editMode());
             statusBar.setMode(state.editMode() ? "Режим: редактор" : "Режим: обычный");
-            if (schedulePanel.isVisible()) {
-                schedulePanel.showForRoom(state.selectedRoomId() == null ? null
-                    : controller.findSpaceById(state.selectedRoomId()).orElse(null));
-            }
+            updateRightPanel();
         });
 
-        // Escape unfocuses the search field and closes the editor dialog; the
+        // Escape unfocuses text entry; the
         // camera controller still receives the unconsumed event afterwards and
         // clears the selection.
         stage.addListener(new InputListener() {
@@ -230,7 +231,6 @@ public final class MapHud implements Disposable {
             public boolean keyDown(InputEvent event, int keycode) {
                 if (keycode == Input.Keys.ESCAPE) {
                     contextMenu.hide();
-                    editorDialog.hide();
                     stage.setKeyboardFocus(null);
                 }
                 return false;
@@ -251,9 +251,10 @@ public final class MapHud implements Disposable {
             }
 
         });
+        updateRightPanel();
     }
 
-    /** Whether the room editor mode is active (right-click menus enabled). */
+    /** Whether the selection-based room editor is active. */
     public boolean isEditMode() {
         return controller.getState().editMode();
     }
@@ -276,66 +277,64 @@ public final class MapHud implements Disposable {
     }
 
     private void setSchedulePanelVisible(boolean visible) {
+        rightPanelVisible = visible;
         if (visible) {
             scheduleCell.setActor(scheduleDock).width(displayedScheduleWidth).height(0f).pad(0f);
-            schedulePanel.setCollapseButton(scheduleToggle);
+            if (showingEditor) editorPanel.setCollapseButton(scheduleToggle);
+            else schedulePanel.setCollapseButton(scheduleToggle);
         } else {
             scheduleCell.clearActor().width(0f).height(0f).pad(0f);
             stage.addActor(scheduleToggle);
         }
-        schedulePanel.setVisible(visible);
+        schedulePanel.setVisible(visible && !showingEditor);
+        editorPanel.setVisible(visible && showingEditor);
         scheduleToggle.setPointsRight(visible);
         topBar.setScheduleVisible(visible);
         layoutWorkspace();
-        if (visible) {
+        if (visible && !showingEditor) {
             schedulePanel.showForRoom(controller.findSpaceById(
                 controller.getState().selectedRoomId()).orElse(null));
         }
     }
 
-    /** Opens the room context menu at the given screen position. */
+    private void updateRightPanel() {
+        var state = controller.getState();
+        boolean changedMode = showingEditor != state.editMode();
+        boolean changedSelection = !editorSelection.equals(state.selectedRoomIds());
+        if (changedMode) {
+            if (state.editMode()) viewScheduleVisible = rightPanelVisible;
+            showingEditor = state.editMode();
+            contextMenu.hide();
+            rightContentCell.setActor(showingEditor ? editorPanel.getActor() : schedulePanel.getActor());
+            setSchedulePanelVisible(showingEditor || viewScheduleVisible);
+        }
+        if (showingEditor) {
+            editorPanel.showSelection(controller.selectedSpaces(), manifestStore.catalog());
+            if (changedSelection && !state.selectedRoomIds().isEmpty()) setSchedulePanelVisible(true);
+        } else if (rightPanelVisible) {
+            schedulePanel.showForRoom(controller.findSpaceById(state.selectedRoomId()).orElse(null));
+        }
+        editorSelection = state.selectedRoomIds();
+    }
+
+    /** Right-click remains a clipboard action; editing follows the selection. */
     public void showRoomContextMenu(int screenX, int screenY) {
         String hitbox = controller.hoveredHitbox();
-        if (hitbox == null) {
-            Gdx.app.log("CM", "no hovered hitbox");
-            return;
-        }
+        if (hitbox == null) return;
         Space space = controller.findSpaceByHitbox(hitbox).orElse(null);
-        Gdx.app.log("CM", "hitbox=" + hitbox + " known=" + (space != null));
-        java.util.List<ContextMenu.Item> items = new java.util.ArrayList<>();
-        if (space != null) {
-            items.addAll(roomMenuItems(space, hitbox));
-        } else {
-            items.add(new ContextMenu.Item("Добавить в справочник…",
-                () -> showRoomEditor(null, hitbox)));
-            items.add(new ContextMenu.Item("Копировать ID хитбокса", () ->
-                Gdx.app.getClipboard().setContents(hitbox)));
-        }
-        contextMenu.show(stage, screenX, screenY, items);
+        contextMenu.show(stage, screenX, screenY, java.util.List.of(new ContextMenu.Item("Копировать ID", () ->
+            Gdx.app.getClipboard().setContents(space == null ? hitbox : space.id().value()))));
     }
 
-    /** Opens the room context menu for a row of the object hierarchy. */
     private void showRoomContextMenu(Space space, float stageX, float stageY) {
-        contextMenu.show(stage, stageX, stageY, roomMenuItems(space, space.modelNodeName()));
+        contextMenu.show(stage, stageX, stageY, java.util.List.of(new ContextMenu.Item("Копировать ID", () ->
+            Gdx.app.getClipboard().setContents(space.id().value()))));
     }
 
-    /** The menu items of a registered room: open the editor, copy the room id. */
-    private java.util.List<ContextMenu.Item> roomMenuItems(Space space, String hitboxNodeName) {
-        return java.util.List.of(
-            new ContextMenu.Item("Редактировать…", () -> showRoomEditor(space, hitboxNodeName)),
-            new ContextMenu.Item("Копировать ID", () ->
-                Gdx.app.getClipboard().setContents(space.id().value())));
-    }
-
-    private void showRoomEditor(Space space, String hitboxNodeName) {
-        String floorId = floorIdResolver.apply(hitboxNodeName);
-        editorDialog.show(topBar.getActor(), space, manifestStore.catalog(), hitboxNodeName, floorId);
-    }
-
-    private void onRoomSaved(Space space, String floorId) throws IOException {
-        String path = manifestStore.upsertAndSave(space, floorId);
+    private void onRoomsSaved(java.util.List<Space> spaces) throws IOException {
+        String path = manifestStore.upsertAndSaveAll(spaces);
         controller.replaceCampus(manifestStore.campus());
-        statusBar.setTransient("Сохранено: " + path);
+        statusBar.setTransient("Сохранено объектов: " + spaces.size() + " · " + path);
     }
 
     private void saveManifest() {
@@ -359,7 +358,7 @@ public final class MapHud implements Disposable {
 
     private void resizePanel(boolean objects, float requestedWidth) {
         float opposite = objects
-            ? (schedulePanel.isVisible() ? displayedScheduleWidth : 0f)
+            ? (rightPanelVisible ? displayedScheduleWidth : 0f)
             : (objectsPanel.isVisible() ? displayedObjectsWidth : 0f);
         float maximum = Math.max(0f, stage.getWidth() - opposite - reservedWorkWidth());
         float minimum = objects ? MIN_OBJECTS_WIDTH : MIN_SCHEDULE_WIDTH;
@@ -368,7 +367,7 @@ public final class MapHud implements Disposable {
         // unconstrained preference: dragging must follow the pointer on small windows.
         if (objects) {
             objectsWidth = width;
-            if (schedulePanel.isVisible()) scheduleWidth = displayedScheduleWidth;
+            if (rightPanelVisible) scheduleWidth = displayedScheduleWidth;
         } else {
             scheduleWidth = width;
             if (objectsPanel.isVisible()) objectsWidth = displayedObjectsWidth;
@@ -378,7 +377,7 @@ public final class MapHud implements Disposable {
 
     private float reservedWorkWidth() {
         float minimumDocks = (objectsPanel.isVisible() ? MIN_OBJECTS_WIDTH : 0f)
-            + (schedulePanel.isVisible() ? MIN_SCHEDULE_WIDTH : 0f);
+            + (rightPanelVisible ? MIN_SCHEDULE_WIDTH : 0f);
         return Math.min(MIN_WORK_WIDTH, Math.max(MIN_COMPACT_WORK_WIDTH, stage.getWidth() - minimumDocks));
     }
 
@@ -386,7 +385,7 @@ public final class MapHud implements Disposable {
     public void layoutWorkspace() {
         float width = stage.getWidth();
         boolean objectsOpen = objectsPanel.isVisible();
-        boolean scheduleOpen = schedulePanel.isVisible();
+        boolean scheduleOpen = rightPanelVisible;
         // A tiny window hides docks rather than crushing their controls or grips.
         if (objectsOpen && scheduleOpen && width < MIN_OBJECTS_WIDTH + MIN_SCHEDULE_WIDTH + MIN_COMPACT_WORK_WIDTH) {
             setSchedulePanelVisible(false);
@@ -423,7 +422,7 @@ public final class MapHud implements Disposable {
         objectsPanel.validate();
         searchRow.validate();
         scheduleDock.validate();
-        ((Table) schedulePanel.getActor()).validate();
+        ((Table) rightContentCell.getActor()).validate();
         float toggleY = stage.getHeight() - topChromeHeight() - UiTheme.SPACE_M - PanelToggleButton.HEIGHT;
         if (!objectsOpen) {
             objectsToggle.setBounds(UiTheme.SPACE_M, toggleY, PanelToggleButton.WIDTH, PanelToggleButton.HEIGHT);
