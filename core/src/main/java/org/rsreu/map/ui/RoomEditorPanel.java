@@ -1,7 +1,6 @@
 package org.rsreu.map.ui;
 
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -19,7 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextArea;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.ui.Window;
+import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
@@ -33,30 +32,24 @@ import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.ObjectCatalog.AttributeDefinition;
 import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
-import org.rsreu.map.domain.campus.SpaceType;
-import org.rsreu.map.domain.model.FloorId;
-import org.rsreu.map.domain.model.RoomId;
+import org.rsreu.map.domain.campus.SpaceEdit;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-/** A modal editor. Catalog additions and per-type inputs are local drafts until a successful save. */
-public final class RoomEditorDialog {
+/** Docked selection editor. Bulk changes apply only explicitly enabled fields and attributes. */
+public final class RoomEditorPanel {
 
     @FunctionalInterface
     public interface SaveHandler {
-        /** Throwing leaves the form and its draft open. */
-        void onSave(Space space, String floorId) throws Exception;
+        /** Throwing leaves the form and its draft unchanged. */
+        void onSave(List<Space> spaces) throws Exception;
     }
 
-    private static final float MAX_WIDTH = 508f;
-    private static final float MAX_HEIGHT = 558f;
     private static final float GAP = UiTheme.SPACE_S;
     private static final float FIELD_HEIGHT = UiTheme.CONTROL_H;
-    private static final String HITBOX_SUFFIX = "_hitbox";
 
     private static final Choice<ObjectType> TYPE_PLACEHOLDER = new Choice<>("Выберите тип", null);
     private static final Choice<ObjectType> NEW_TYPE = new Choice<>("Добавить тип…", null);
@@ -73,7 +66,22 @@ public final class RoomEditorDialog {
 
     private final UiTheme theme;
     private final SaveHandler saveHandler;
-    private final Window window;
+    private final Table panel;
+    private final Table header;
+    private final Label selectionLabel;
+    private final Container<Actor> formSlot = new Container<Actor>().fill().minSize(0f);
+    private final Table form;
+    private final CheckBox applyName;
+    private final CheckBox applyDescription;
+    private final CheckBox applyType;
+    private final Table bulkOptions;
+    private final Container<Table> bulkOptionsSlot = new Container<Table>().fillX().minWidth(0);
+    private Cell<Actor> collapseCell;
+    private List<Space> originals = List.of();
+    private boolean loading;
+    private boolean bulk;
+    private boolean dirty;
+    private SelectBox<?> activeDropdown;
     private final Table contents;
     private final ScrollPane body;
     private final TextField idField;
@@ -95,15 +103,9 @@ public final class RoomEditorDialog {
     private final Map<String, AttributeDraft> drafts = new LinkedHashMap<>();
     private ObjectCatalog catalog;
     private Space original;
-    private String hitboxNodeName;
     private String floorId;
-    private Actor previousKeyboardFocus;
-    private Actor previousScrollFocus;
-    private SelectBox<?> activeDropdown;
-    private float viewportWidth = -1f;
-    private float viewportHeight = -1f;
 
-    public RoomEditorDialog(UiTheme theme, SaveHandler saveHandler) {
+    public RoomEditorPanel(UiTheme theme, SaveHandler saveHandler) {
         this.theme = theme;
         this.saveHandler = saveHandler;
         divider = theme.flat(UiTheme.BORDER);
@@ -113,19 +115,37 @@ public final class RoomEditorDialog {
         selectStyle.backgroundOver = selectorBackground(selectStyle.backgroundOver, chevron);
         selectStyle.backgroundOpen = selectorBackground(selectStyle.backgroundOpen, chevron);
 
-        Window.WindowStyle style = new Window.WindowStyle(theme.skin().get(Window.WindowStyle.class));
-        style.stageBackground = theme.flat(new Color(0f, 0f, 0f, 0.36f));
-        window = new Window("Редактор объекта", style) {
+        panel = new Table() {
             @Override public void act(float delta) {
-                fitToStage();
-                keepModalFocus();
                 super.act(delta);
+                if (activeDropdown != null && activeDropdown.getScrollPane().getStage() == getStage()
+                    && activeDropdown.getList().isTouchable() && getStage() != null) {
+                    getStage().setScrollFocus(activeDropdown.getScrollPane());
+                }
             }
         };
-        window.setModal(true);
-        window.setMovable(true);
-        window.setResizable(false);
-        window.pad(34f, UiTheme.SPACE_M, GAP, UiTheme.SPACE_M);
+        panel.setBackground(theme.rightPanelBackground());
+        panel.pad(UiTheme.SPACE_M, UiTheme.SPACE_S, UiTheme.SPACE_M, UiTheme.SPACE_S);
+        panel.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
+        panel.addListener(new InputListener() {
+            @Override public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) { return true; }
+        });
+        header = new Table();
+        header.add(new Label("Редактор", theme.skin(), "title")).growX().left();
+        selectionLabel = wrappedLabel("Выберите объект в дереве или на карте. Ctrl+клик — выбрать несколько.", "hint");
+        panel.add(header).growX();
+        panel.row();
+        panel.add(selectionLabel).growX().minWidth(0).padTop(GAP).padBottom(GAP);
+        panel.row();
+        panel.add(formSlot).grow().minSize(0f);
+        form = new Table();
+        applyName = new CheckBox(" Изменить название", theme.skin());
+        applyDescription = new CheckBox(" Изменить описание", theme.skin());
+        applyType = new CheckBox(" Изменить тип", theme.skin());
+        bulkOptions = new Table().left();
+        bulkOptions.add(applyName).left().row();
+        bulkOptions.add(applyType).left().row();
+        bulkOptions.add(applyDescription).left();
 
         idField = textField("Идентификатор объекта");
         nameField = textField("Название объекта");
@@ -137,6 +157,7 @@ public final class RoomEditorDialog {
         typeSelect = selectBox();
         newTypeName = textField("Название типа");
         onChange(typeSelect, () -> {
+            if (bulk && !loading) applyType.setChecked(true);
             updateType();
             if (typeSelect.getSelected() == NEW_TYPE) focus(newTypeName);
         });
@@ -151,6 +172,8 @@ public final class RoomEditorDialog {
 
         contents = new Table();
         contents.top().pad(GAP, 0, UiTheme.SPACE_M, GAP);
+        contents.add(bulkOptionsSlot).growX().minWidth(0);
+        contents.row();
         addField(contents, "ID", idField, FIELD_HEIGHT);
         addField(contents, "Название *", nameField, FIELD_HEIGHT);
         addField(contents, "Тип *", typeSelect, FIELD_HEIGHT);
@@ -165,141 +188,140 @@ public final class RoomEditorDialog {
         contents.row();
         contents.add(attributesSlot).growX().minWidth(0);
 
-        body = new ScrollPane(contents, theme.skin());
+        body = new ContentScrollPane(contents, theme.skin(), false);
         body.setScrollingDisabled(true, false);
         body.setFadeScrollBars(false);
         body.setOverscroll(false, false);
         body.setFlickScroll(false);
-        window.add(new Image(divider)).growX().height(1f);
-        window.row();
-        window.add(body).grow().minSize(0f).prefSize(0f);
-        window.row();
-        window.add(new Image(divider)).growX().height(1f);
-        window.row();
+        form.add(new Image(divider)).growX().height(1f);
+        form.row();
+        form.add(body).grow().minSize(0f).prefSize(0f);
+        form.row();
+        form.add(new Image(divider)).growX().height(1f);
+        form.row();
 
         error = wrappedLabel("", "error");
         Container<Label> errorClip = new Container<>(error).fill().minSize(0f).clip();
-        errorCell = window.add(errorClip).growX().minWidth(0).height(0f);
-        window.row();
+        errorCell = form.add(errorClip).growX().minWidth(0).height(0f);
+        form.row();
         Table actions = new Table();
-        actions.add(button("Отмена", "default", this::hide)).height(FIELD_HEIGHT).padRight(GAP);
+        actions.add(button("Сбросить", "default", this::reset)).height(FIELD_HEIGHT).padRight(GAP);
         actions.add(button("Сохранить", "primary", this::save)).height(FIELD_HEIGHT);
-        window.add(actions).right().padTop(GAP);
+        form.add(actions).right().padTop(GAP);
         configureInput();
     }
 
-    /** Opens an existing object or starts a new one linked to the selected hitbox. */
-    public void show(Actor openedOn, Space space, ObjectCatalog catalog, String hitboxNodeName, String floorId) {
-        Stage stage = openedOn == null ? null : openedOn.getStage();
-        if (stage == null) return;
-        hide();
-        this.original = space;
-        this.catalog = catalog;
-        this.hitboxNodeName = hitboxNodeName;
-        this.floorId = floorId == null && space != null ? space.floorId().value() : floorId;
-        previousKeyboardFocus = stage.getKeyboardFocus();
-        previousScrollFocus = stage.getScrollFocus();
+    public Actor getActor() { return panel; }
 
-        ObjectType originalType = space == null ? null : space.objectType();
-        for (ObjectType type : catalog.types()) types.putIfAbsent(type.id(), type);
-        if (originalType != null) types.putIfAbsent(originalType.id(), originalType);
-
-        String derivedId = hitboxNodeName != null && hitboxNodeName.endsWith(HITBOX_SUFFIX)
-            ? hitboxNodeName.substring(0, hitboxNodeName.length() - HITBOX_SUFFIX.length()) : "";
-        idField.setDisabled(space != null);
-        idField.setText(space == null ? derivedId : space.id().value());
-        nameField.setText(space == null ? (derivedId.isEmpty() ? "" : "а." + derivedId.replaceFirst("^main_room_", ""))
-            : space.displayName());
-        descriptionArea.setText(space == null || space.description() == null ? "" : space.description());
-        newTypeName.setText("");
-        window.getTitleLabel().setText(space == null ? "Новый объект" : "Редактор объекта — " + space.displayName());
-        refreshTypeItems(originalType);
-        updateType();
-        setError("");
-
-        stage.addActor(window);
-        fitToStage();
-        window.validate();
-        body.validate();
-        body.setScrollY(0f);
-        body.updateVisualScroll();
-        stage.setKeyboardFocus(nameField);
-        stage.setScrollFocus(body);
+    public void setCollapseButton(Actor button) {
+        if (collapseCell == null) collapseCell = header.add(button).size(28f, 36f).padLeft(GAP);
+        else collapseCell.setActor(button);
     }
 
-    public void hide() {
-        Stage stage = window.getStage();
-        if (stage == null) return;
-        closeLists(window);
+    public void setVisible(boolean visible) {
+        if (!visible) {
+            closeLists(panel);
+            activeDropdown = null;
+            Stage stage = panel.getStage();
+            if (stage != null && stage.getKeyboardFocus() != null && stage.getKeyboardFocus().isDescendantOf(panel)) {
+                stage.setKeyboardFocus(null);
+            }
+        }
+        panel.setVisible(visible);
+        panel.setTouchable(visible ? com.badlogic.gdx.scenes.scene2d.Touchable.enabled : com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+    }
+
+    /** Search and unrelated UI updates must not replace a draft in progress. */
+    public void showSelection(List<Space> spaces, ObjectCatalog catalog) {
+        if (originals.equals(spaces) && this.catalog != null) return;
+        loadSelection(spaces, catalog);
+    }
+
+    private void reset() {
+        loadSelection(originals, catalog);
+    }
+
+    private void loadSelection(List<Space> spaces, ObjectCatalog catalog) {
+        closeLists(panel);
         activeDropdown = null;
-        window.remove();
-        if (stage.getKeyboardFocus() == null && belongsTo(previousKeyboardFocus, stage)) {
-            stage.setKeyboardFocus(previousKeyboardFocus);
+        Stage stage = panel.getStage();
+        if (stage != null && stage.getKeyboardFocus() != null && stage.getKeyboardFocus().isDescendantOf(panel)) {
+            stage.setKeyboardFocus(null);
         }
-        if (stage.getScrollFocus() == null && belongsTo(previousScrollFocus, stage)) {
-            stage.setScrollFocus(previousScrollFocus);
-        }
-        previousKeyboardFocus = null;
-        previousScrollFocus = null;
-        viewportWidth = viewportHeight = -1f;
-        attributesSlot.setActor(null);
+        loading = true;
+        originals = List.copyOf(spaces);
+        original = spaces.isEmpty() ? null : spaces.get(0);
+        this.catalog = catalog;
+        bulk = spaces.size() > 1;
+        bulkOptionsSlot.setActor(bulk ? bulkOptions : null);
+        dirty = false;
         types.clear();
         drafts.clear();
-        catalog = null;
-        original = null;
+        attributesSlot.setActor(null);
+        applyName.setChecked(false);
+        applyDescription.setChecked(false);
+        applyType.setChecked(false);
+        if (spaces.isEmpty()) {
+            selectionLabel.setText("Выберите объект в дереве или на карте. Ctrl+клик — выбрать несколько.");
+            formSlot.setActor(null);
+            loading = false;
+            return;
+        }
+        floorId = original.floorId().value();
+        for (ObjectType type : catalog.types()) types.putIfAbsent(type.id(), type);
+        for (Space space : spaces) types.putIfAbsent(space.objectType().id(), space.objectType());
+        ObjectType commonType = spaces.stream().allMatch(space -> space.objectType().id().equals(original.objectType().id()))
+            ? original.objectType() : null;
+        idField.setDisabled(true);
+        idField.setText(bulk ? "Выбрано объектов: " + spaces.size() : original.id().value());
+        nameField.setText(bulk && spaces.stream().anyMatch(space -> !space.displayName().equals(original.displayName())) ? "" : original.displayName());
+        nameField.setMessageText(bulk ? "Разные значения — без изменений" : "Название объекта");
+        String description = original.description() == null ? "" : original.description();
+        descriptionArea.setText(bulk && spaces.stream().anyMatch(space -> !java.util.Objects.equals(space.description(), original.description())) ? "" : description);
+        boolean mixedDescription = bulk && spaces.stream().anyMatch(space -> !java.util.Objects.equals(space.description(), original.description()));
+        descriptionArea.setMessageText(mixedDescription ? "Разные значения — без изменений" : "Можно оставить пустым");
+        newTypeName.setText("");
+        selectionLabel.setText(bulk ? "Выбрано объектов: " + spaces.size() + ". Отметьте поля для изменения у всех."
+            : original.displayName() + " · этаж " + floorId);
+        refreshTypeItems(commonType);
+        updateType();
+        setError("");
+        formSlot.setActor(form);
+        body.setScrollY(0f);
+        body.updateVisualScroll();
+        loading = false;
     }
 
     private void configureInput() {
-        window.addCaptureListener(new InputListener() {
+        onChange(nameField, () -> { if (!loading && bulk) applyName.setChecked(true); });
+        onChange(descriptionArea, () -> { if (!loading && bulk) applyDescription.setChecked(true); });
+        form.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) {
+                if (!loading) dirty = true;
+            }
+        });
+        form.addCaptureListener(new InputListener() {
             @Override public boolean keyDown(InputEvent event, int keycode) {
-                if (keycode == Input.Keys.ESCAPE) {
-                    hide();
-                } else if (keycode == Input.Keys.TAB) {
-                    List<TextField> fields = new ArrayList<>();
-                    collectFields(contents, fields);
-                    if (!fields.isEmpty()) {
-                        int index = fields.indexOf(window.getStage().getKeyboardFocus());
-                        int next = UIUtils.shift() ? (index <= 0 ? fields.size() - 1 : index - 1)
-                            : (index + 1) % fields.size();
-                        focus(fields.get(next));
-                    }
-                } else {
-                    return false;
-                }
+                if (keycode != Input.Keys.TAB) return false;
+                List<TextField> fields = new ArrayList<>();
+                collectFields(contents, fields);
+                if (fields.isEmpty()) return false;
+                int index = fields.indexOf(form.getStage().getKeyboardFocus());
+                int next = UIUtils.shift() ? (index <= 0 ? fields.size() - 1 : index - 1) : (index + 1) % fields.size();
+                focus(fields.get(next));
                 event.stop();
                 return true;
             }
         });
     }
 
-    private void keepModalFocus() {
-        Stage stage = window.getStage();
-        if (stage == null) return;
-        Actor keyboardFocus = stage.getKeyboardFocus();
-        if (keyboardFocus == null || !keyboardFocus.isDescendantOf(window)) stage.setKeyboardFocus(window);
-        // The docked panels also claim wheel focus from pointer position during act().
-        if (activeDropdown != null && (activeDropdown.getStage() != stage || !activeDropdown.getList().isTouchable())) {
-            activeDropdown = null;
-        }
-        Actor scrollFocus = activeDropdown == null ? body : activeDropdown.getScrollPane();
-        if (stage.getScrollFocus() != scrollFocus) stage.setScrollFocus(scrollFocus);
-    }
-
-    private void fitToStage() {
-        Stage stage = window.getStage();
-        if (stage == null || (stage.getWidth() == viewportWidth && stage.getHeight() == viewportHeight)) return;
-        viewportWidth = stage.getWidth();
-        viewportHeight = stage.getHeight();
-        float width = Math.max(1f, Math.min(MAX_WIDTH, viewportWidth - 2f * Math.min(GAP, viewportWidth / 20f)));
-        float height = Math.max(1f, Math.min(MAX_HEIGHT, viewportHeight - 2f * Math.min(GAP, viewportHeight / 20f)));
-        window.setSize(width, height);
-        window.setPosition(Math.round((viewportWidth - width) / 2f), Math.round((viewportHeight - height) / 2f));
-    }
+    public boolean hasUnsavedChanges() { return dirty; }
 
     private void refreshTypeItems(ObjectType selectedType) {
         Array<Choice<ObjectType>> entries = new Array<>();
-        entries.add(TYPE_PLACEHOLDER);
-        Choice<ObjectType> selected = TYPE_PLACEHOLDER;
+        Choice<ObjectType> placeholder = bulk && selectedType == null ? new Choice<>("Разные типы — без изменений", null) : TYPE_PLACEHOLDER;
+        entries.add(placeholder);
+        Choice<ObjectType> selected = placeholder;
         for (ObjectType type : types.values()) {
             Choice<ObjectType> item = new Choice<>(type.name(), type);
             entries.add(item);
@@ -322,6 +344,7 @@ public final class RoomEditorDialog {
             .findFirst().orElseGet(() -> types.computeIfAbsent(key, ignored -> ObjectType.named(name)));
         newTypeName.setText("");
         refreshTypeItems(type);
+        if (bulk) applyType.setChecked(true);
         updateType();
     }
 
@@ -331,22 +354,29 @@ public final class RoomEditorDialog {
         newTypeSlot.setActor(choice == NEW_TYPE ? newTypeForm : null);
         newTypeSlot.padTop(choice == NEW_TYPE ? UiTheme.SPACE_XS : 0f);
         AttributeDraft draft = type == null ? null : drafts.computeIfAbsent(type.id(), key -> {
-            List<ObjectAttribute> attributes = isOriginalType(type) ? original.objectAttributes() : List.of();
+            List<ObjectAttribute> attributes = initialAttributes(type);
             return new AttributeDraft(type, attributes);
         });
         attributesSlot.setActor(draft == null ? wrappedHint("Сначала выберите тип объекта.") : draft.table);
 
-        boolean discardsOriginal = type != null && original != null
-            && !isOriginalType(type) && !original.objectAttributes().isEmpty();
-        if (discardsOriginal) {
-            String names = original.objectAttributes().stream().map(attribute -> quote(attribute.name()))
-                .collect(Collectors.joining(", "));
-            warning.setText("Атрибуты прежнего типа не сохранятся: " + names + ".");
-        }
+        boolean discardsOriginal = type != null && originals.stream().anyMatch(space ->
+            !space.objectType().id().equals(type.id()) && !space.objectAttributes().isEmpty());
+        warning.setText("При смене типа атрибуты прежнего типа будут удалены у соответствующих объектов.");
         warningSlot.setActor(discardsOriginal ? warning : null);
         warningSlot.padBottom(discardsOriginal ? GAP : 0f);
         setError("");
-        if (discardsOriginal) reveal(warning);
+    }
+
+    private List<ObjectAttribute> initialAttributes(ObjectType type) {
+        if (!bulk) return isOriginalType(type) ? original.objectAttributes() : List.of();
+        Map<String, ObjectAttribute> union = new LinkedHashMap<>();
+        originals.stream().filter(space -> space.objectType().id().equals(type.id()))
+            .flatMap(space -> space.objectAttributes().stream()).forEach(attribute -> union.putIfAbsent(attribute.key(), attribute));
+        return List.copyOf(union.values());
+    }
+
+    private Object commonValue(ObjectAttribute attribute) {
+        return originals.stream().allMatch(space -> space.objectAttributes().contains(attribute)) ? attribute.value() : null;
     }
 
     private boolean isOriginalType(ObjectType type) {
@@ -355,27 +385,30 @@ public final class RoomEditorDialog {
 
     private void save() {
         try {
-            String name = requiredText(nameField, "Введите название объекта.");
             ObjectType type = typeSelect.getSelected().value();
-            if (type == null) {
-                if (typeSelect.getSelected() == NEW_TYPE) {
-                    focus(newTypeName);
-                    throw new IllegalArgumentException("Впишите название и нажмите «Добавить».");
-                }
-                reveal(typeSelect);
-                throw new IllegalArgumentException("Выберите тип объекта.");
+            if ((!bulk || applyType.isChecked()) && type == null) {
+                throw new IllegalArgumentException("Выберите тип объекта или завершите добавление типа.");
             }
             String description = descriptionArea.getText();
-            List<ObjectAttribute> attributes = drafts.get(type.id()).buildAttributes();
-            Space base = original;
-            if (base == null) {
-                String id = requiredText(idField, "Введите ID объекта.");
-                String modelNode = hitboxNodeName == null ? id + HITBOX_SUFFIX : hitboxNodeName;
-                base = new Space(new RoomId(id), name, new FloorId(floorId), SpaceType.ROOM, modelNode,
-                    null, null, null, null, List.of(), Map.of(), false);
+            if (bulk) {
+                AttributeDraft draft = type == null ? null : drafts.get(type.id());
+                List<ObjectAttribute> assigned = draft == null ? List.of() : draft.buildAttributes();
+                java.util.Set<String> removed = draft == null ? java.util.Set.of() : draft.removedKeys;
+                if (!applyName.isChecked() && !applyDescription.isChecked() && !applyType.isChecked()
+                    && assigned.isEmpty() && removed.isEmpty()) {
+                    throw new IllegalArgumentException("Отметьте хотя бы одно изменение для выбранных объектов.");
+                }
+                SpaceEdit edit = new SpaceEdit(applyName.isChecked() ? requiredText(nameField, "Введите название объекта.") : null,
+                    applyDescription.isChecked(), description.isBlank() ? null : description,
+                    applyType.isChecked() ? type : null, assigned, removed);
+                saveHandler.onSave(originals.stream().map(edit::applyTo).toList());
+            } else {
+                String name = requiredText(nameField, "Введите название объекта.");
+                saveHandler.onSave(List.of(original.withObjectDetails(name, description.isBlank() ? null : description,
+                    type, drafts.get(type.id()).buildAttributes())));
             }
-            saveHandler.onSave(base.withObjectDetails(name, description.isBlank() ? null : description, type, attributes), floorId);
-            hide();
+            dirty = false;
+            setError("");
         } catch (Exception ex) {
             setError(ex.getMessage() == null || ex.getMessage().isBlank() ? ex.toString() : ex.getMessage());
         }
@@ -387,6 +420,7 @@ public final class RoomEditorDialog {
         private final Table rowsTable = new Table();
         private final Map<String, AttributeDefinition> definitions = new LinkedHashMap<>();
         private final Map<String, AttributeRow> rows = new LinkedHashMap<>();
+        private final java.util.Set<String> removedKeys = new java.util.LinkedHashSet<>();
         private final SelectBox<Choice<AttributeDefinition>> addSelect = selectBox();
         private final Container<Table> customSlot = new Container<Table>().fillX().minWidth(0);
         private final Table customForm = new Table();
@@ -402,7 +436,7 @@ public final class RoomEditorDialog {
                 String key = ObjectCatalog.key(attribute.name());
                 AttributeDefinition definition = definitions.computeIfAbsent(key, ignored -> new AttributeDefinition(
                     attribute.name(), attribute.kind(), attribute.kind() == Kind.ENUM ? List.of((String) attribute.value()) : List.of()));
-                rows.put(key, new AttributeRow(this, definition, attribute.value()));
+                rows.put(key, new AttributeRow(this, definition, bulk ? commonValue(attribute) : attribute.value(), false));
             }
 
             customKind.setItems(KIND_PLACEHOLDER, new Choice<>(kindLabel(Kind.INTEGER), Kind.INTEGER),
@@ -493,8 +527,9 @@ public final class RoomEditorDialog {
         }
 
         private void addRow(AttributeDefinition definition) {
-            AttributeRow row = new AttributeRow(this, definition, null);
+            AttributeRow row = new AttributeRow(this, definition, null, true);
             rows.put(ObjectCatalog.key(definition.name()), row);
+            removedKeys.remove(ObjectCatalog.key(definition.name()));
             addSelect.setSelected(ATTRIBUTE_PLACEHOLDER);
             refreshRows();
             setError("");
@@ -504,6 +539,8 @@ public final class RoomEditorDialog {
 
         private void removeRow(AttributeDefinition definition) {
             rows.remove(ObjectCatalog.key(definition.name()));
+            if (bulk) removedKeys.add(ObjectCatalog.key(definition.name()));
+            dirty = true;
             refreshRows();
             setError("");
         }
@@ -515,29 +552,36 @@ public final class RoomEditorDialog {
                 throw new IllegalArgumentException("Завершите добавление атрибута или закройте его форму через список.");
             }
             List<ObjectAttribute> result = new ArrayList<>(rows.size());
-            for (AttributeRow row : rows.values()) result.add(row.build());
+            for (AttributeRow row : rows.values()) if (!bulk || row.applyToAll.isChecked()) result.add(row.build());
             return result;
         }
     }
 
     private final class AttributeRow {
         private final AttributeDefinition definition;
+        private final CheckBox applyToAll;
         private final Table table = new Table();
         private final TextField textValue;
         private final SelectBox<Choice<Boolean>> booleanValue;
         private final SelectBox<Choice<String>> enumValue;
 
-        AttributeRow(AttributeDraft draft, AttributeDefinition definition, Object initial) {
+        AttributeRow(AttributeDraft draft, AttributeDefinition definition, Object initial, boolean added) {
             this.definition = definition;
+            applyToAll = new CheckBox(" Применить ко всем", theme.skin());
+            applyToAll.setChecked(added);
             table.setBackground(theme.cardBackground());
             table.pad(GAP);
 
+            if (bulk) {
+                table.add(applyToAll).colspan(2).left().padBottom(UiTheme.SPACE_XS);
+                table.row();
+            }
             Label title = wrappedLabel(definition.name(), "secondary");
-            TextButton remove = button("Убрать", "link", () -> draft.removeRow(definition));
+            TextButton remove = button(bulk ? "Убрать у всех" : "Убрать", "link", () -> draft.removeRow(definition));
             table.add(title).growX().minWidth(0).left();
             table.add(remove).right().padLeft(UiTheme.SPACE_XS);
             table.row();
-            Label kind = new Label(kindLabel(definition.kind()), theme.skin(), "hint");
+            Label kind = new Label(kindLabel(definition.kind()) + (bulk && initial == null ? " · разные значения" : ""), theme.skin(), "hint");
             table.add(kind).left().colspan(2).padBottom(UiTheme.SPACE_XS);
             table.row();
 
@@ -595,6 +639,11 @@ public final class RoomEditorDialog {
                     });
                 }
                 default -> throw new IllegalArgumentException("Unsupported attribute kind: " + definition.kind());
+            }
+            if (bulk) {
+                if (textValue != null) onChange(textValue, () -> applyToAll.setChecked(true));
+                if (booleanValue != null) onChange(booleanValue, () -> applyToAll.setChecked(true));
+                if (enumValue != null) onChange(enumValue, () -> applyToAll.setChecked(true));
             }
         }
 
@@ -724,7 +773,7 @@ public final class RoomEditorDialog {
     private void setError(String message) {
         error.setText(message);
         errorCell.height(message.isEmpty() ? 0f : 30f).padTop(message.isEmpty() ? 0f : UiTheme.SPACE_XS);
-        window.invalidateHierarchy();
+        form.invalidateHierarchy();
     }
 
     private void focus(TextField field) {
@@ -736,7 +785,7 @@ public final class RoomEditorDialog {
 
     private void reveal(Actor actor) {
         if (!actor.isDescendantOf(contents) || body.getStage() == null) return;
-        window.validate();
+        form.validate();
         body.validate();
         Vector2 position = actor.localToAscendantCoordinates(contents, new Vector2());
         body.scrollTo(position.x, position.y, actor.getWidth(), actor.getHeight());
@@ -754,10 +803,6 @@ public final class RoomEditorDialog {
         if (!actor.isVisible()) return;
         if (actor instanceof TextField field && !field.isDisabled()) fields.add(field);
         if (actor instanceof Group group) for (Actor child : group.getChildren()) collectFields(child, fields);
-    }
-
-    private static boolean belongsTo(Actor actor, Stage stage) {
-        return actor != null && actor.getStage() == stage;
     }
 
     private static void closeLists(Actor actor) {

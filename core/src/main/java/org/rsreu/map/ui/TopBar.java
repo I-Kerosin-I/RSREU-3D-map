@@ -119,7 +119,7 @@ public final class TopBar {
         showUnder(viewButton, List.of(
             new ContextMenu.Item((objectsVisible ? "✓ " : "  ") + "Панель объектов",
                 this::notifyObjectsToggled),
-            new ContextMenu.Item((scheduleVisible ? "✓ " : "  ") + "Панель расписания",
+            new ContextMenu.Item((scheduleVisible ? "✓ " : "  ") + (editMode ? "Панель редактора" : "Панель расписания"),
                 this::notifyScheduleToggled)
         ));
     }

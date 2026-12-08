@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** Owns the raw manifest and publishes a new campus only after a successful save. */
@@ -62,13 +63,26 @@ public final class ManifestStore {
 
     /** Stages changes on a copy so a failed write cannot change the active campus. */
     public String upsertAndSave(Space space, String floorId) throws IOException {
+        if (!space.floorId().value().equals(floorId)) {
+            throw new IllegalArgumentException("Этаж объекта не совпадает с выбранным этажом");
+        }
+        return upsertAndSaveAll(List.of(space));
+    }
+
+    /** Validates and commits every edited object together, with one atomic file replacement. */
+    public String upsertAndSaveAll(List<Space> spaces) throws IOException {
+        if (spaces.isEmpty()) throw new IllegalArgumentException("Выберите объекты для сохранения");
         JsonValue staged = new JsonReader().parse(json(loadedRoot()));
-        JsonValue entry = findEntry(staged, space, floorId);
-        setString(entry, "name", space.displayName());
-        setString(entry, "description", space.description() == null ? "" : space.description());
-        setObjectDetails(entry, space);
-        entry.remove("edited");
-        entry.addChild("edited", new JsonValue(true));
+        Set<String> changed = new HashSet<>();
+        for (Space space : spaces) {
+            if (!changed.add(space.id().value())) throw new IllegalArgumentException("Повторяющийся объект в изменениях");
+            JsonValue entry = findEntry(staged, space, space.floorId().value());
+            setString(entry, "name", space.displayName());
+            setString(entry, "description", space.description() == null ? "" : space.description());
+            setObjectDetails(entry, space);
+            entry.remove("edited");
+            entry.addChild("edited", new JsonValue(true));
+        }
 
         Snapshot next = parse(staged);
         String saved = write(staged);

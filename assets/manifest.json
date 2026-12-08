@@ -99,43 +99,92 @@
 						"id": "main_room_101",
 						"name": "а.101",
 						"type": "ROOM",
-						"modelNode": "main_room_101_hitbox"
+						"modelNode": "main_room_101_hitbox",
+						"description": "Метод. кабинет кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_102k",
 						"name": "а.102k",
 						"type": "ROOM",
-						"modelNode": "main_room_102k_hitbox"
+						"modelNode": "main_room_102k_hitbox",
+						"description": "Лаборатория кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_102l",
-						"name": "а.102l",
 						"type": "ROOM",
-						"modelNode": "main_room_102l_hitbox"
+						"modelNode": "main_room_102l_hitbox",
+						"name": "а.102l",
+						"description": "Лаборатория кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_102m",
 						"name": "а.102m",
 						"type": "ROOM",
-						"modelNode": "main_room_102m_hitbox"
+						"modelNode": "main_room_102m_hitbox",
+						"description": "Отдел метрологии и стандартизации",
+						"edited": true
 					},
 					{
 						"id": "main_room_103",
 						"name": "а.103",
 						"type": "ROOM",
-						"modelNode": "main_room_103_hitbox"
+						"modelNode": "main_room_103_hitbox",
+						"description": "Лаборатория кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_104",
 						"name": "а.104",
 						"type": "ROOM",
-						"modelNode": "main_room_104_hitbox"
+						"modelNode": "main_room_104_hitbox",
+						"description": "Директор ИДПО",
+						"edited": true
 					},
 					{
 						"id": "main_room_105",
 						"name": "а.105",
 						"type": "ROOM",
-						"modelNode": "main_room_105_hitbox"
+						"modelNode": "main_room_105_hitbox",
+						"description": "Лаборатория кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_106",
@@ -154,19 +203,43 @@
 						"id": "main_room_107",
 						"name": "а.107",
 						"type": "ROOM",
-						"modelNode": "main_room_107_hitbox"
+						"modelNode": "main_room_107_hitbox",
+						"description": "Преподавательская кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_108a",
-						"name": "а.108a",
 						"type": "ROOM",
-						"modelNode": "main_room_108a_hitbox"
+						"modelNode": "main_room_108a_hitbox",
+						"name": "Буфет в правом крыле",
+						"description": "Буфет",
+						"objectType": {
+							"id": "столовая / буфет",
+							"name": "Столовая / буфет"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_109",
 						"name": "а.109",
 						"type": "ROOM",
-						"modelNode": "main_room_109_hitbox"
+						"modelNode": "main_room_109_hitbox",
+						"description": "Мастерская кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_110",
@@ -218,7 +291,16 @@
 						"id": "main_room_116a",
 						"name": "а.116a",
 						"type": "ROOM",
-						"modelNode": "main_room_116a_hitbox"
+						"modelNode": "main_room_116a_hitbox",
+						"description": "Кафедра АСУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АСУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_117",
@@ -236,38 +318,84 @@
 						"id": "main_room_117v",
 						"name": "а.117v",
 						"type": "ROOM",
-						"modelNode": "main_room_117v_hitbox"
+						"modelNode": "main_room_117v_hitbox",
+						"description": "Служебное помещение кафедры АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_118",
 						"name": "а.118",
 						"type": "ROOM",
-						"modelNode": "main_room_118_hitbox"
+						"modelNode": "main_room_118_hitbox",
+						"description": "Компьютерный класс",
+						"edited": true
 					},
 					{
 						"id": "main_room_119",
 						"name": "а.119",
 						"type": "ROOM",
-						"modelNode": "main_room_119_hitbox"
+						"modelNode": "main_room_119_hitbox",
+						"description": "Служебное помещение кафедры АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_120",
 						"name": "а.120",
 						"type": "ROOM",
-						"modelNode": "main_room_120_hitbox"
+						"modelNode": "main_room_120_hitbox",
+						"description": "Служебное помещение кафедры АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_121",
 						"name": "а.121",
 						"type": "ROOM",
-						"modelNode": "main_room_121_hitbox"
+						"modelNode": "main_room_121_hitbox",
+						"description": "Учебная лаборатория кафедры АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_122",
 						"name": "а.122",
 						"type": "ROOM",
 						"modelNode": "main_room_122_hitbox",
-						"description": "Компьютерный класс кафедры ЭВМ"
+						"description": "Компьютерный класс кафедры ЭВМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭВМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_122a",
@@ -280,7 +408,16 @@
 						"id": "main_room_123",
 						"name": "а.123",
 						"type": "ROOM",
-						"modelNode": "main_room_123_hitbox"
+						"modelNode": "main_room_123_hitbox",
+						"description": "Служебное помещение кафедры АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_124",
@@ -294,13 +431,31 @@
 						"id": "main_room_125",
 						"name": "а.125",
 						"type": "ROOM",
-						"modelNode": "main_room_125_hitbox"
+						"modelNode": "main_room_125_hitbox",
+						"description": "Лаборатория кафедры АСУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АСУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_125a",
 						"name": "а.125a",
 						"type": "ROOM",
-						"modelNode": "main_room_125a_hitbox"
+						"modelNode": "main_room_125a_hitbox",
+						"description": "Лаборатория кафедры АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_125b_1",
@@ -324,31 +479,76 @@
 						"id": "main_room_127",
 						"name": "а.127",
 						"type": "ROOM",
-						"modelNode": "main_room_127_hitbox"
+						"modelNode": "main_room_127_hitbox",
+						"description": "Лаборатория кафедры АСУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АСУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_127a",
 						"name": "а.127a",
 						"type": "ROOM",
-						"modelNode": "main_room_127a_hitbox"
+						"modelNode": "main_room_127a_hitbox",
+						"description": "Лаборатория кафедры АСУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АСУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_128",
 						"name": "а.128",
 						"type": "ROOM",
-						"modelNode": "main_room_128_hitbox"
+						"modelNode": "main_room_128_hitbox",
+						"description": "Лаборатория кафедры САПР ВС",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "САПР ВС"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_129",
 						"name": "а.129",
 						"type": "ROOM",
-						"modelNode": "main_room_129_hitbox"
+						"modelNode": "main_room_129_hitbox",
+						"description": "Лаборатория кафедры АСУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АСУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_129a",
 						"name": "а.129a",
 						"type": "ROOM",
-						"modelNode": "main_room_129a_hitbox"
+						"modelNode": "main_room_129a_hitbox",
+						"description": "Лаборатория кафедры АСУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АСУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_12a",
@@ -380,7 +580,9 @@
 						"id": "main_room_133",
 						"name": "а.133",
 						"type": "ROOM",
-						"modelNode": "main_room_133_hitbox"
+						"modelNode": "main_room_133_hitbox",
+						"description": "Начальник охраны",
+						"edited": true
 					},
 					{
 						"id": "main_room_134",
@@ -397,101 +599,177 @@
 					},
 					{
 						"id": "main_room_135",
-						"name": "а.135",
 						"type": "ROOM",
-						"modelNode": "main_room_135_hitbox"
+						"modelNode": "main_room_135_hitbox",
+						"name": "Деканат ФВТ",
+						"description": "Деканат ФВТ (а.135)",
+						"objectType": {
+							"id": "деканат",
+							"name": "Деканат"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_135a",
 						"name": "а.135a",
 						"type": "ROOM",
-						"modelNode": "main_room_135a_hitbox"
+						"modelNode": "main_room_135a_hitbox",
+						"description": "АХО",
+						"edited": true
 					},
 					{
 						"id": "main_room_136",
 						"name": "а.136",
 						"type": "ROOM",
 						"modelNode": "main_room_136_hitbox",
-						"description": "Кафедра физического воспитания"
+						"description": "Кафедра физического воспитания",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "Физическое воспитание"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_139",
 						"name": "а.139",
 						"type": "ROOM",
-						"modelNode": "main_room_139_hitbox"
+						"modelNode": "main_room_139_hitbox",
+						"description": "Военно-учётный стол",
+						"edited": true
 					},
 					{
 						"id": "main_room_139a",
 						"name": "а.139a",
 						"type": "ROOM",
-						"modelNode": "main_room_139a_hitbox"
+						"modelNode": "main_room_139a_hitbox",
+						"description": "Начальник 2-го отдела",
+						"edited": true
 					},
 					{
 						"id": "main_room_145",
 						"name": "а.145",
 						"type": "ROOM",
-						"modelNode": "main_room_145_hitbox"
+						"modelNode": "main_room_145_hitbox",
+						"description": "ОКИС ОИР",
+						"edited": true
 					},
 					{
 						"id": "main_room_147",
 						"name": "а.147",
 						"type": "ROOM",
-						"modelNode": "main_room_147_hitbox"
+						"modelNode": "main_room_147_hitbox",
+						"description": "Начальник управления телеком. и инфо. ресурсов",
+						"edited": true
 					},
 					{
 						"id": "main_room_149",
 						"name": "а.149",
 						"type": "ROOM",
-						"modelNode": "main_room_149_hitbox"
+						"modelNode": "main_room_149_hitbox",
+						"description": "Кафедра КТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "КТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_151",
 						"name": "а.151",
 						"type": "ROOM",
-						"modelNode": "main_room_151_hitbox"
+						"modelNode": "main_room_151_hitbox",
+						"description": "ЦМТСО",
+						"edited": true
 					},
 					{
 						"id": "main_room_151b",
 						"name": "а.151b",
 						"type": "ROOM",
-						"modelNode": "main_room_151b_hitbox"
+						"modelNode": "main_room_151b_hitbox",
+						"description": "Специализированное АМР",
+						"edited": true
 					},
 					{
 						"id": "main_room_153",
 						"name": "а.153",
 						"type": "ROOM",
-						"modelNode": "main_room_153_hitbox"
+						"modelNode": "main_room_153_hitbox",
+						"description": "Гл. инженер, гл. энергетик, гл. механик",
+						"edited": true
 					},
 					{
 						"id": "main_room_153a",
 						"name": "а.153a",
 						"type": "ROOM",
-						"modelNode": "main_room_153a_hitbox"
+						"modelNode": "main_room_153a_hitbox",
+						"description": "Преподавательская кафедры САПР ВС",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "САПР ВС"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_153b",
 						"name": "а.153b",
 						"type": "ROOM",
-						"modelNode": "main_room_153b_hitbox"
+						"modelNode": "main_room_153b_hitbox",
+						"description": "ЦМТСО",
+						"edited": true
 					},
 					{
 						"id": "main_room_155",
 						"name": "а.155",
 						"type": "ROOM",
-						"modelNode": "main_room_155_hitbox"
+						"modelNode": "main_room_155_hitbox",
+						"description": "Учебная аудитория кафедры САПР ВС",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "САПР ВС"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_155a",
 						"name": "а.155a",
 						"type": "ROOM",
-						"modelNode": "main_room_155a_hitbox"
+						"modelNode": "main_room_155a_hitbox",
+						"description": "Лаборатория кафедры САПР ВС",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "САПР ВС"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_157a",
 						"name": "а.157a",
 						"type": "ROOM",
 						"modelNode": "main_room_157a_hitbox",
-						"description": "Аудитория кафедры САПР ВС"
+						"description": "Аудитория кафедры САПР ВС",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "САПР ВС"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_157b",
@@ -513,23 +791,39 @@
 					},
 					{
 						"id": "main_room_1buffet_1L",
-						"name": "Буфет (левое крыло)",
 						"type": "OTHER",
 						"modelNode": "main_room_1buffet_1L_hitbox",
-						"category": "canteen"
+						"name": "Буфет в левом крыле",
+						"description": "",
+						"objectType": {
+							"id": "столовая / буфет",
+							"name": "Столовая / буфет"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_1buffet_c",
-						"name": "Буфет (центр)",
 						"type": "OTHER",
 						"modelNode": "main_room_1buffet_c_hitbox",
-						"category": "canteen"
+						"name": "Буфет в центре",
+						"description": "",
+						"objectType": {
+							"id": "столовая / буфет",
+							"name": "Столовая / буфет"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_1copy_center",
-						"name": "Копировальный центр",
 						"type": "OTHER",
-						"modelNode": "main_room_1copy_center_hitbox"
+						"modelNode": "main_room_1copy_center_hitbox",
+						"name": "Копи-центр",
+						"description": "Подготовительные курсы и копировальный центр.",
+						"objectType": {
+							"id": "другое",
+							"name": "Другое"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_1estimate",
@@ -591,7 +885,9 @@
 						"type": "OTHER",
 						"modelNode": "main_room_1pomeshenie_SAPR_VS_hitbox",
 						"category": "departments",
-						"subcategory": "sapr_vs"
+						"subcategory": "sapr_vs",
+						"description": "Помещение кафедры САПР ВС",
+						"edited": true
 					},
 					{
 						"id": "main_room_1SAPR_VS",
@@ -599,13 +895,17 @@
 						"type": "OTHER",
 						"modelNode": "main_room_1SAPR_VS_hitbox",
 						"category": "departments",
-						"subcategory": "sapr_vs"
+						"subcategory": "sapr_vs",
+						"description": "Кафедра САПР ВС",
+						"edited": true
 					},
 					{
 						"id": "main_room_1secretary_of_the_rectors_council",
 						"name": "Секретарь совета ректора",
 						"type": "OTHER",
-						"modelNode": "main_room_1secretary_of_the_rectors_council_hitbox"
+						"modelNode": "main_room_1secretary_of_the_rectors_council_hitbox",
+						"description": "Секретарь совета ректоров",
+						"edited": true
 					},
 					{
 						"id": "main_room_1security",
@@ -737,7 +1037,16 @@
 						"id": "main_room_201",
 						"name": "а.201",
 						"type": "ROOM",
-						"modelNode": "main_room_201_hitbox"
+						"modelNode": "main_room_201_hitbox",
+						"description": "Кафедра ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_202",
@@ -747,15 +1056,26 @@
 					},
 					{
 						"id": "main_room_203a",
-						"name": "а.203a",
 						"type": "ROOM",
-						"modelNode": "main_room_203a_hitbox"
+						"modelNode": "main_room_203a_hitbox",
+						"name": "а.203a",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_203b",
 						"name": "а.203b",
 						"type": "ROOM",
-						"modelNode": "main_room_203b_hitbox"
+						"modelNode": "main_room_203b_hitbox",
+						"description": "Телестудия",
+						"edited": true
 					},
 					{
 						"id": "main_room_204",
@@ -771,46 +1091,101 @@
 					},
 					{
 						"id": "main_room_206-1",
-						"name": "а.206-1",
 						"type": "ROOM",
-						"modelNode": "main_room_206-1_hitbox"
+						"modelNode": "main_room_206-1_hitbox",
+						"name": "а.206-1",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_206-2",
-						"name": "а.206-2",
 						"type": "ROOM",
-						"modelNode": "main_room_206-2_hitbox"
+						"modelNode": "main_room_206-2_hitbox",
+						"name": "а.206-2",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_206-3",
-						"name": "а.206-3",
 						"type": "ROOM",
-						"modelNode": "main_room_206-3_hitbox"
+						"modelNode": "main_room_206-3_hitbox",
+						"name": "а.206-3",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_206-4",
-						"name": "а.206-4",
 						"type": "ROOM",
-						"modelNode": "main_room_206-4_hitbox"
+						"modelNode": "main_room_206-4_hitbox",
+						"name": "а.206-4",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_206",
-						"name": "а.206",
 						"type": "ROOM",
-						"modelNode": "main_room_206_hitbox"
+						"modelNode": "main_room_206_hitbox",
+						"name": "а.206",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_207",
 						"name": "а.207",
 						"type": "ROOM",
 						"modelNode": "main_room_207_hitbox",
-						"description": "Кабинет заведующего кафедрой ЭВМ"
+						"description": "Кабинет заведующего кафедрой ЭВМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭВМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_207a",
 						"name": "а.207a",
 						"type": "ROOM",
-						"modelNode": "main_room_207a_hitbox"
+						"modelNode": "main_room_207a_hitbox",
+						"description": "Кладовая ЭВМ",
+						"edited": true
 					},
 					{
 						"id": "main_room_208",
@@ -828,35 +1203,78 @@
 					},
 					{
 						"id": "main_room_208b",
-						"name": "а.208b",
 						"type": "ROOM",
-						"modelNode": "main_room_208b_hitbox"
+						"modelNode": "main_room_208b_hitbox",
+						"name": "а.208b",
+						"description": "Помещение инженеров ЭВМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭВМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_209",
-						"name": "а.209",
 						"type": "ROOM",
 						"modelNode": "main_room_209_hitbox",
-						"description": "Лаборатория кафедры ЭВМ"
+						"name": "а.209",
+						"description": "Лаборатория кафедры ЭВМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭВМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_209a",
 						"name": "а.209a",
 						"type": "ROOM",
 						"modelNode": "main_room_209a_hitbox",
-						"description": "Кафедра ЭВМ"
+						"description": "Кафедра ЭВМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭВМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_211",
-						"name": "а.211",
 						"type": "ROOM",
-						"modelNode": "main_room_211_hitbox"
+						"modelNode": "main_room_211_hitbox",
+						"name": "а.211",
+						"description": "НЦ Специализированных ЭВМ (Преподавательская аппаратчиков ЭВМ)",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭВМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_211a",
 						"name": "а.211a",
 						"type": "ROOM",
-						"modelNode": "main_room_211a_hitbox"
+						"modelNode": "main_room_211a_hitbox",
+						"description": "Кафедра АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_212",
@@ -873,7 +1291,15 @@
 						"name": "а.213",
 						"type": "ROOM",
 						"modelNode": "main_room_213_hitbox",
-						"description": "Кафедра АИТП"
+						"description": "Кафедра АИТП",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_213a",
@@ -921,13 +1347,17 @@
 						"id": "main_room_219",
 						"name": "а.219",
 						"type": "ROOM",
-						"modelNode": "main_room_219_hitbox"
+						"modelNode": "main_room_219_hitbox",
+						"description": "Бухгалтерия",
+						"edited": true
 					},
 					{
 						"id": "main_room_219a",
 						"name": "а.219a",
 						"type": "ROOM",
-						"modelNode": "main_room_219a_hitbox"
+						"modelNode": "main_room_219a_hitbox",
+						"description": "Бухгалтерия",
+						"edited": true
 					},
 					{
 						"id": "main_room_220",
@@ -939,51 +1369,73 @@
 						"id": "main_room_221",
 						"name": "а.221",
 						"type": "ROOM",
-						"modelNode": "main_room_221_hitbox"
+						"modelNode": "main_room_221_hitbox",
+						"description": "Кабинет магистров",
+						"edited": true
 					},
 					{
 						"id": "main_room_224",
-						"name": "а.224",
 						"type": "ROOM",
 						"modelNode": "main_room_224_hitbox",
-						"description": "Деканат ФАИ"
+						"name": "Деканат ФАИТУ",
+						"description": "Деканат факультета автоматики и информационных технологий в управлении (а.224)",
+						"objectType": {
+							"id": "деканат",
+							"name": "Деканат"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_225a",
 						"name": "а.225a",
 						"type": "ROOM",
-						"modelNode": "main_room_225a_hitbox"
+						"modelNode": "main_room_225a_hitbox",
+						"description": "Бухгалтерия",
+						"edited": true
 					},
 					{
 						"id": "main_room_225b",
 						"name": "а.225b",
 						"type": "ROOM",
-						"modelNode": "main_room_225b_hitbox"
+						"modelNode": "main_room_225b_hitbox",
+						"description": "Бухгалтерия",
+						"edited": true
 					},
 					{
 						"id": "main_room_225v",
 						"name": "а.225v",
 						"type": "ROOM",
-						"modelNode": "main_room_225v_hitbox"
+						"modelNode": "main_room_225v_hitbox",
+						"description": "Бухгалтерия",
+						"edited": true
 					},
 					{
 						"id": "main_room_226",
-						"name": "а.226",
 						"type": "ROOM",
 						"modelNode": "main_room_226_hitbox",
-						"description": "Деканат ФЭ"
+						"name": "Деканат ФЭ",
+						"description": "Деканат факультета электроники (а.226)",
+						"objectType": {
+							"id": "деканат",
+							"name": "Деканат"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_228",
 						"name": "а.228",
 						"type": "ROOM",
-						"modelNode": "main_room_228_hitbox"
+						"modelNode": "main_room_228_hitbox",
+						"description": "Профком сотрудников",
+						"edited": true
 					},
 					{
 						"id": "main_room_228a",
 						"name": "а.228a",
 						"type": "ROOM",
-						"modelNode": "main_room_228a_hitbox"
+						"modelNode": "main_room_228a_hitbox",
+						"description": "Институт магистратуры и аспирантуры",
+						"edited": true
 					},
 					{
 						"id": "main_room_228b",
@@ -996,25 +1448,33 @@
 						"id": "main_room_229",
 						"name": "а.229",
 						"type": "ROOM",
-						"modelNode": "main_room_229_hitbox"
+						"modelNode": "main_room_229_hitbox",
+						"description": "Начальник учебного отдела",
+						"edited": true
 					},
 					{
 						"id": "main_room_229a",
 						"name": "а.229a",
 						"type": "ROOM",
-						"modelNode": "main_room_229a_hitbox"
+						"modelNode": "main_room_229a_hitbox",
+						"description": "Диспетчерская",
+						"edited": true
 					},
 					{
 						"id": "main_room_230",
 						"name": "а.230",
 						"type": "ROOM",
-						"modelNode": "main_room_230_hitbox"
+						"modelNode": "main_room_230_hitbox",
+						"description": "Отдел информационного обеспечения",
+						"edited": true
 					},
 					{
 						"id": "main_room_231",
 						"name": "а.231",
 						"type": "ROOM",
-						"modelNode": "main_room_231_hitbox"
+						"modelNode": "main_room_231_hitbox",
+						"description": "Учебный отдел",
+						"edited": true
 					},
 					{
 						"id": "main_room_232",
@@ -1030,15 +1490,27 @@
 					},
 					{
 						"id": "main_room_234",
-						"name": "а.234",
 						"type": "ROOM",
-						"modelNode": "main_room_234_hitbox"
+						"modelNode": "main_room_234_hitbox",
+						"name": "Деканат ФРТ",
+						"description": "Деканат факультета радиотехники и телекоммуникаций (а.234)",
+						"objectType": {
+							"id": "деканат",
+							"name": "Деканат"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_235",
-						"name": "а.235",
 						"type": "ROOM",
-						"modelNode": "main_room_235_hitbox"
+						"modelNode": "main_room_235_hitbox",
+						"name": "а.235",
+						"description": "Зал учёного совета",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_236",
@@ -1050,37 +1522,49 @@
 						"id": "main_room_237",
 						"name": "а.237",
 						"type": "ROOM",
-						"modelNode": "main_room_237_hitbox"
+						"modelNode": "main_room_237_hitbox",
+						"description": "Секретариат учёного совета",
+						"edited": true
 					},
 					{
 						"id": "main_room_238",
 						"name": "а.238",
 						"type": "ROOM",
-						"modelNode": "main_room_238_hitbox"
+						"modelNode": "main_room_238_hitbox",
+						"description": "Проректор по инфраструктуре",
+						"edited": true
 					},
 					{
 						"id": "main_room_240",
 						"name": "а.240",
 						"type": "ROOM",
-						"modelNode": "main_room_240_hitbox"
+						"modelNode": "main_room_240_hitbox",
+						"description": "Проректор по научной работе и инновациям",
+						"edited": true
 					},
 					{
 						"id": "main_room_241",
 						"name": "а.241",
 						"type": "ROOM",
-						"modelNode": "main_room_241_hitbox"
+						"modelNode": "main_room_241_hitbox",
+						"description": "Проректор по образовательной деятельности и проректор по молодёжной политике и социальным вопросам",
+						"edited": true
 					},
 					{
 						"id": "main_room_243",
 						"name": "а.243",
 						"type": "ROOM",
-						"modelNode": "main_room_243_hitbox"
+						"modelNode": "main_room_243_hitbox",
+						"description": "Приёмная и кабинет ректора РГРТУ",
+						"edited": true
 					},
 					{
 						"id": "main_room_244",
 						"name": "а.244",
 						"type": "ROOM",
-						"modelNode": "main_room_244_hitbox"
+						"modelNode": "main_room_244_hitbox",
+						"description": "Начальник правового управления",
+						"edited": true
 					},
 					{
 						"id": "main_room_245",
@@ -1164,7 +1648,15 @@
 						"name": "а.256",
 						"type": "ROOM",
 						"modelNode": "main_room_256_hitbox",
-						"description": "Лаборатория кафедры О и ЭФ"
+						"description": "Лаборатория кафедры О и ЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_256a",
@@ -1197,7 +1689,9 @@
 						"id": "main_room_261",
 						"name": "а.261",
 						"type": "ROOM",
-						"modelNode": "main_room_261_hitbox"
+						"modelNode": "main_room_261_hitbox",
+						"description": "ЭТО",
+						"edited": true
 					},
 					{
 						"id": "main_room_261a",
@@ -1223,7 +1717,16 @@
 						"id": "main_room_263",
 						"name": "а.263",
 						"type": "ROOM",
-						"modelNode": "main_room_263_hitbox"
+						"modelNode": "main_room_263_hitbox",
+						"description": "Лаборатория кафедры ОиЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_264",
@@ -1236,7 +1739,15 @@
 						"name": "а.265",
 						"type": "ROOM",
 						"modelNode": "main_room_265_hitbox",
-						"description": "Кафедра ТПМ"
+						"description": "Кафедра ТПМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ТПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_266",
@@ -1269,7 +1780,9 @@
 						"id": "main_room_2Director_Postgraduate_Master",
 						"name": "Кабинет директора аспирантуры и магистратуры",
 						"type": "OTHER",
-						"modelNode": "main_room_2Director_Postgraduate_Master_hitbox"
+						"modelNode": "main_room_2Director_Postgraduate_Master_hitbox",
+						"description": "Директор института аспирантуры и магистратуры",
+						"edited": true
 					},
 					{
 						"id": "main_room_2electric_2",
@@ -1309,33 +1822,71 @@
 					},
 					{
 						"id": "main_room_2Prepod_VPM",
-						"name": "Преподавательская кафедры ВПМ",
 						"type": "OTHER",
-						"modelNode": "main_room_2Prepod_VPM_hitbox"
+						"modelNode": "main_room_2Prepod_VPM_hitbox",
+						"name": "Преподавательская кафедры ВПМ",
+						"description": "Преподавательская кафедры ВПМ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_2secretar_vpm",
 						"name": "Секретарь кафедры ВПМ",
 						"type": "OTHER",
-						"modelNode": "main_room_2secretar_vpm_hitbox"
+						"modelNode": "main_room_2secretar_vpm_hitbox",
+						"description": "Секретарь кафедры ВПМ",
+						"objectType": {
+							"id": "другое",
+							"name": "Другое"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_2sluzhebnoe_vpm",
 						"name": "Служебное помещение кафедры ВПМ",
 						"type": "OTHER",
-						"modelNode": "main_room_2sluzhebnoe_vpm_hitbox"
+						"modelNode": "main_room_2sluzhebnoe_vpm_hitbox",
+						"description": "Служебное помещение кафедры ВПМ",
+						"objectType": {
+							"id": "другое",
+							"name": "Другое"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_2TCO",
 						"name": "Помещение ТСО",
 						"type": "OTHER",
-						"modelNode": "main_room_2TCO_hitbox"
+						"modelNode": "main_room_2TCO_hitbox",
+						"description": "ТСО (2 этаж, правое крыло)",
+						"edited": true
 					},
 					{
 						"id": "main_room_2VPM_SVC",
-						"name": "Помещение ВПМ / СВЦ",
 						"type": "OTHER",
-						"modelNode": "main_room_2VPM_SVC_hitbox"
+						"modelNode": "main_room_2VPM_SVC_hitbox",
+						"name": "Помещение ВПМ / СВЦ",
+						"description": "СВЦ кафедры ВПМ",
+						"objectType": {
+							"id": "другое",
+							"name": "Другое"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВПМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_2WC_F3_0",
@@ -1402,9 +1953,18 @@
 					},
 					{
 						"id": "main_room_304a",
-						"name": "а.304a",
 						"type": "ROOM",
-						"modelNode": "main_room_304a_hitbox"
+						"modelNode": "main_room_304a_hitbox",
+						"name": "а.304a",
+						"description": "Кафедра русского языка",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_305",
@@ -1414,15 +1974,33 @@
 					},
 					{
 						"id": "main_room_306",
-						"name": "а.306",
 						"type": "ROOM",
-						"modelNode": "main_room_306_hitbox"
+						"modelNode": "main_room_306_hitbox",
+						"name": "а.306",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_307a",
-						"name": "а.307a",
 						"type": "ROOM",
-						"modelNode": "main_room_307a_hitbox"
+						"modelNode": "main_room_307a_hitbox",
+						"name": "а.307a",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_308",
@@ -1436,54 +2014,116 @@
 					},
 					{
 						"id": "main_room_309",
-						"name": "а.309",
 						"type": "ROOM",
-						"modelNode": "main_room_309_hitbox"
+						"modelNode": "main_room_309_hitbox",
+						"name": "а.309",
+						"description": "Кафедра иностранного языка",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_309a",
-						"name": "а.309a",
 						"type": "ROOM",
-						"modelNode": "main_room_309a_hitbox"
+						"modelNode": "main_room_309a_hitbox",
+						"name": "а.309a",
+						"description": "Зав. кафедрой ин. яз.",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_310",
-						"name": "а.310",
 						"type": "ROOM",
 						"modelNode": "main_room_310_hitbox",
-						"description": "Аудитория русского языка"
+						"name": "а.310",
+						"description": "Аудитория русского языка",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_311",
 						"name": "а.311",
 						"type": "ROOM",
-						"modelNode": "main_room_311_hitbox"
+						"modelNode": "main_room_311_hitbox",
+						"description": "Лаборатория",
+						"edited": true
 					},
 					{
 						"id": "main_room_312",
-						"name": "а.312",
 						"type": "ROOM",
-						"modelNode": "main_room_312_hitbox"
+						"modelNode": "main_room_312_hitbox",
+						"name": "а.312",
+						"description": "Центр инклюзивного образования",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_313",
 						"name": "а.313",
 						"type": "ROOM",
 						"modelNode": "main_room_313_hitbox",
-						"description": "Кафедра ХТ"
+						"description": "Кафедра ХТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ХТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_313a",
 						"name": "а.313a",
 						"type": "ROOM",
 						"modelNode": "main_room_313a_hitbox",
-						"description": "Преподавательская кафедры ГМКУ"
+						"description": "Преподавательская кафедры ГМКУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ГМКУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_314",
-						"name": "а.314",
 						"type": "ROOM",
-						"modelNode": "main_room_314_hitbox"
+						"modelNode": "main_room_314_hitbox",
+						"name": "а.314",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_315",
@@ -1494,9 +2134,18 @@
 					},
 					{
 						"id": "main_room_316",
-						"name": "а.316",
 						"type": "ROOM",
-						"modelNode": "main_room_316_hitbox"
+						"modelNode": "main_room_316_hitbox",
+						"name": "а.316",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_317",
@@ -1507,9 +2156,18 @@
 					},
 					{
 						"id": "main_room_318",
-						"name": "а.318",
 						"type": "ROOM",
-						"modelNode": "main_room_318_hitbox"
+						"modelNode": "main_room_318_hitbox",
+						"name": "а.318",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_319",
@@ -1566,7 +2224,15 @@
 						"name": "а.327",
 						"type": "ROOM",
 						"modelNode": "main_room_327_hitbox",
-						"description": "Лаборатория кафедры ИИБМТ"
+						"description": "Лаборатория кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_328",
@@ -1580,7 +2246,15 @@
 						"name": "а.329",
 						"type": "ROOM",
 						"modelNode": "main_room_329_hitbox",
-						"description": "Кафедра ИИБМТ"
+						"description": "Кафедра ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_331",
@@ -1592,7 +2266,16 @@
 						"id": "main_room_332",
 						"name": "а.332",
 						"type": "ROOM",
-						"modelNode": "main_room_332_hitbox"
+						"modelNode": "main_room_332_hitbox",
+						"description": "Преподавательская кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_333",
@@ -1613,7 +2296,15 @@
 						"name": "а.335",
 						"type": "ROOM",
 						"modelNode": "main_room_335_hitbox",
-						"description": "Кафедра ИТГД"
+						"description": "Кафедра ИТГД",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИТГД"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_336",
@@ -1639,7 +2330,16 @@
 						"id": "main_room_338a",
 						"name": "а.338a",
 						"type": "ROOM",
-						"modelNode": "main_room_338a_hitbox"
+						"modelNode": "main_room_338a_hitbox",
+						"description": "Преподавательская кафедры ИИБМТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_339a",
@@ -1672,7 +2372,15 @@
 						"name": "а.343",
 						"type": "ROOM",
 						"modelNode": "main_room_343_hitbox",
-						"description": "Кафедра МНЭЛ"
+						"description": "Кафедра МНЭЛ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "МНЭЛ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_344",
@@ -1705,7 +2413,15 @@
 						"name": "а.347",
 						"type": "ROOM",
 						"modelNode": "main_room_347_hitbox",
-						"description": "Лаборатория кафедры О и ЭФ"
+						"description": "Лаборатория кафедры О и ЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_348",
@@ -1718,7 +2434,15 @@
 						"name": "а.349",
 						"type": "ROOM",
 						"modelNode": "main_room_349_hitbox",
-						"description": "Лаборатория кафедры О и ЭФ"
+						"description": "Лаборатория кафедры О и ЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_349a_sklad",
@@ -1739,7 +2463,15 @@
 						"name": "а.352",
 						"type": "ROOM",
 						"modelNode": "main_room_352_hitbox",
-						"description": "УМК кафедры О и ЭФ"
+						"description": "УМК кафедры О и ЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_353",
@@ -1753,7 +2485,15 @@
 						"name": "а.354",
 						"type": "ROOM",
 						"modelNode": "main_room_354_hitbox",
-						"description": "Кафедра О и ЭФ"
+						"description": "Кафедра О и ЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_355",
@@ -1766,19 +2506,45 @@
 						"name": "а.356",
 						"type": "ROOM",
 						"modelNode": "main_room_356_hitbox",
-						"description": "Кафедра О и ЭФ"
+						"description": "Кафедра О и ЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_360",
 						"name": "а.360",
 						"type": "ROOM",
-						"modelNode": "main_room_360_hitbox"
+						"modelNode": "main_room_360_hitbox",
+						"description": "Преподавательская кафедры ОиЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_362",
 						"name": "а.362",
 						"type": "ROOM",
-						"modelNode": "main_room_362_hitbox"
+						"modelNode": "main_room_362_hitbox",
+						"description": "Преподавательская кафедры ОиЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_364",
@@ -1790,13 +2556,31 @@
 						"id": "main_room_366",
 						"name": "а.366",
 						"type": "ROOM",
-						"modelNode": "main_room_366_hitbox"
+						"modelNode": "main_room_366_hitbox",
+						"description": "Лаборатория кафедры ОиЭФ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_368",
-						"name": "а.368",
 						"type": "ROOM",
-						"modelNode": "main_room_368_hitbox"
+						"modelNode": "main_room_368_hitbox",
+						"name": "а.368",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ОиЭФ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_3Electric",
@@ -1813,17 +2597,25 @@
 					{
 						"id": "main_room_3musem",
 						"modelNode": "main_room_3musem_hitbox",
+						"type": "ROOM",
 						"name": "Музей",
-						"type": "ROOM"
+						"description": "Музей истории РГРТУ.",
+						"objectType": {
+							"id": "другое",
+							"name": "Другое"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_3Buffet",
 						"modelNode": "main_room_3Buffet_hitbox",
-						"name": "Буфет",
 						"type": "ROOM",
-						"description": "Буфет на третьем этаже",
-						"category": "canteen",
-						"seats": 20,
+						"name": "Буфет на 3-м этаже",
+						"description": "",
+						"objectType": {
+							"id": "столовая / буфет",
+							"name": "Столовая / буфет"
+						},
 						"edited": true
 					},
 					{
@@ -1861,10 +2653,17 @@
 					},
 					{
 						"id": "main_room_302",
-						"name": "а.302",
 						"type": "ROOM",
 						"modelNode": "main_room_302_hitbox",
-						"category": "amphitheater",
+						"name": "а.302",
+						"description": "Лекционная аудитория-амфитеатр",
+						"objectType": {
+							"id": "аудитория-амфитеатр",
+							"name": "Аудитория-амфитеатр"
+						},
+						"objectAttributes": {
+							"Проектор": true
+						},
 						"edited": true
 					},
 					{
@@ -1878,22 +2677,45 @@
 					},
 					{
 						"id": "main_room_3Act",
-						"name": "Актовый зал",
 						"type": "ROOM",
 						"modelNode": "main_room_3Act_hitbox",
+						"name": "Актовый зал",
+						"description": "",
+						"objectType": {
+							"id": "другое",
+							"name": "Другое"
+						},
 						"edited": true
 					},
 					{
 						"id": "main_room_307_307b",
-						"name": "а.307 / а.307b",
 						"type": "ROOM",
-						"modelNode": "main_room_307_307b_hitbox"
+						"modelNode": "main_room_307_307b_hitbox",
+						"name": "а.307 / а.307b",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_307b",
-						"name": "а.307b",
 						"type": "ROOM",
-						"modelNode": "main_room_307b_hitbox"
+						"modelNode": "main_room_307b_hitbox",
+						"name": "а.307b",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИНЯЗ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_339",
@@ -1956,7 +2778,9 @@
 						"id": "main_room_401",
 						"name": "а.401",
 						"type": "ROOM",
-						"modelNode": "main_room_401_hitbox"
+						"modelNode": "main_room_401_hitbox",
+						"description": "Институт дополнительного образования",
+						"edited": true
 					},
 					{
 						"id": "main_room_402",
@@ -1997,7 +2821,16 @@
 						"id": "main_room_406a",
 						"name": "а.406a",
 						"type": "ROOM",
-						"modelNode": "main_room_406a_hitbox"
+						"modelNode": "main_room_406a_hitbox",
+						"description": "Лаборатория кафедры ТОР",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ТОР"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_407",
@@ -2009,7 +2842,16 @@
 						"id": "main_room_408",
 						"name": "а.408",
 						"type": "ROOM",
-						"modelNode": "main_room_408_hitbox"
+						"modelNode": "main_room_408_hitbox",
+						"description": "Лаборатория кафедры ТОР",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ТОР"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_409",
@@ -2036,14 +2878,30 @@
 						"name": "а.413",
 						"type": "ROOM",
 						"modelNode": "main_room_413_hitbox",
-						"description": "Кафедра ТОР"
+						"description": "Кафедра ТОР",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ТОР"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_413a",
 						"name": "а.413a",
 						"type": "ROOM",
 						"modelNode": "main_room_413a_hitbox",
-						"description": "Кафедра ХТ"
+						"description": "Кафедра ХТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ХТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_414",
@@ -2070,7 +2928,9 @@
 						"id": "main_room_418a",
 						"name": "а.418a",
 						"type": "ROOM",
-						"modelNode": "main_room_418a_hitbox"
+						"modelNode": "main_room_418a_hitbox",
+						"description": "Мастерская",
+						"edited": true
 					},
 					{
 						"id": "main_room_419",
@@ -2083,13 +2943,17 @@
 						"id": "main_room_420",
 						"name": "а.420",
 						"type": "ROOM",
-						"modelNode": "main_room_420_hitbox"
+						"modelNode": "main_room_420_hitbox",
+						"description": "Лаборатория",
+						"edited": true
 					},
 					{
 						"id": "main_room_421",
 						"name": "а.421",
 						"type": "ROOM",
-						"modelNode": "main_room_421_hitbox"
+						"modelNode": "main_room_421_hitbox",
+						"description": "Преподавательская",
+						"edited": true
 					},
 					{
 						"id": "main_room_422",
@@ -2149,7 +3013,9 @@
 						"id": "main_room_427",
 						"name": "а.427",
 						"type": "ROOM",
-						"modelNode": "main_room_427_hitbox"
+						"modelNode": "main_room_427_hitbox",
+						"description": "Преподавательская",
+						"edited": true
 					},
 					{
 						"id": "main_room_428",
@@ -2173,7 +3039,16 @@
 						"id": "main_room_431",
 						"name": "а.431",
 						"type": "ROOM",
-						"modelNode": "main_room_431_hitbox"
+						"modelNode": "main_room_431_hitbox",
+						"description": "Зав. кафедрой КТ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "КТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_432",
@@ -2192,13 +3067,23 @@
 						"name": "а.435",
 						"type": "ROOM",
 						"modelNode": "main_room_435_hitbox",
-						"description": "Кабинет заведующего кафедрой"
+						"description": "Кабинет заведующего кафедрой",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ВМ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_436",
 						"name": "а.436",
 						"type": "ROOM",
-						"modelNode": "main_room_436_hitbox"
+						"modelNode": "main_room_436_hitbox",
+						"description": "Подсобное помещение",
+						"edited": true
 					},
 					{
 						"id": "main_room_437",
@@ -2219,7 +3104,15 @@
 						"name": "а.439",
 						"type": "ROOM",
 						"modelNode": "main_room_439_hitbox",
-						"description": "Кабинет заведующего кафедрой ГМКУ"
+						"description": "Кабинет заведующего кафедрой ГМКУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ГМКУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_440",
@@ -2295,16 +3188,33 @@
 					},
 					{
 						"id": "main_room_449a",
-						"name": "а.449a",
 						"type": "ROOM",
 						"modelNode": "main_room_449a_hitbox",
-						"description": "Кафедра АИТУ"
+						"name": "а.449a",
+						"description": "Кафедра АИТУ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "АИТУ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_450",
-						"name": "а.450",
 						"type": "ROOM",
-						"modelNode": "main_room_450_hitbox"
+						"modelNode": "main_room_450_hitbox",
+						"name": "а.450",
+						"description": "",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИФП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_451",
@@ -2315,22 +3225,48 @@
 					},
 					{
 						"id": "main_room_452",
-						"name": "а.452",
 						"type": "ROOM",
-						"modelNode": "main_room_452_hitbox"
+						"modelNode": "main_room_452_hitbox",
+						"name": "а.452",
+						"description": "Дикторская",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИФП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_453",
 						"name": "а.453",
 						"type": "ROOM",
-						"modelNode": "main_room_453_hitbox"
+						"modelNode": "main_room_453_hitbox",
+						"description": "Научная лаборатория кафедры ЭиММ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭиММ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_455",
 						"name": "а.455",
 						"type": "ROOM",
 						"modelNode": "main_room_455_hitbox",
-						"description": "Кафедра ЭиММ"
+						"description": "Кафедра ЭиММ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭиММ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_457",
@@ -2344,7 +3280,15 @@
 						"name": "а.459",
 						"type": "ROOM",
 						"modelNode": "main_room_459_hitbox",
-						"description": "Кабинет заведующего кафедрой ЭиММ"
+						"description": "Кабинет заведующего кафедрой ЭиММ",
+						"objectType": {
+							"id": "аудитория",
+							"name": "Аудитория"
+						},
+						"objectAttributes": {
+							"Кафедра": "ЭиММ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_461",
@@ -2375,9 +3319,18 @@
 					},
 					{
 						"id": "main_room_4Gumanitary",
-						"name": "Гуманитарные кафедры",
 						"type": "OTHER",
-						"modelNode": "main_room_4Gumanitary_hitbox"
+						"modelNode": "main_room_4Gumanitary_hitbox",
+						"name": "Гуманитарные кафедры",
+						"description": "",
+						"objectType": {
+							"id": "другое",
+							"name": "Другое"
+						},
+						"objectAttributes": {
+							"Кафедра": "ИФП"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_4podsobka",
@@ -2399,10 +3352,15 @@
 					},
 					{
 						"id": "main_room_4WC_X1",
-						"name": "WC",
 						"type": "RESTROOM",
 						"modelNode": "main_room_4WC_X1_hitbox",
-						"category": "wc"
+						"name": "WC",
+						"description": "",
+						"objectType": {
+							"id": "wc",
+							"name": "WC"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_4WC_X2",

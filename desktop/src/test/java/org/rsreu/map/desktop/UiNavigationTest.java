@@ -116,9 +116,49 @@ public final class UiNavigationTest {
             wrapper.validate();
             require(Math.abs(icon.getX() - iconX) < 0.5f, "search icon inset survives compression");
             checkTreeRefresh(controller, (Tree<?, ?>) browserPane.getActor());
+            checkMultipleRows(controller, (Tree<?, ?>) browserPane.getActor(), stage);
         } finally {
             stage.dispose();
             theme.dispose();
+        }
+    }
+
+    private static void checkMultipleRows(MapController controller, Tree<?, ?> tree, Stage stage) {
+        Space a = room("101"), b = room("102");
+        controller.replaceCampus(campus(a, b));
+        controller.setEditMode(true);
+        controller.selectObject(a);
+        stage.draw();
+        com.badlogic.gdx.Input originalInput = Gdx.input;
+        try {
+            Gdx.input = (com.badlogic.gdx.Input) java.lang.reflect.Proxy.newProxyInstance(
+                com.badlogic.gdx.Input.class.getClassLoader(), new Class<?>[]{com.badlogic.gdx.Input.class},
+                (proxy, method, args) -> method.getName().equals("isKeyPressed")
+                    && (args[0].equals(com.badlogic.gdx.Input.Keys.CONTROL_LEFT) || args[0].equals(com.badlogic.gdx.Input.Keys.CONTROL_RIGHT))
+                    ? true : method.invoke(originalInput, args));
+            clickRow(tree, row(stage.getRoot(), b.displayName()));
+            require(controller.getState().selectedRoomIds().equals(List.of(a.id().value(), b.id().value())),
+                "Ctrl-click in the tree extends the shared selection");
+            require(tree.getSelection().size() == 2, "both tree rows stay selected");
+            clickRow(tree, row(stage.getRoot(), a.displayName()));
+            require(controller.getState().selectedRoomIds().equals(List.of(b.id().value())), "Ctrl-click toggles a tree row off");
+        } finally {
+            Gdx.input = originalInput;
+            controller.setEditMode(false);
+        }
+    }
+
+    private static void clickRow(Tree<?, ?> tree, Actor row) {
+        com.badlogic.gdx.math.Vector2 point = row.localToAscendantCoordinates(tree,
+            new com.badlogic.gdx.math.Vector2(row.getWidth() / 2, row.getHeight() / 2));
+        // The real tree listener reads the node at the click; feed it the same local coordinates.
+        for (var listener : tree.getListeners()) {
+            if (listener instanceof com.badlogic.gdx.scenes.scene2d.utils.ClickListener click) {
+                InputEvent event = new InputEvent();
+                event.setButton(com.badlogic.gdx.Input.Buttons.LEFT);
+                event.setStage(tree.getStage());
+                click.clicked(event, point.x, point.y);
+            }
         }
     }
 

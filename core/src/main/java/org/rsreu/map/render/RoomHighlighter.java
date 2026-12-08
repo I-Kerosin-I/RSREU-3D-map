@@ -35,7 +35,7 @@ public final class RoomHighlighter {
     private String hoveredFloor;
     private String hoveredHitbox;
     /** The room selected through the UI; highlighted independently of the hover. */
-    private String selectedHitbox;
+    private List<String> selectedHitboxes = List.of();
     /** Non-null while category mode is on: every hitbox to keep highlighted. */
     private List<String> categoryHitboxes;
 
@@ -44,7 +44,7 @@ public final class RoomHighlighter {
 
     /** Notified when a room hitbox is clicked: the game layer publishes the
      *  same application state a hierarchy click would. */
-    private java.util.function.Consumer<String> roomClickedHandler;
+    private java.util.function.BiPredicate<String, Boolean> roomClickedHandler;
 
     public RoomHighlighter(PerspectiveCamera camera, WorkArea workArea, RoomPicker picker,
                            RoomMaterialManager materials) {
@@ -67,7 +67,7 @@ public final class RoomHighlighter {
      * looks the room up in the manifest and publishes the same application
      * state a hierarchy click would (highlight, camera flight, tree selection).
      */
-    public void setRoomClickedHandler(java.util.function.Consumer<String> handler) {
+    public void setRoomClickedHandler(java.util.function.BiPredicate<String, Boolean> handler) {
         roomClickedHandler = handler;
     }
 
@@ -110,7 +110,7 @@ public final class RoomHighlighter {
             return;
         }
 
-        if (lockedFloor == null) {
+        if (lockedFloor == null && selectedHitboxes.isEmpty()) {
             String floor = hitbox == null ? null : picker.floorOf(hitbox);
             if (!Objects.equals(floor, hoveredFloor)) {
                 hoveredFloor = floor;
@@ -133,7 +133,7 @@ public final class RoomHighlighter {
         } else {
             if (!Objects.equals(hitbox, hoveredHitbox)) {
                 // The UI-selected room keeps its highlight wherever the cursor goes.
-                if (hoveredHitbox != null && !Objects.equals(hoveredHitbox, selectedHitbox)) {
+                if (hoveredHitbox != null && !selectedHitboxes.contains(hoveredHitbox)) {
                     materials.setHitboxHighlighted(hoveredHitbox, false);
                 }
                 hoveredHitbox = hitbox;
@@ -147,10 +147,10 @@ public final class RoomHighlighter {
     /** Clears pointer feedback without disturbing room, floor or category selection. */
     public void clearHover() {
         if (categoryHitboxes == null) {
-            if (hoveredHitbox != null && !Objects.equals(hoveredHitbox, selectedHitbox)) {
+            if (hoveredHitbox != null && !selectedHitboxes.contains(hoveredHitbox)) {
                 materials.setHitboxHighlighted(hoveredHitbox, false);
             }
-            if (lockedFloor == null && hoveredFloor != null) {
+            if (lockedFloor == null && selectedHitboxes.isEmpty() && hoveredFloor != null) {
                 materials.resetAll();
             }
         }
@@ -166,6 +166,10 @@ public final class RoomHighlighter {
      * space clears the selection.
      */
     public void onClick(int screenX, int screenY) {
+        onClick(screenX, screenY, false);
+    }
+
+    public void onClick(int screenX, int screenY, boolean additive) {
         if (camera == null || !workArea.containsScreen(screenX, screenY, Gdx.graphics.getHeight())) {
             return;
         }
@@ -173,10 +177,8 @@ public final class RoomHighlighter {
         String hitbox = pickVisibleHitbox(Picking.getPickRay(camera, workArea, screenX, screenY));
 
         if (hitbox != null) {
+            if (roomClickedHandler != null && roomClickedHandler.test(hitbox, additive)) return;
             categoryHitboxes = null;
-            if (roomClickedHandler != null) {
-                roomClickedHandler.accept(hitbox);
-            }
             if (lockedFloor == null) {
                 // The handler did not select the room (no manifest metadata, or
                 // no handler wired): the click still locks the room's floor.
@@ -202,21 +204,27 @@ public final class RoomHighlighter {
      * @param hitboxNodeName node name of the room's hitbox
      */
     public void selectRoom(String hitboxNodeName) {
-        if (hitboxNodeName == null) {
+        selectRooms(hitboxNodeName == null ? List.of() : List.of(hitboxNodeName));
+    }
+
+    /** Keeps every selected room highlighted; isolates a common floor when possible. */
+    public void selectRooms(List<String> hitboxNodeNames) {
+        List<String> valid = hitboxNodeNames.stream().filter(name -> picker.floorOf(name) != null).distinct().toList();
+        if (valid.isEmpty()) {
+            clearSelection();
             return;
         }
-        String floor = picker.floorOf(hitboxNodeName);
-        if (floor == null) {
-            return;
-        }
+        String floor = picker.floorOf(valid.get(0));
+        boolean sameFloor = valid.stream().allMatch(name -> Objects.equals(floor, picker.floorOf(name)));
         categoryHitboxes = null;
-        selectedHitbox = hitboxNodeName;
-        materials.resetAll();
-        materials.selectFloor(floor);
-        lockedFloor = floor;
+        selectedHitboxes = valid;
+        lockedFloor = sameFloor ? floor : null;
         hoveredFloor = null;
         hoveredHitbox = null;
-        materials.setHitboxHighlighted(hitboxNodeName, true);
+        materials.resetAll();
+        if (sameFloor) materials.selectFloor(floor);
+        else materials.dimAll();
+        for (String hitbox : valid) materials.setHitboxHighlighted(hitbox, true);
     }
 
     /**
@@ -231,7 +239,7 @@ public final class RoomHighlighter {
         if (hitboxNodeNames == null || hitboxNodeNames.isEmpty()) {
             return;
         }
-        selectedHitbox = null;
+        selectedHitboxes = List.of();
         categoryHitboxes = new ArrayList<>(hitboxNodeNames);
         lockedFloor = null;
         hoveredFloor = null;
@@ -257,11 +265,11 @@ public final class RoomHighlighter {
      * Returns to the normal state: every floor fully opaque, no highlights.
      */
     public void clearSelection() {
-        boolean hadUiSelection = selectedHitbox != null || categoryHitboxes != null;
+        boolean hadUiSelection = !selectedHitboxes.isEmpty() || categoryHitboxes != null;
         lockedFloor = null;
         hoveredFloor = null;
         hoveredHitbox = null;
-        selectedHitbox = null;
+        selectedHitboxes = List.of();
         categoryHitboxes = null;
         materials.resetAll();
         if (hadUiSelection) {

@@ -12,7 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.ui.Window;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import org.rsreu.map.domain.campus.Campus;
@@ -23,7 +23,7 @@ import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.domain.campus.SpaceType;
 import org.rsreu.map.domain.model.FloorId;
 import org.rsreu.map.domain.model.RoomId;
-import org.rsreu.map.ui.RoomEditorDialog;
+import org.rsreu.map.ui.RoomEditorPanel;
 import org.rsreu.map.ui.UiTheme;
 
 import java.io.IOException;
@@ -59,68 +59,103 @@ public final class RoomEditorTest {
         var stage = new Stage(new ScreenViewport());
         var theme = new UiTheme();
         try {
-            Actor anchor = new Actor();
-            stage.addActor(anchor);
-            var saved = new AtomicReference<Space>();
-            var original = new Space(new RoomId("main_room_101"), "а.101", new FloorId("1"), SpaceType.ROOM,
-                "main_room_101_hitbox", null, null, null, null, List.of(), Map.of(), true)
-                .withObjectDetails("а.101", "", ObjectType.ROOM,
-                    List.of(new ObjectAttribute(ObjectAttribute.DEPARTMENT, ObjectAttribute.Kind.ENUM, "ЭВМ")));
-            ObjectCatalog empty = ObjectCatalog.from(new Campus(List.of()));
-            var editor = new RoomEditorDialog(theme, (space, floor) -> saved.set(space));
-            editor.show(anchor, original, empty, original.modelNodeName(), "1");
-            Group form = (Window) stage.getActors().peek();
-            choose(form, "Добавить тип…");
-            field(form, "Название типа").setText("Учебная студия");
-            press(form, "Добавить");
-            find(form, Label.class, label -> label.getText().toString().contains("Кафедра»"));
-            choose(form, "Создать атрибут…");
-            field(form, "Название атрибута").setText("Количество мест");
-            choose(form, "Целое число");
-            press(form, "Добавить");
-            field(form, "Целое число, например 20").setText("0");
-            choose(form, "Создать атрибут…");
-            field(form, "Название атрибута").setText("Проектор");
-            choose(form, "Да / Нет");
-            press(form, "Добавить");
-            choose(form, "Нет");
-            choose(form, "Создать атрибут…");
-            field(form, "Название атрибута").setText("Назначение");
-            choose(form, "Строковый список");
-            press(form, "Добавить");
-            field(form, "Новое значение").setText("Практика");
-            choose(form, "Аудитория");
-            choose(form, "Учебная студия");
-            check(field(form, "Целое число, например 20").getText().equals("0"), "draft survives type switching");
-            stage.act(0f);
+            var saved = new AtomicReference<List<Space>>();
+            var original = object("101", 20, true, "ЭВМ");
+            var second = object("102", 30, false, "Математика");
+            var editor = new RoomEditorPanel(theme, saved::set);
+            Table root = new Table();
+            root.setFillParent(true);
+            root.add().grow();
+            root.add(editor.getActor()).width(356).growY();
+            stage.addActor(root);
+            ObjectCatalog catalog = ObjectCatalog.from(campus(original, second));
+            editor.showSelection(List.of(original), catalog);
+            stage.act();
             stage.draw();
+            Group form = (Group) editor.getActor();
+            check(stage.hit(40, 100, true) != editor.getActor(), "editor does not cover the 3D workspace");
+            check(field(form, "Идентификатор объекта").isDisabled(), "identity is read-only");
+            field(form, "Название объекта").setText("Новая аудитория");
+            // A search refresh of the same selection must not discard the draft.
+            editor.showSelection(List.of(original), catalog);
+            check(field(form, "Название объекта").getText().equals("Новая аудитория"), "same selection keeps draft");
             TextButton save = find(form, TextButton.class, button -> button.getText().toString().equals("Сохранить"));
             Vector2 center = save.localToStageCoordinates(new Vector2(save.getWidth() / 2, save.getHeight() / 2));
-            Actor hit = stage.hit(center.x, center.y, true);
-            check(center.y > 0 && center.y < stage.getHeight() && hit != null && hit.isDescendantOf(save), "save is reachable in short window");
+            check(center.y > 0 && center.y < stage.getHeight(), "save remains reachable on a short panel");
             press(form, "Сохранить");
-            Space result = saved.get();
-            check(result != null && result.objectType().name().equals("Учебная студия"), "new type is sent to save");
-            check(result.id().equals(original.id()) && result.modelNodeName().equals(original.modelNodeName()), "identity unchanged");
-            check(result.objectAttributes().equals(List.of(
-                    new ObjectAttribute(ObjectAttribute.SEATS, ObjectAttribute.Kind.INTEGER, 0),
-                    new ObjectAttribute("Проектор", ObjectAttribute.Kind.BOOLEAN, false),
-                    new ObjectAttribute("Назначение", ObjectAttribute.Kind.ENUM, "Практика"))),
-                "all three value kinds survive and old attributes are not carried to a new type");
-            check(form.getStage() == null, "successful save closes editor");
+            check(saved.get().get(0).displayName().equals("Новая аудитория"), "single edit saves");
+            check(editor.getActor().getStage() == stage, "saving keeps docked editor open");
 
-            var failingEditor = new RoomEditorDialog(theme, (space, floor) -> { throw new IOException("Тестовая ошибка"); });
-            failingEditor.show(anchor, original, empty, original.modelNodeName(), "1");
-            Group failingForm = (Window) stage.getActors().peek();
-            press(failingForm, "Сохранить");
-            find(failingForm, Label.class, label -> label.getText().toString().equals("Тестовая ошибка"));
-            check(failingForm.getStage() == stage, "failed save keeps dialog open");
-            press(failingForm, "Отмена");
-            check(failingForm.getStage() == null, "cancel closes without saving");
+            editor.showSelection(List.of(original, second), catalog);
+            stage.act();
+            stage.draw();
+            field(form, "Целое число, например 20").setText("40");
+            field(form, "Целое число, например 20").fire(new ChangeEvent());
+            press(form, "Сохранить");
+            List<Space> batch = saved.get();
+            check(batch.size() == 2, "one save submits the whole selection");
+            check(batch.get(0).displayName().equals(original.displayName()) && batch.get(1).displayName().equals(second.displayName()),
+                "bulk preserves distinct names");
+            check(value(batch.get(0), ObjectAttribute.SEATS).equals(40) && value(batch.get(1), ObjectAttribute.SEATS).equals(40),
+                "changed mixed integer applies to all");
+            check(value(batch.get(0), "Проектор").equals(true) && value(batch.get(1), "Проектор").equals(false),
+                "untouched mixed booleans survive");
+            check(value(batch.get(0), ObjectAttribute.DEPARTMENT).equals("ЭВМ")
+                && value(batch.get(1), ObjectAttribute.DEPARTMENT).equals("Математика"), "untouched mixed enums survive");
+            check(batch.get(1).description().equals(second.description()), "untouched descriptions survive");
+
+            editor.showSelection(batch, catalog);
+            stage.act();
+            Label projector = find(form, Label.class, label -> label.getText().toString().equals("Проектор"));
+            press(projector.getParent(), "Убрать у всех");
+            press(form, "Сохранить");
+            check(saved.get().stream().allMatch(space -> space.objectAttributes().stream().noneMatch(a -> a.name().equals("Проектор"))),
+                "explicit removal deletes only that attribute across selection");
+
+            var laboratory = second.withObjectDetails(second.displayName(), second.description(), ObjectType.named("Лаборатория"), second.objectAttributes());
+            editor.showSelection(List.of(original, laboratory), ObjectCatalog.from(campus(original, laboratory)));
+            stage.act();
+            find(form, com.badlogic.gdx.scenes.scene2d.ui.TextArea.class, area -> true).setText("Общее описание");
+            find(form, com.badlogic.gdx.scenes.scene2d.ui.TextArea.class, area -> true).fire(new ChangeEvent());
+            press(form, "Сохранить");
+            check(saved.get().get(0).objectType().equals(original.objectType()) && saved.get().get(1).objectType().equals(laboratory.objectType()),
+                "description-only edit preserves mixed types");
+            check(saved.get().stream().allMatch(space -> space.description().equals("Общее описание")), "description applies explicitly");
+
+            editor.showSelection(List.of(), catalog);
+            stage.act();
+            check(findOrNull(form, TextButton.class, button -> button.getText().toString().equals("Сохранить")) == null,
+                "cleared selection shows an empty inspector");
+
+            var failing = new RoomEditorPanel(theme, spaces -> { throw new IOException("Тестовая ошибка"); });
+            root.clearChildren();
+            root.add(failing.getActor()).grow();
+            failing.showSelection(List.of(original), catalog);
+            stage.act();
+            press((Group) failing.getActor(), "Сохранить");
+            find((Group) failing.getActor(), Label.class, label -> label.getText().toString().equals("Тестовая ошибка"));
+            check(failing.getActor().getStage() == stage, "failed save keeps the draft open");
         } finally {
             stage.dispose();
             theme.dispose();
         }
+    }
+
+    private static Object value(Space space, String name) {
+        return space.objectAttributes().stream().filter(a -> a.name().equals(name)).findFirst().orElseThrow().value();
+    }
+
+    private static Campus campus(Space... spaces) {
+        return new Campus(List.of(new org.rsreu.map.domain.campus.Building(new org.rsreu.map.domain.model.BuildingId("main"), "Главный",
+            List.of(new org.rsreu.map.domain.campus.Floor(new FloorId("1"), new org.rsreu.map.domain.model.BuildingId("main"), 1, 0, List.of(spaces))))));
+    }
+
+    private static Space object(String id, int seats, boolean projector, String department) {
+        return new Space(new RoomId("main_room_" + id), "а." + id, new FloorId("1"), SpaceType.ROOM,
+            "main_room_" + id + "_hitbox", "Описание " + id, null, null, null, List.of(), Map.of(), true,
+            ObjectType.ROOM, List.of(new ObjectAttribute(ObjectAttribute.SEATS, ObjectAttribute.Kind.INTEGER, seats),
+                new ObjectAttribute("Проектор", ObjectAttribute.Kind.BOOLEAN, projector),
+                new ObjectAttribute(ObjectAttribute.DEPARTMENT, ObjectAttribute.Kind.ENUM, department)));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
