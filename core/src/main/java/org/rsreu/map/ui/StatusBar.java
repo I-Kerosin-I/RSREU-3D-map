@@ -7,8 +7,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 
 /**
- * The classic bottom status strip: current mode on the left, contextual hint
- * (the room under the cursor) on the right, transient messages on top of the
+ * The classic bottom status strip: current mode on the left, selected floor
+ * and room on the right, transient messages on top of the
  * mode text for a few seconds.
  */
 public final class StatusBar {
@@ -63,7 +63,7 @@ public final class StatusBar {
         refresh();
     }
 
-    /** Sets the contextual hint on the right side (truncated when too long). */
+    /** Sets the persistent selection summary on the right (truncated when too long). */
     public void setHint(String hint) {
         if (!hint.equals(this.hint)) {
             this.hint = hint;

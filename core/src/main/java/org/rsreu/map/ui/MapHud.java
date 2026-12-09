@@ -69,6 +69,7 @@ public final class MapHud implements Disposable {
     private final ObjectBrowserPanel browserPanel;
     private final SchedulePanel schedulePanel;
     private final RoomTooltip tooltip;
+    private final FloorSelector floorSelector;
     private final TopBar topBar;
     private final StatusBar statusBar;
     private final ContextMenu contextMenu;
@@ -89,7 +90,6 @@ public final class MapHud implements Disposable {
     private final ScrollPane resultsScroll;
     private final ScrollPane browserScroll;
 
-    private String lastHint = "";
 
     // Retains the existing launcher signature; the browser uses the campus, not the legacy taxonomy.
     public MapHud(UiTheme theme, MapController controller, CategoryTaxonomy taxonomy,
@@ -199,7 +199,12 @@ public final class MapHud implements Disposable {
         rightContentCell = scheduleDock.add(schedulePanel.getActor()).minWidth(0f).grow();
 
         workRegion = new Table();
-        workRegion.setTouchable(Touchable.disabled);
+        workRegion.setTouchable(Touchable.childrenOnly);
+        floorSelector = new FloorSelector(theme, controller);
+        workRegion.top().left();
+        workRegion.add(floorSelector.getActor()).top().left().expandX().pad(UiTheme.SPACE_M);
+        workRegion.row();
+        workRegion.add().grow();
         objectsCell = contentRegion.add((Actor) objectsDock).width(PANEL_WIDTH).growY()
             .align(Align.topLeft);
         contentRegion.add(workRegion).grow();
@@ -220,6 +225,7 @@ public final class MapHud implements Disposable {
             refreshSearchMode();
             topBar.setEditMode(state.editMode());
             statusBar.setMode(state.editMode() ? "Режим: редактор" : "Режим: обычный");
+            updateSelectionStatus();
             updateRightPanel();
         });
 
@@ -252,6 +258,7 @@ public final class MapHud implements Disposable {
 
         });
         updateRightPanel();
+        updateSelectionStatus();
     }
 
     /** Whether the selection-based room editor is active. */
@@ -463,23 +470,23 @@ public final class MapHud implements Disposable {
 
     /**
      * Polls the hovered room once per frame: the floating tooltip next to the
-     * cursor is the primary readout, the status bar repeats the same text as a
-     * static hint at the bottom of the window.
+     * cursor describes the hover. The status bar independently retains the selection.
      */
     private void updateHoverInfo() {
         String hitbox = controller.hoveredHitbox();
         Space space = controller.findSpaceByHitbox(hitbox).orElse(null);
         tooltip.update(hitbox, space);
-        String hint = "";
-        if (space != null) {
-            String description = space.description();
-            hint = space.displayName() + (description != null && !description.isBlank()
-                ? " — " + description : "");
-        }
-        if (!hint.equals(lastHint)) {
-            lastHint = hint;
-            statusBar.setHint(hint);
-        }
+    }
+
+    private void updateSelectionStatus() {
+        var selected = controller.selectedSpaces();
+        var floors = selected.stream().map(space -> space.floorId().value()).distinct().sorted().toList();
+        String floor = controller.getState().selectedFloorId();
+        String floorText = floor != null ? "Этаж " + floor : floors.size() > 1
+            ? "Этажи " + String.join(", ", floors) : "Все этажи";
+        String roomText = selected.isEmpty() ? "Аудитория не выбрана" : selected.size() == 1
+            ? selected.get(0).displayName() : "Выбрано объектов: " + selected.size();
+        statusBar.setHint(floorText + " · " + roomText);
     }
 
     /** Height of the menu bar + toolbar band at the top of the window; the 3D

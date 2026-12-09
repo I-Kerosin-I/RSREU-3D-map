@@ -97,6 +97,7 @@ public final class UiTheme implements Disposable {
     private final Drawable tooltipBackground;
     private final Drawable popupBackground;
     private final Drawable cardBackground;
+    private final java.util.Map<Integer, Drawable> capsuleBackgrounds = new java.util.HashMap<>();
     private final Drawable rowIdle;
     private final Drawable rowHover;
     private final Drawable rowSelected;
@@ -194,6 +195,11 @@ public final class UiTheme implements Disposable {
     /** Rounded surface of a compact information card (schedule lessons etc.). */
     public Drawable cardBackground() {
         return cardBackground;
+    }
+
+    /** Cached capsule surfaces, owned and disposed with the rest of the skin. */
+    public Drawable capsuleBackground(Color color) {
+        return capsuleBackgrounds.computeIfAbsent(color.toIntBits(), key -> rounded(color, 10));
     }
 
     /** Transparent idle state with the same metrics as hover and selection. */

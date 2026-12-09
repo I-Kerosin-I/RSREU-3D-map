@@ -121,6 +121,17 @@ a selection spanning floors highlights its rooms over the dimmed building.
 Returning to view mode retains only the primary saved room and restores the
 schedule dock's previous visibility.
 
+`FloorSelector` offers explicit floor isolation without a room selection and
+an All button to restore the complete building. Its floor list comes from
+the campus manifest. Room and group selection synchronize the active floor;
+cross-floor selection has no single active floor. The status strip retains
+the selected floor and room independently of the hover tooltip.
+
+The schedule uses a separate start/end time column to the left of each card.
+Class types appear in colored capsules using the schedule site's color families
+(green lectures, purple labs, blue practice), adapted to the dark theme.
+The scrollbar occupies its own width with an additional content gutter.
+
 Bulk editing applies only enabled fields and explicitly changed or removed
 attributes. Other values remain individual to each room. A type change drops
 the previous type's attributes for affected rooms, as in single-object editing.

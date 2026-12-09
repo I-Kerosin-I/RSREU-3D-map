@@ -17,8 +17,14 @@ public record MapUiState(
     String selectedCategoryId,
     String selectedSubcategoryId,
     boolean editMode,
-    List<String> selectedRoomIds
+    List<String> selectedRoomIds,
+    String selectedFloorId
 ) {
+
+    public MapUiState(List<Space> searchResults, String selectedRoomId, String selectedCategoryId,
+                      String selectedSubcategoryId, boolean editMode, List<String> selectedRoomIds) {
+        this(searchResults, selectedRoomId, selectedCategoryId, selectedSubcategoryId, editMode, selectedRoomIds, null);
+    }
 
     public MapUiState(List<Space> searchResults, String selectedRoomId, String selectedCategoryId,
                       String selectedSubcategoryId, boolean editMode) {

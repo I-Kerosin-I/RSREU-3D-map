@@ -207,6 +207,21 @@ public final class RoomHighlighter {
         selectRooms(hitboxNodeName == null ? List.of() : List.of(hitboxNodeName));
     }
 
+    /** Isolates a floor even when no room on it is selected. */
+    public void selectFloor(String floorNodeName) {
+        if (floorNodeName == null) {
+            clearSelection();
+            return;
+        }
+        categoryHitboxes = null;
+        selectedHitboxes = List.of();
+        lockedFloor = floorNodeName;
+        hoveredFloor = null;
+        hoveredHitbox = null;
+        materials.resetAll();
+        materials.selectFloor(floorNodeName);
+    }
+
     /** Keeps every selected room highlighted; isolates a common floor when possible. */
     public void selectRooms(List<String> hitboxNodeNames) {
         List<String> valid = hitboxNodeNames.stream().filter(name -> picker.floorOf(name) != null).distinct().toList();
@@ -265,7 +280,7 @@ public final class RoomHighlighter {
      * Returns to the normal state: every floor fully opaque, no highlights.
      */
     public void clearSelection() {
-        boolean hadUiSelection = !selectedHitboxes.isEmpty() || categoryHitboxes != null;
+        boolean hadUiSelection = lockedFloor != null || !selectedHitboxes.isEmpty() || categoryHitboxes != null;
         lockedFloor = null;
         hoveredFloor = null;
         hoveredHitbox = null;

@@ -44,6 +44,21 @@ public final class EditorSelectionTest {
             "edit-mode group selection opens the batch editor");
         controller.clearSelection();
         check(controller.selectedSpaces().isEmpty(), "Escape or empty click clears entire selection");
+        controller.selectFloor("3");
+        check(controller.getState().selectedFloorId().equals("3") && controller.selectedSpaces().isEmpty()
+            && "3".equals(actions.floor), "floor without rooms can be isolated directly");
+        controller.search("нет совпадений");
+        check(controller.getState().selectedFloorId().equals("3"), "search preserves explicit floor selection");
+        controller.selectFloor("unknown");
+        check(controller.getState().selectedFloorId().equals("3"), "invalid floors cannot replace selection");
+        controller.setEditMode(false);
+        check(controller.getState().selectedFloorId().equals("3"), "mode change preserves floor selection");
+        controller.selectObject(b);
+        check(controller.getState().selectedFloorId().equals("2"), "room selection synchronizes active floor");
+        controller.selectFloor("1");
+        check(controller.selectedSpaces().isEmpty(), "selecting a floor drops the previous room");
+        controller.sceneSelectionCleared();
+        check(controller.getState().selectedFloorId() == null, "scene reset clears explicit floor too");
         System.out.println("EditorSelectionTest: all checks passed");
     }
 
@@ -55,15 +70,18 @@ public final class EditorSelectionTest {
     private static Campus campus(Space a, Space b) {
         var building = new BuildingId("main");
         return new Campus(List.of(new Building(building, "Главный", List.of(
-            new Floor(a.floorId(), building, 1, 0, List.of(a)), new Floor(b.floorId(), building, 2, 0, List.of(b))))));
+            new Floor(a.floorId(), building, 1, 0, List.of(a)), new Floor(b.floorId(), building, 2, 0, List.of(b)),
+            new Floor(new FloorId("3"), building, 3, 0, List.of())))));
     }
 
     private static final class Actions implements MapController.MapActions {
         int flights, clears;
+        String floor;
         List<String> selection = List.of();
         public void focusRoom(String hitbox) { flights++; selection = List.of(hitbox); }
         public void focusCategory(List<String> hitboxes) { selection = hitboxes; }
         public void focusSelection(List<String> hitboxes) { selection = hitboxes; }
+        public void focusFloor(String floorId) { floor = floorId; selection = List.of(); }
         public void clearFocus() { clears++; selection = List.of(); }
     }
 

@@ -6,6 +6,7 @@ import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.domain.campus.SpaceType;
+import org.rsreu.map.domain.campus.Floor;
 import org.rsreu.map.domain.model.RoomId;
 import org.rsreu.map.domain.model.FloorId;
 
@@ -45,6 +46,9 @@ public class MapController {
         default void focusSelection(List<String> hitboxNodeNames) {
             focusCategory(hitboxNodeNames);
         }
+
+        /** Isolates a floor without selecting a room or moving the camera. */
+        default void focusFloor(String floorId) { }
 
         /** Returns the scene to the normal state (no selection, no highlight). */
         void clearFocus();
@@ -132,6 +136,30 @@ public class MapController {
         return campusRepository.getCampus();
     }
 
+    public List<Floor> floors() {
+        Map<String, Floor> floors = new LinkedHashMap<>();
+        campus().buildings().stream().flatMap(building -> building.floors().stream())
+            .sorted(Comparator.comparingInt(Floor::level)).forEach(floor -> floors.putIfAbsent(floor.id().value(), floor));
+        return List.copyOf(floors.values());
+    }
+
+    public void selectFloor(String floorId) {
+        if (floorId == null) {
+            clearSelection();
+            return;
+        }
+        if (floors().stream().noneMatch(floor -> floor.id().value().equals(floorId))) return;
+        state = new MapUiState(state.searchResults(), null, null, null, state.editMode(), List.of(), floorId);
+        if (actions != null) actions.focusFloor(floorId);
+        notifyListeners();
+    }
+
+    private String commonFloor(List<String> roomIds) {
+        List<String> floors = roomIds.stream().map(this::findSpaceById).flatMap(Optional::stream)
+            .map(space -> space.floorId().value()).distinct().toList();
+        return floors.size() == 1 ? floors.get(0) : null;
+    }
+
     /** A subgroup's stable key, independent of display spelling. */
     public static String objectGroupId(Space space) {
         String group = space.objectGroup();
@@ -146,7 +174,7 @@ public class MapController {
     public void search(String query) {
         searchQuery = query;
         state = new MapUiState(findRooms.findByQuery(searchQuery), state.selectedRoomId(),
-            state.selectedCategoryId(), state.selectedSubcategoryId(), state.editMode(), state.selectedRoomIds());
+            state.selectedCategoryId(), state.selectedSubcategoryId(), state.editMode(), state.selectedRoomIds(), state.selectedFloorId());
         notifyListeners();
     }
 
@@ -167,7 +195,7 @@ public class MapController {
         boolean toggle = state.editMode() && additive;
         if (toggle) ids.addAll(state.selectedRoomIds());
         if (!ids.remove(space.id().value())) ids.add(space.id().value());
-        state = new MapUiState(state.searchResults(), null, null, null, state.editMode(), List.copyOf(ids));
+        state = new MapUiState(state.searchResults(), null, null, null, state.editMode(), List.copyOf(ids), commonFloor(List.copyOf(ids)));
         if (actions != null) {
             if (ids.isEmpty()) actions.clearFocus();
             else if (toggle) actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).toList());
@@ -188,7 +216,7 @@ public class MapController {
         if (state.editMode()) {
             List<String> ids = hitboxes.stream().map(this::findSpaceByHitbox).flatMap(Optional::stream)
                 .map(space -> space.id().value()).toList();
-            state = new MapUiState(state.searchResults(), null, null, null, true, ids);
+            state = new MapUiState(state.searchResults(), null, null, null, true, ids, commonFloor(ids));
             if (actions != null) actions.focusSelection(hitboxes);
             notifyListeners();
             return;
@@ -218,7 +246,7 @@ public class MapController {
      * has nothing selected.
      */
     public void sceneSelectionCleared() {
-        if (state.selectedRoomId() == null && state.selectedCategoryId() == null) {
+        if (state.selectedRoomId() == null && state.selectedCategoryId() == null && state.selectedFloorId() == null) {
             return;
         }
         state = new MapUiState(state.searchResults(), null, null, null, state.editMode());
@@ -230,7 +258,7 @@ public class MapController {
      * normal state; search results stay until the query changes.
      */
     public void clearSelection() {
-        if (state.selectedRoomId() == null && state.selectedCategoryId() == null) {
+        if (state.selectedRoomId() == null && state.selectedCategoryId() == null && state.selectedFloorId() == null) {
             return;
         }
         state = new MapUiState(state.searchResults(), null, null, null, state.editMode());
@@ -257,7 +285,8 @@ public class MapController {
         boolean wasMultiple = state.selectedRoomIds().size() > 1;
         boolean lostDraft = !state.selectedRoomIds().isEmpty() && ids.isEmpty();
         state = new MapUiState(state.searchResults(), state.selectedRoomId(),
-            state.selectedCategoryId(), state.selectedSubcategoryId(), editMode, ids);
+            state.selectedCategoryId(), state.selectedSubcategoryId(), editMode, ids,
+            ids.isEmpty() ? lostDraft ? null : state.selectedFloorId() : commonFloor(ids));
         if (!editMode && actions != null) {
             if (lostDraft) actions.clearFocus();
             else if (wasMultiple) actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).toList());
@@ -283,10 +312,13 @@ public class MapController {
         boolean lostGroup = typeId != null && hitboxes.isEmpty();
         List<String> ids = state.selectedRoomIds().stream().filter(id -> findSpaceById(id).isPresent()).toList();
         boolean lostRoom = roomId != null && ids.isEmpty();
+        String floorId = state.selectedFloorId();
+        boolean lostFloor = floorId != null && floors().stream().noneMatch(floor -> floor.id().value().equals(floorId));
         state = new MapUiState(findRooms.findByQuery(searchQuery), lostRoom ? null : roomId,
-            lostGroup ? null : typeId, lostGroup ? null : groupId, state.editMode(), ids);
+            lostGroup ? null : typeId, lostGroup ? null : groupId, state.editMode(), ids,
+            lostFloor || lostRoom ? null : ids.isEmpty() ? floorId : commonFloor(ids));
         if (actions != null) {
-            if (lostGroup || lostRoom) {
+            if (lostGroup || lostRoom || lostFloor) {
                 actions.clearFocus();
             } else if (typeId != null) {
                 actions.focusCategory(hitboxes);

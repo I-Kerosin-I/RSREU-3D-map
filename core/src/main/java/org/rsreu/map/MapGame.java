@@ -165,6 +165,11 @@ public class MapGame extends ApplicationAdapter {
             }
 
             @Override
+            public void focusFloor(String floorId) {
+                if (roomHighlighter != null) roomHighlighter.selectFloor("floor" + floorId);
+            }
+
+            @Override
             public void clearFocus() {
                 if (roomHighlighter != null) {
                     roomHighlighter.clearSelection();
@@ -188,6 +193,11 @@ public class MapGame extends ApplicationAdapter {
                 if (mapController.getState().editMode()) {
                     String floor = roomPicker.floorOf(hitbox);
                     mapController.selectUnregisteredObject(hitbox, floor == null ? null : floor.replaceFirst("floor", ""), additive);
+                    return true;
+                }
+                String floor = roomPicker.floorOf(hitbox);
+                if (floor != null) {
+                    mapController.selectFloor(floor.replaceFirst("floor", ""));
                     return true;
                 }
                 return false;

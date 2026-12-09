@@ -56,6 +56,21 @@ public final class EditorDockTest {
         var hud = new MapHud(theme, controller, store.taxonomy(), store, node -> "1");
         try {
             draw(hud);
+            com.badlogic.gdx.scenes.scene2d.ui.TextButton floor2 = hud.getStage().getRoot().findActor("floor:2");
+            floor2.fire(new ChangeEvent());
+            draw(hud);
+            check(floor2.isChecked() && "2".equals(controller.getState().selectedFloorId()), "floor switch selects and checks floor");
+            check(visibleLabel(hud.getStage().getRoot(), "Этаж 2 · Аудитория не выбрана"), "status retains explicit floor");
+            controller.selectObject(a);
+            controller.setHoveredHitboxSupplier(b::modelNodeName);
+            hud.draw();
+            check(visibleLabel(hud.getStage().getRoot(), "Этаж 1 · " + a.displayName()), "hover does not replace selected room status");
+            com.badlogic.gdx.scenes.scene2d.ui.TextButton floor1 = hud.getStage().getRoot().findActor("floor:1");
+            check(floor1.isChecked() && !floor2.isChecked(), "room selection updates floor switches");
+            controller.clearSelection();
+            controller.setHoveredHitboxSupplier(null);
+            hud.draw();
+            draw(hud);
             var toggles = new ArrayList<PanelToggleButton>();
             collectToggles(hud.getStage().getRoot(), toggles);
             PanelToggleButton right = toggles.stream().max(java.util.Comparator.comparingDouble(actor ->

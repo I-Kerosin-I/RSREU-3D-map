@@ -165,6 +165,15 @@ public final class WorkAreaInputTest {
         multiMaterials.update(100f);
         require(part.enabled && otherPart.enabled && "floor3".equals(multi.lockedFloor()),
             "both room highlights survive hover exit on their common floor");
+        int[] clearedFloors = {0};
+        multi.setSelectionClearedCallback(() -> clearedFloors[0]++);
+        multi.selectFloor("floor3");
+        multi.clearHover();
+        multiMaterials.update(100f);
+        require("floor3".equals(multi.lockedFloor()) && !part.enabled && !otherPart.enabled,
+            "floor-only selection survives pointer exit without selecting room hitboxes");
+        multi.clearSelection();
+        require(multi.lockedFloor() == null && clearedFloors[0] == 1, "Escape from a floor-only selection notifies UI");
     }
 
     private static void require(boolean condition, String message) {

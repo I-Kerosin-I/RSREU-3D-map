@@ -1,6 +1,7 @@
 package org.rsreu.map.ui;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
@@ -9,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
 
 import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectCatalog;
@@ -22,7 +24,7 @@ import java.util.List;
 /**
  * The docked right panel (the inspector): the selected room's summary card and
  * its classroom schedule from rasp.rsreu.ru. Lessons are grouped by day, each
- * lesson is a compact card with the time and type on the first line, the
+ * lesson has an external time column and a colored type capsule, the
  * subject as the main text and the details (group, lecturer) as secondary
  * lines. Falls back to an error state and a browser link when the site is
  * unreachable or the room is not found.
@@ -65,7 +67,9 @@ public final class SchedulePanel {
         });
 
         header = new Table();
-        header.add(new Label("Расписание", theme.skin(), "title")).left().growX();
+        Label title = new Label("Расписание", theme.skin(), "title");
+        title.setEllipsis(true);
+        header.add(title).left().growX().minWidth(0);
         header.add(refreshButton).right();
 
         roomLabel = new Label("", theme.skin(), "hint");
@@ -86,7 +90,7 @@ public final class SchedulePanel {
         statusLabel = new Label("", theme.skin(), "hint");
         statusLabel.setWrap(true);
 
-        lessons = new Table().left().top();
+        lessons = new Table().left().top().padLeft(UiTheme.SPACE_S);
 
         browserButton = new TextButton("В браузере", theme.skin(), "link");
         browserButton.addListener(new ClickListener() {
@@ -100,6 +104,7 @@ public final class SchedulePanel {
         lessonsScroll = new ContentScrollPane(lessons, theme.skin(), false);
         lessonsScroll.setFadeScrollBars(false);
         lessonsScroll.setScrollingDisabled(true, false);
+        lessonsScroll.setScrollbarsOnTop(false);
 
         // The docked panel is opaque UI: presses on it must never drag the
         // camera behind it.
@@ -111,7 +116,7 @@ public final class SchedulePanel {
             }
         });
 
-        table.add(header).growX();
+        table.add(header).growX().minWidth(0);
         table.row();
         table.add(roomLabel).left().growX().padTop(2f);
         table.row();
@@ -238,7 +243,7 @@ public final class SchedulePanel {
                 lessons.row();
                 lastDay = day;
             }
-            lessons.add(lessonCard(lesson)).left().growX().padBottom(UiTheme.SPACE_XS);
+            lessons.add(lessonRow(lesson)).left().growX().minWidth(0).padBottom(UiTheme.SPACE_S);
             lessons.row();
         }
     }
@@ -261,36 +266,73 @@ public final class SchedulePanel {
     }
 
     /**
-     * One lesson card: time and the class type badge on the first line, the
-     * subject as the main text, the details (groups, lecturer) as the
-     * secondary line.
+     * The time is outside the card, keeping the card's text column aligned and readable.
      */
-    private Table lessonCard(ScheduleLesson lesson) {
+    private Table lessonRow(ScheduleLesson lesson) {
+        Table row = new Table();
+        row.setName("lesson-row");
+        Table time = new Table().top().right();
+        time.setName("lesson-time");
+        String[] times = lesson.time().split("\\s*[–—-]\\s*", 2);
+        Label start = new Label(times[0].strip(), theme.skin(), "default");
+        start.setAlignment(Align.right);
+        time.add(start).right().row();
+        if (times.length == 2) time.add(new Label(times[1].strip(), theme.skin(), "hint")).right();
+        row.add(time).width(42).top().padTop(UiTheme.SPACE_S).padRight(UiTheme.SPACE_S);
+
         Table card = new Table();
+        card.setName("lesson-card");
         card.setBackground(theme.cardBackground());
-        card.pad(UiTheme.SPACE_S, UiTheme.SPACE_M, UiTheme.SPACE_S, UiTheme.SPACE_M);
+        card.pad(UiTheme.SPACE_S);
         card.left().top();
 
-        card.add(new Label(lesson.time(), theme.skin(), "default")).left();
-        if (!lesson.type().isEmpty()) {
-            card.add(new Label(lesson.type(), theme.skin(), "caption")).right().growX();
-        } else {
-            card.add().growX();
+        if (lesson.type() != null && !lesson.type().isBlank()) {
+            card.add(typeCapsule(lesson.type())).left().padBottom(UiTheme.SPACE_XS);
+            card.row();
         }
-        card.row();
 
         Label subject = new Label(lesson.subject(), theme.skin(), "default");
         subject.setWrap(true);
-        card.add(subject).left().growX().padTop(2f);
+        card.add(subject).left().growX().minWidth(0);
         card.row();
 
         if (!lesson.details().isEmpty()) {
             Label details = new Label(lesson.details(), theme.skin(), "secondary");
             details.setWrap(true);
-            card.add(details).left().growX().padTop(2f);
+            card.add(details).left().growX().minWidth(0).padTop(UiTheme.SPACE_XS);
             card.row();
         }
-        return card;
+        row.add(card).growX().minWidth(0).top();
+        return row;
+    }
+
+    /** Color families match rasp.rsreu.ru; luminance is adapted to our dark panels. */
+    private Table typeCapsule(String type) {
+        String normalized = type.strip().toLowerCase(java.util.Locale.ROOT);
+        Color background, foreground;
+        if (normalized.startsWith("лек")) {
+            background = new Color(0x1B952D33); foreground = new Color(0x7DDB8CFF);
+        } else if (normalized.startsWith("лаб")) {
+            background = new Color(0xC05FDD33); foreground = new Color(0xD696EEFF);
+        } else if (normalized.startsWith("упр") || normalized.startsWith("прак")) {
+            background = new Color(0x4386BB33); foreground = new Color(0x8FBEE5FF);
+        } else if (normalized.startsWith("конс")) {
+            background = new Color(0xFF712B33); foreground = new Color(0xFFB280FF);
+        } else if (normalized.startsWith("зач")) {
+            background = new Color(0x13A89A33); foreground = new Color(0x69D9CBFF);
+        } else if (normalized.startsWith("экз")) {
+            background = new Color(0xFF3E3E33); foreground = new Color(0xFF9898FF);
+        } else {
+            background = UiTheme.SELECTED_BG; foreground = UiTheme.TEXT;
+        }
+        var style = new Label.LabelStyle(theme.skin().get("hint", Label.LabelStyle.class));
+        style.fontColor = foreground;
+        Table capsule = new Table();
+        capsule.setName("lesson-type");
+        capsule.setBackground(theme.capsuleBackground(background));
+        capsule.pad(3, 8, 3, 8);
+        capsule.add(new Label(type, style));
+        return capsule;
     }
 
     /** The room number as rasp.rsreu.ru knows it, e.g. "210" from "а.210". */
