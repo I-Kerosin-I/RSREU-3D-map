@@ -132,6 +132,16 @@ Class types appear in colored capsules using the schedule site's color families
 (green lectures, purple labs, blue practice), adapted to the dark theme.
 The scrollbar occupies its own width with an additional content gutter.
 
+The schedule dock has Classroom and Group tabs. Group schedules resolve a typed
+group number against the site's directory and show the current week. Each lesson
+retains structured classroom references (number and building code) for navigation.
+Clicking a lesson with one classroom focuses that room; separate classroom buttons
+handle lessons with multiple locations. The group schedule stays open after selection.
+`ScheduleRoomResolver` maps only supported buildings to manifest entries and never
+matches a laboratory/business-incubator classroom to the same number in the main
+building. Missing classrooms produce an inline message without changing selection.
+Request versions prevent late group or classroom responses from replacing the active view.
+
 Bulk editing applies only enabled fields and explicitly changed or removed
 attributes. Other values remain individual to each room. A type change drops
 the previous type's attributes for affected rooms, as in single-object editing.

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Fetches classroom schedules from rasp.rsreu.ru.
+ * Fetches classroom and group schedules from rasp.rsreu.ru.
  * <p>
  * The site renders a week grid server-side for
  * {@code /schedule-frame/classroom?building=X&classroom=<value>}, where the
@@ -27,15 +27,47 @@ import java.util.function.Consumer;
  * Fetches run on a daemon thread; results are delivered on the libGDX render
  * thread through {@link Gdx#app postRunnable}.
  */
-public final class RsreuScheduleService {
+public final class RsreuScheduleService implements ScheduleSource {
 
     private static final String BASE_URL = "https://rasp.rsreu.ru/schedule-frame/classroom";
+    private static final String GROUP_URL = "https://rasp.rsreu.ru/schedule-frame/group";
     private static final int TIMEOUT_MS = 10000;
     /** Building letter of the main campus on rasp.rsreu.ru. */
     public static final String MAIN_BUILDING = "C";
 
     /** One parsed entry of the classroom autocomplete list. */
     private record ClassroomOption(int value, String label) {
+    }
+
+    private volatile List<ClassroomOption> groupOptions;
+
+    public String groupBrowserUrl() { return GROUP_URL; }
+
+    public void fetchGroupAsync(String groupNumber, Consumer<ScheduleResult> callback) {
+        Thread thread = new Thread(() -> {
+            ScheduleResult result;
+            try { result = fetchGroup(groupNumber); }
+            catch (Exception e) { result = ScheduleResult.fail("Ошибка сети: " + e.getMessage(), GROUP_URL); }
+            ScheduleResult delivered = result;
+            Gdx.app.postRunnable(() -> callback.accept(delivered));
+        }, "rsreu-group-schedule-fetch");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    ScheduleResult fetchGroup(String groupNumber) throws IOException {
+        String target = normalize(groupNumber == null ? "" : groupNumber);
+        if (target.isBlank()) return ScheduleResult.fail("Введите номер группы", GROUP_URL);
+        List<ClassroomOption> options = groupOptions;
+        if (options == null) {
+            options = readOptions(get(GROUP_URL));
+            groupOptions = options;
+        }
+        ClassroomOption option = options.stream().filter(item -> item.value() > 0 && normalize(item.label()).equals(target))
+            .findFirst().orElse(null);
+        if (option == null) return ScheduleResult.fail("Группа «" + groupNumber + "» не найдена на rasp.rsreu.ru", GROUP_URL);
+        String url = GROUP_URL + "?group=" + option.value();
+        return ScheduleResult.ok(parseWeekTable(get(url)), url);
     }
 
     /**
@@ -85,6 +117,10 @@ public final class RsreuScheduleService {
 
     private List<ClassroomOption> fetchClassroomOptions(String building) throws IOException {
         String html = get(BASE_URL + "?building=" + building);
+        return readOptions(html);
+    }
+
+    private List<ClassroomOption> readOptions(String html) throws IOException {
         JsonValue options = extractOptionsJson(html);
         if (options == null) {
             throw new IOException("Структура страницы расписания изменилась");
@@ -96,7 +132,7 @@ public final class RsreuScheduleService {
         return result;
     }
 
-    /** Extracts the HTML-escaped options JSON of the classroom autocomplete. */
+    /** Extracts the HTML-escaped options JSON of the group/classroom autocomplete. */
     private JsonValue extractOptionsJson(String html) {
         java.util.regex.Matcher matcher = java.util.regex.Pattern
             .compile(":options=\"([^\"]*)\"").matcher(html);
@@ -139,9 +175,9 @@ public final class RsreuScheduleService {
         return null;
     }
 
-    private static String normalize(String value) {
+    static String normalize(String value) {
         StringBuilder result = new StringBuilder();
-        for (char c : value.toLowerCase().toCharArray()) {
+        for (char c : value.toLowerCase(java.util.Locale.ROOT).toCharArray()) {
             if (Character.isWhitespace(c)) {
                 continue;
             }
@@ -191,7 +227,7 @@ public final class RsreuScheduleService {
      * Parses the week grid: the first table row holds the days, the following
      * rows hold time slots whose cells carry one or more lesson divs.
      */
-    private List<ScheduleLesson> parseWeekTable(String html) throws IOException {
+    List<ScheduleLesson> parseWeekTable(String html) throws IOException {
         String table = findLessonTable(html);
         if (table == null) {
             throw new IOException("Структура страницы расписания изменилась");
@@ -213,6 +249,7 @@ public final class RsreuScheduleService {
             .compile("<t[dh][^>]*>(.*?)</t[dh]>", java.util.regex.Pattern.DOTALL).matcher(rows.get(0));
         while (headerCells.find()) {
             String cell = headerCells.group(1);
+            if (dates.isEmpty() && cleanText(cell).equalsIgnoreCase("Время")) continue;
             java.util.regex.Matcher dateMatch = java.util.regex.Pattern
                 .compile("<span[^>]*>(.*?)</span>").matcher(cell);
             dates.add(dateMatch.find() ? cleanText(dateMatch.group(1)) : "");
@@ -233,16 +270,16 @@ public final class RsreuScheduleService {
 
             String time = extractTime(rowCells.get(0));
             for (int dayIndex = 1; dayIndex < rowCells.size() && dayIndex - 1 < weekdays.size(); dayIndex++) {
-                List<String[]> cellLessons = parseLessonDivs(rowCells.get(dayIndex));
+                List<ParsedLesson> cellLessons = parseLessonDivs(rowCells.get(dayIndex));
                 String date = dayIndex - 1 < dates.size() ? dates.get(dayIndex - 1) : "";
                 String weekday = dayIndex - 1 < weekdays.size() ? weekdays.get(dayIndex - 1) : "";
-                for (String[] lesson : cellLessons) {
-                    lessons.add(new ScheduleLesson(date, weekday, time, lesson[0], lesson[1], lesson[2]));
+                for (ParsedLesson lesson : cellLessons) {
+                    lessons.add(new ScheduleLesson(date, weekday, time, lesson.type(), lesson.subject(), lesson.details(), lesson.rooms()));
                 }
             }
         }
 
-        lessons.sort(Comparator.comparing(ScheduleLesson::weekday).thenComparing(ScheduleLesson::time));
+        lessons.sort(Comparator.comparingInt((ScheduleLesson lesson) -> weekdays.indexOf(lesson.weekday())).thenComparing(ScheduleLesson::time));
         return lessons;
     }
 
@@ -264,11 +301,12 @@ public final class RsreuScheduleService {
     }
 
     /**
-     * Splits a table cell into lessons: each lesson div yields
-     * {@code {type, subject, details}}.
+     * Splits a table cell into subgroup lessons, keeping classroom references structured.
      */
-    private List<String[]> parseLessonDivs(String cellHtml) {
-        List<String[]> lessons = new ArrayList<>();
+    private record ParsedLesson(String type, String subject, String details, List<ScheduleRoom> rooms) { }
+
+    private List<ParsedLesson> parseLessonDivs(String cellHtml) {
+        List<ParsedLesson> lessons = new ArrayList<>();
         java.util.regex.Matcher divs = java.util.regex.Pattern
             .compile("<div[^>]*>(.*?)</div>", java.util.regex.Pattern.DOTALL).matcher(cellHtml);
         while (divs.find()) {
@@ -276,18 +314,33 @@ public final class RsreuScheduleService {
             java.util.regex.Matcher badge = java.util.regex.Pattern
                 .compile("<span class=\"schedule-lesson-type-badge\">(.*?)</span>", java.util.regex.Pattern.DOTALL)
                 .matcher(div);
-            String type = badge.find() ? cleanText(stripSpan(badge.group(1))) : "";
-            String rest = badge.find() ? div.substring(badge.end()) : div;
-            String text = cleanText(rest);
-            if (text.isEmpty()) {
-                continue;
-            }
-            int separator = text.indexOf(", гр.");
-            String subject = separator >= 0 ? text.substring(0, separator) : text;
-            String details = separator >= 0 ? text.substring(separator + 2) : "";
-            lessons.add(new String[]{type, subject, details});
+            if (!badge.find()) continue;
+            String type = cleanText(badge.group(1));
+            String rest = div.substring(badge.end());
+            List<ScheduleRoom> rooms = parseRooms(rest);
+            String withoutRooms = rest.replaceAll("(?is)(?:,?\\s*ауд\\.\\s*)?<a\\b(?=[^>]*schedule-frame/classroom\\?)[^>]*>.*?</a>", "");
+            String[] lines = withoutRooms.split("(?i)<br\\s*/?>", 2);
+            String subject = cleanText(lines[0]).replaceFirst(",\\s*$", "");
+            String details = lines.length > 1 ? cleanText(lines[1]).replaceFirst(",\\s*$", "") : "";
+            if (subject.isEmpty()) continue;
+            lessons.add(new ParsedLesson(type, subject, details, rooms));
         }
         return lessons;
+    }
+
+    private List<ScheduleRoom> parseRooms(String lessonHtml) {
+        var anchors = java.util.regex.Pattern.compile("<a\\b([^>]*)>(.*?)</a>", java.util.regex.Pattern.CASE_INSENSITIVE
+            | java.util.regex.Pattern.DOTALL).matcher(lessonHtml);
+        List<ScheduleRoom> rooms = new ArrayList<>();
+        while (anchors.find()) {
+            if (!anchors.group(1).contains("schedule-frame/classroom?")) continue;
+            String label = cleanText(anchors.group(2));
+            var parts = java.util.regex.Pattern.compile("^(.+?)\\s+([CLBF])$", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(label);
+            // A reference without a building must never default to the main campus.
+            ScheduleRoom room = parts.matches() ? new ScheduleRoom(parts.group(1), parts.group(2)) : new ScheduleRoom(label, "");
+            if (!rooms.contains(room)) rooms.add(room);
+        }
+        return rooms;
     }
 
     private String extractTime(String timeCell) {
@@ -323,8 +376,8 @@ public final class RsreuScheduleService {
     private static String get(String url) throws IOException {
         HttpURLConnection connection = (HttpURLConnection)
             new java.net.URL(url).openConnection();
-        connection.setConnectTimeout(10000);
-        connection.setReadTimeout(10000);
+        connection.setConnectTimeout(TIMEOUT_MS);
+        connection.setReadTimeout(TIMEOUT_MS);
         connection.setRequestProperty("User-Agent", "Mozilla/5.0 (RSREU 3D Map)");
         int status = connection.getResponseCode();
         if (status != HttpURLConnection.HTTP_OK) {

@@ -23,6 +23,7 @@ import org.rsreu.map.domain.campus.CategoryTaxonomy;
 import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.input.WorkArea;
 import org.rsreu.map.schedule.RsreuScheduleService;
+import org.rsreu.map.schedule.ScheduleRoomResolver;
 
 import java.io.IOException;
 import java.util.function.Function;
@@ -103,6 +104,12 @@ public final class MapHud implements Disposable {
         resultsPanel = new SearchResultsPanel(theme, controller);
         browserPanel = new ObjectBrowserPanel(theme, controller);
         schedulePanel = new SchedulePanel(theme, new RsreuScheduleService());
+        ScheduleRoomResolver roomResolver = new ScheduleRoomResolver();
+        schedulePanel.setRoomSelectionHandler(room -> {
+            var space = roomResolver.find(controller.campus(), room);
+            space.ifPresent(controller::selectObject);
+            return space.isPresent();
+        });
         tooltip = new RoomTooltip(theme, stage);
         contextMenu = new ContextMenu(theme);
         editorPanel = new RoomEditorPanel(theme, this::onRoomsSaved);
