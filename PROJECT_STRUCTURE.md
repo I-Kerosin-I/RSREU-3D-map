@@ -9,7 +9,7 @@ RSREU 3D Map/
 ├── pom.xml
 ├── domain/src/main/java/org/rsreu/map/domain/
 │   ├── campus/       Campus, Building, Floor, Space, SpaceEdit,
-│   │                 ObjectType, ObjectAttribute, ObjectCatalog, legacy-таксономия
+│   │                 ObjectType, ObjectAttribute, ObjectCatalog
 │   ├── model/        BuildingId, FloorId, RoomId
 │   ├── geometry/     Point3, Bounds3
 │   └── navigation/   NavigationNode, NavigationEdge, NavigationGraph, Route, EdgeType

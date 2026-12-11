@@ -16,7 +16,7 @@ public record SpaceEdit(String name, boolean changeDescription, String descripti
     public Space applyTo(Space space) {
         ObjectType nextType = type == null ? space.objectType() : type;
         var attributes = new LinkedHashMap<String, ObjectAttribute>();
-        if (nextType.id().equals(space.objectType().id())) {
+        if (nextType != null && space.objectType() != null && nextType.id().equals(space.objectType().id())) {
             for (ObjectAttribute attribute : space.objectAttributes()) attributes.put(attribute.key(), attribute);
         }
         removedKeys.forEach(key -> attributes.remove(ObjectCatalog.key(key)));

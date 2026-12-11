@@ -17,7 +17,6 @@ import org.rsreu.map.content.InMemoryCampusRepository;
 import org.rsreu.map.content.ManifestStore;
 import org.rsreu.map.controller.MapController;
 import org.rsreu.map.domain.campus.Campus;
-import org.rsreu.map.domain.campus.CategoryTaxonomy;
 import org.rsreu.map.ui.MapHud;
 import org.rsreu.map.ui.PanelResizeHandle;
 import org.rsreu.map.input.WorkArea;
@@ -59,7 +58,7 @@ public final class UiLayoutTest {
         UiTheme theme = new UiTheme();
         InMemoryCampusRepository repository = new InMemoryCampusRepository(new Campus(List.of()));
         MapController controller = new MapController(new FindRoomsUseCase(repository), repository);
-        MapHud hud = new MapHud(theme, controller, CategoryTaxonomy.EMPTY, new ManifestStore(), name -> "1");
+        MapHud hud = new MapHud(theme, controller, new ManifestStore(), name -> "1");
         try {
             Stage stage = hud.getStage();
             layout(stage);

@@ -17,7 +17,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 
 import org.rsreu.map.domain.campus.ObjectAttribute;
-import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.schedule.RsreuScheduleService;
 import org.rsreu.map.schedule.ScheduleLesson;
@@ -122,6 +121,7 @@ public final class SchedulePanel {
         infoDescription = new Label("", theme.skin(), "secondary");
         infoDescription.setWrap(true);
         infoMeta = new Label("", theme.skin(), "hint");
+        infoMeta.setName("room-attributes");
         infoMeta.setWrap(true);
         infoCard = new Table();
         infoCard.setBackground(theme.cardBackground());
@@ -372,7 +372,7 @@ public final class SchedulePanel {
         else loadRoom(requestedRoom);
     }
 
-    /** Сведения об аудитории: описание и компактная строка метаданных. */
+    /** Сведения об аудитории: описание, этаж и все назначенные атрибуты. */
     private void fillInfoCard(Space space) {
         if (space == null) {
             infoCard.setVisible(false);
@@ -387,16 +387,8 @@ public final class SchedulePanel {
 
         StringBuilder meta = new StringBuilder("Этаж " + space.floorId().value());
         for (ObjectAttribute attribute : space.objectAttributes()) {
-            if (attribute.kind() == ObjectAttribute.Kind.INTEGER
-                && attribute.key().equals(ObjectCatalog.key(ObjectAttribute.SEATS))) {
-                meta.append(" · мест: ").append(attribute.value());
-            }
-        }
-        List<String> equipment = space.objectAttributes().stream()
-            .filter(attribute -> attribute.kind() == ObjectAttribute.Kind.BOOLEAN && Boolean.TRUE.equals(attribute.value()))
-            .map(ObjectAttribute::name).toList();
-        if (!equipment.isEmpty()) {
-            meta.append(" · ").append(String.join(", ", equipment));
+            meta.append('\n').append(attribute.name()).append(": ");
+            meta.append(attribute.displayValue());
         }
         infoMeta.setText(meta.toString());
         infoCard.setVisible(true);

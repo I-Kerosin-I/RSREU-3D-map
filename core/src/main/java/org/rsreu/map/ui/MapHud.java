@@ -19,7 +19,6 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import org.rsreu.map.controller.MapController;
 import org.rsreu.map.content.ManifestStore;
-import org.rsreu.map.domain.campus.CategoryTaxonomy;
 import org.rsreu.map.domain.campus.Space;
 import org.rsreu.map.input.WorkArea;
 import org.rsreu.map.schedule.RsreuScheduleService;
@@ -91,8 +90,7 @@ public final class MapHud implements Disposable {
     private final ScrollPane browserScroll;
 
 
-    // Сохраняет существующую сигнатуру запуска; панель использует кампус, а не прежний классификатор.
-    public MapHud(UiTheme theme, MapController controller, CategoryTaxonomy taxonomy,
+    public MapHud(UiTheme theme, MapController controller,
                   ManifestStore manifestStore, Function<String, String> floorIdResolver) {
         this.controller = controller;
         this.manifestStore = manifestStore;

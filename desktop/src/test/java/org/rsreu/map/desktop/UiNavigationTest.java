@@ -24,7 +24,6 @@ import org.rsreu.map.domain.campus.Floor;
 import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
-import org.rsreu.map.domain.campus.SpaceType;
 import org.rsreu.map.domain.model.BuildingId;
 import org.rsreu.map.domain.model.FloorId;
 import org.rsreu.map.domain.model.RoomId;
@@ -117,6 +116,7 @@ public final class UiNavigationTest {
             require(Math.abs(icon.getX() - iconX) < 0.5f, "search icon inset survives compression");
             checkTreeRefresh(controller, (Tree<?, ?>) browserPane.getActor());
             checkMultipleRows(controller, (Tree<?, ?>) browserPane.getActor(), stage);
+            checkConfigurableGrouping(controller, (Tree<?, ?>) browserPane.getActor());
         } finally {
             stage.dispose();
             theme.dispose();
@@ -164,42 +164,42 @@ public final class UiNavigationTest {
 
     private static void checkTreeRefresh(MapController controller, Tree<?, ?> tree) {
         ObjectType laboratory = ObjectType.named("Лаборатория");
-        Space room = object("001", "Старая аудитория", ObjectType.ROOM, true,
-            option(ObjectAttribute.DEPARTMENT, "ЭВМ"));
-        Space imported = object("002", "Импортированная", ObjectType.ROOM, false,
-            option(ObjectAttribute.DEPARTMENT, "Математика"));
-        Space stillImported = object("003", "Другая импортированная", ObjectType.ROOM, false,
-            option(ObjectAttribute.DEPARTMENT, "ЭВМ"));
-        Space wc = object("004", "Санузел", ObjectType.RESTROOM, true,
-            option(ObjectAttribute.GENDER, "Ж"));
+        Space room = object("001", "Старая аудитория", ObjectType.named("Аудитория").withGrouping("Кафедра"), true,
+            option("Кафедра", "ЭВМ"));
+        Space imported = object("002", "Импортированная", ObjectType.named("Аудитория").withGrouping("Кафедра"), false,
+            option("Кафедра", "Математика"));
+        Space stillImported = object("003", "Другая импортированная", ObjectType.named("Аудитория").withGrouping("Кафедра"), false,
+            option("Кафедра", "ЭВМ"));
+        Space wc = object("004", "Санузел", ObjectType.named("WC").withGrouping("Пол"), true,
+            option("Пол", "Ж"));
         Space lab = object("005", "Лаборатория оптики", laboratory, true,
-            option(ObjectAttribute.DEPARTMENT, "ЭВМ"), option(ObjectAttribute.GENDER, "Ж"));
+            option("Кафедра", "ЭВМ"), option("Пол", "Ж"));
         NavigationActions actions = new NavigationActions();
         controller.setMapActions(actions);
         controller.replaceCampus(campus(room, imported, stillImported, wc, lab));
 
-        Tree.Node<?, ?, ?> department = branch(branch(tree.getRootNodes(), ObjectType.ROOM.name()).getChildren(), "ЭВМ");
+        Tree.Node<?, ?, ?> department = branch(branch(tree.getRootNodes(), ObjectType.named("Аудитория").withGrouping("Кафедра").name()).getChildren(), "ЭВМ");
         require(department.getChildren().size == 1, "imported objects do not have tree rows");
         require(branch(tree.getRootNodes(), laboratory.name()).getChildren().size == 1
             && branch(branch(tree.getRootNodes(), laboratory.name()).getChildren(), lab.displayName()).getChildren().isEmpty(),
             "department and gender do not subdivide a custom type");
-        Tree.Node<?, ?, ?> wcBranch = branch(tree.getRootNodes(), ObjectType.RESTROOM.name());
+        Tree.Node<?, ?, ?> wcBranch = branch(tree.getRootNodes(), ObjectType.named("WC").withGrouping("Пол").name());
         branch(wcBranch.getChildren(), "Ж");
         wcBranch.setExpanded(false);
         department.setExpanded(true);
         String departmentId = MapController.objectGroupId(room);
-        controller.selectCategory(ObjectType.ROOM.id(), departmentId);
+        controller.selectCategory(ObjectType.named("Аудитория").withGrouping("Кафедра").id(), departmentId);
         controller.search("зарегистрирована");
         require(controller.getState().searchResults().isEmpty(), "active query begins with no match");
         require(actions.group.equals(Set.of(room.modelNodeName(), stillImported.modelNodeName())),
             "group visualization starts with matching objects only");
 
-        Space registered = object("002", "Уже зарегистрирована", ObjectType.ROOM, true,
-            option(ObjectAttribute.DEPARTMENT, "эвм"));
+        Space registered = object("002", "Уже зарегистрирована", ObjectType.named("Аудитория").withGrouping("Кафедра"), true,
+            option("Кафедра", "эвм"));
         controller.replaceCampus(campus(room, registered, stillImported, wc, lab));
-        department = branch(branch(tree.getRootNodes(), ObjectType.ROOM.name()).getChildren(), "ЭВМ");
+        department = branch(branch(tree.getRootNodes(), ObjectType.named("Аудитория").withGrouping("Кафедра").name()).getChildren(), "ЭВМ");
         require(department.isExpanded() && selected(tree, department), "expanded, selected group survives refresh");
-        require(!branch(tree.getRootNodes(), ObjectType.RESTROOM.name()).isExpanded(),
+        require(!branch(tree.getRootNodes(), ObjectType.named("WC").withGrouping("Пол").name()).isExpanded(),
             "other collapsed type survives refresh");
         require(department.getChildren().size == 2, "first registration appears and equivalent subgroup keys merge");
         branch(department.getChildren(), registered.displayName());
@@ -208,27 +208,62 @@ public final class UiNavigationTest {
             "group visualization includes imported objects without tree rows");
 
         controller.selectObject(room);
-        Space moved = object("001", "Переименованный санузел", ObjectType.RESTROOM, true,
-            option(ObjectAttribute.GENDER, "Ж"));
+        Space moved = object("001", "Переименованный санузел", ObjectType.named("WC").withGrouping("Пол"), true,
+            option("Пол", "Ж"));
         controller.replaceCampus(campus(moved, registered, stillImported, wc, lab));
-        wcBranch = branch(tree.getRootNodes(), ObjectType.RESTROOM.name());
+        wcBranch = branch(tree.getRootNodes(), ObjectType.named("WC").withGrouping("Пол").name());
         Tree.Node<?, ?, ?> gender = branch(wcBranch.getChildren(), "Ж");
         require(wcBranch.isExpanded() && gender.isExpanded(), "the selected room's new path is opened");
         require(selected(tree, branch(gender.getChildren(), moved.displayName())) && actions.roomFocusCalls == 1,
             "a renamed and moved room stays selected without a new camera flight");
 
-        controller.selectCategory(ObjectType.ROOM.id(), departmentId);
+        controller.selectCategory(ObjectType.named("Аудитория").withGrouping("Кафедра").id(), departmentId);
         require(actions.group.equals(Set.of(registered.modelNodeName(), stillImported.modelNodeName())),
             "group visualization excludes objects moved out of the type");
         Space addedType = object("006", "Пульт", ObjectType.named("Аппаратная"), true);
         controller.replaceCampus(campus(moved, registered, stillImported, wc, lab, addedType));
         branch(tree.getRootNodes(), addedType.objectType().name());
-        require(controller.getState().selectedCategoryId().equals(ObjectType.ROOM.id()),
+        require(controller.getState().selectedCategoryId().equals(ObjectType.named("Аудитория").withGrouping("Кафедра").id()),
             "viewing a group survives registering a different type");
         controller.replaceCampus(campus(moved, stillImported, wc, lab, addedType));
         require(controller.getState().selectedCategoryId() == null && tree.getSelection().isEmpty()
             && actions.clearFocusCalls == 1, "removing the last edited object clears selection of its group");
         require(controller.getState().searchResults().isEmpty(), "active query drops deleted results");
+    }
+
+    private static void checkConfigurableGrouping(MapController controller, Tree<?, ?> tree) {
+        controller.setEditMode(false);
+        ObjectType type = ObjectType.named("Датчик").withGrouping("Включён");
+        Space a = object("s1", "Первый", type, true,
+            new ObjectAttribute("Включён", ObjectAttribute.Kind.BOOLEAN, false),
+            new ObjectAttribute("Канал", ObjectAttribute.Kind.INTEGER, 0));
+        Space b = object("s2", "Второй", type, true,
+            new ObjectAttribute("Включён", ObjectAttribute.Kind.BOOLEAN, true),
+            new ObjectAttribute("Канал", ObjectAttribute.Kind.INTEGER, 2));
+        Space c = object("s3", "Без атрибута", type, true);
+        NavigationActions actions = new NavigationActions();
+        controller.setMapActions(actions);
+        controller.replaceCampus(campus(a, b, c));
+        var typeBranch = branch(tree.getRootNodes(), type.name());
+        require(branch(typeBranch.getChildren(), "Нет").getChildren().size == 1, "false образует группу");
+        require(branch(typeBranch.getChildren(), "Да").getChildren().size == 1, "true образует группу");
+        branch(typeBranch.getChildren(), c.displayName());
+        controller.selectCategory(type.id(), MapController.objectGroupId(a));
+        require(actions.group.equals(Set.of(a.modelNodeName())), "3D-выбор соответствует выбранному атрибуту");
+        ObjectType channel = type.withGrouping("Канал");
+        controller.replaceCampus(campus(a.withObjectDetails(a.displayName(), null, channel, a.objectAttributes()),
+            b.withObjectDetails(b.displayName(), null, channel, b.objectAttributes()), object("s3", c.displayName(), channel, true)));
+        typeBranch = branch(tree.getRootNodes(), type.name());
+        branch(typeBranch.getChildren(), "0");
+        branch(typeBranch.getChildren(), "2");
+        require(controller.getState().selectedCategoryId() == null, "смена группировки сбрасывает исчезнувшую выбранную группу");
+        ObjectType plain = type.withGrouping(null);
+        controller.replaceCampus(campus(a.withObjectDetails(a.displayName(), null, plain, a.objectAttributes()),
+            b.withObjectDetails(b.displayName(), null, plain, b.objectAttributes())));
+        typeBranch = branch(tree.getRootNodes(), type.name());
+        require(typeBranch.getChildren().size == 2, "без группировки дерево содержит только объекты");
+        branch(typeBranch.getChildren(), a.displayName());
+        branch(typeBranch.getChildren(), b.displayName());
     }
 
     private static boolean selected(Tree<?, ?> tree, Tree.Node<?, ?, ?> node) {
@@ -256,12 +291,12 @@ public final class UiNavigationTest {
     }
 
     private static Space object(String id, String name, ObjectType type, boolean edited, ObjectAttribute... attributes) {
-        return new Space(new RoomId(id), name, new FloorId("3"), SpaceType.ROOM, "main_room_" + id + "_hitbox",
-            null, null, null, null, null, null, edited, type, List.of(attributes));
+        return new Space(new RoomId(id), name, new FloorId("3"), "main_room_" + id + "_hitbox",
+            null, edited, type, List.of(attributes));
     }
 
     private static Space room(String number) {
-        return object(number, "а." + number, ObjectType.ROOM, true);
+        return object(number, "а." + number, ObjectType.named("Аудитория").withGrouping("Кафедра"), true);
     }
 
     private static final class NavigationActions implements MapController.MapActions {

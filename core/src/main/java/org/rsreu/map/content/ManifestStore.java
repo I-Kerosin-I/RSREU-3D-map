@@ -7,9 +7,9 @@ import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 
 import org.rsreu.map.domain.campus.Campus;
-import org.rsreu.map.domain.campus.CategoryTaxonomy;
 import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectCatalog;
+import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
 
 import java.io.IOException;
@@ -18,21 +18,20 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /** Хранит исходный манифест и публикует новый кампус только после успешного сохранения. */
 public final class ManifestStore {
 
     private static final String MANIFEST_PATH = "assets/manifest.json";
-    private static final String[] LEGACY_EDITOR_FIELDS = {
-        "category", "subcategory", "seats", "equipment", "attributes"
-    };
 
     private final ManifestParser parser = new ManifestParser();
     private final Path localPath;
     private Snapshot current;
 
-    private record Snapshot(JsonValue root, Campus campus, CategoryTaxonomy taxonomy, ObjectCatalog catalog) {
+    private record Snapshot(JsonValue root, Campus campus, ObjectCatalog catalog) {
     }
 
     public ManifestStore() {
@@ -53,10 +52,6 @@ public final class ManifestStore {
         return current == null ? new Campus(java.util.List.of()) : current.campus();
     }
 
-    public CategoryTaxonomy taxonomy() {
-        return current == null ? CategoryTaxonomy.EMPTY : current.taxonomy();
-    }
-
     public ObjectCatalog catalog() {
         return current == null ? ObjectCatalog.from(campus()) : current.catalog();
     }
@@ -74,7 +69,14 @@ public final class ManifestStore {
         if (spaces.isEmpty()) throw new IllegalArgumentException("Выберите объекты для сохранения");
         JsonValue staged = new JsonReader().parse(json(loadedRoot()));
         Set<String> changed = new HashSet<>();
+        Map<String, ObjectType> changedTypes = new LinkedHashMap<>();
         for (Space space : spaces) {
+            ObjectType type = space.objectType();
+            if (type == null) throw new IllegalArgumentException("Выберите тип объекта");
+            ObjectType previous = changedTypes.putIfAbsent(type.id(), type);
+            if (previous != null && !previous.equals(type)) {
+                throw new IllegalArgumentException("Разные настройки одного типа в изменениях: " + type.name());
+            }
             if (!changed.add(space.id().value())) throw new IllegalArgumentException("Повторяющийся объект в изменениях");
             JsonValue entry = findEntry(staged, space, space.floorId().value());
             setString(entry, "name", space.displayName());
@@ -83,7 +85,7 @@ public final class ManifestStore {
             entry.remove("edited");
             entry.addChild("edited", new JsonValue(true));
         }
-
+        updateTypes(staged, changedTypes);
         Snapshot next = parse(staged);
         String saved = write(staged);
         current = next;
@@ -100,8 +102,7 @@ public final class ManifestStore {
     }
 
     private Snapshot parse(JsonValue root) {
-        CategoryTaxonomy taxonomy = parser.parseCategories(root);
-        Campus campus = parser.parseFullCampus(root, taxonomy);
+        Campus campus = parser.parse(root);
         Set<String> ids = new HashSet<>();
         Set<String> nodes = new HashSet<>();
         for (Space space : campus.getAllSpaces()) {
@@ -109,7 +110,7 @@ public final class ManifestStore {
                 throw new IllegalArgumentException("Повторяющийся ID или хитбокс: " + space.id().value());
             }
         }
-        return new Snapshot(root, campus, taxonomy, ObjectCatalog.from(campus));
+        return new Snapshot(root, campus, ObjectCatalog.from(campus));
     }
 
     private static JsonValue findEntry(JsonValue root, Space space, String floorId) {
@@ -146,19 +147,13 @@ public final class ManifestStore {
         }
         JsonValue entry = new JsonValue(JsonValue.ValueType.object);
         entry.addChild("id", new JsonValue(id));
-        entry.addChild("type", new JsonValue(space.type().name()));
         entry.addChild("modelNode", new JsonValue(space.modelNodeName()));
         spaces.addChild(entry);
         return entry;
     }
 
     private static void setObjectDetails(JsonValue entry, Space space) {
-        for (String field : LEGACY_EDITOR_FIELDS) entry.remove(field);
-        entry.remove("objectType");
-        JsonValue type = new JsonValue(JsonValue.ValueType.object);
-        type.addChild("id", new JsonValue(space.objectType().id()));
-        type.addChild("name", new JsonValue(space.objectType().name()));
-        entry.addChild("objectType", type);
+        setString(entry, "objectType", space.objectType().id());
 
         entry.remove("objectAttributes");
         JsonValue values = new JsonValue(JsonValue.ValueType.object);
@@ -175,6 +170,36 @@ public final class ManifestStore {
             values.addChild(attribute.name(), value);
         }
         if (values.notEmpty()) entry.addChild("objectAttributes", values);
+    }
+
+    /** Настройка типа общая для всех его объектов, в том числе не входящих в текущий выбор. */
+    private static void updateTypes(JsonValue root, Map<String, ObjectType> changedTypes) {
+        JsonValue definitions = root.require("objectTypes");
+        for (ObjectType type : changedTypes.values()) {
+            JsonValue definition = null;
+            for (JsonValue entry : definitions) {
+                if (entry.getString("id").equals(type.id())) { definition = entry; break; }
+            }
+            if (definition == null) {
+                definition = new JsonValue(JsonValue.ValueType.object);
+                definition.addChild("id", new JsonValue(type.id()));
+                definitions.addChild(definition);
+            }
+            setString(definition, "name", type.name());
+            definition.remove("groupBy");
+            if (type.groupBy() != null) definition.addChild("groupBy", new JsonValue(type.groupBy()));
+        }
+        Set<String> used = new HashSet<>();
+        for (JsonValue building : root.require("buildings")) {
+            for (JsonValue floor : building.require("floors")) {
+                for (JsonValue space : floor.require("spaces")) used.add(space.getString("objectType"));
+            }
+        }
+        for (JsonValue entry = definitions.child; entry != null;) {
+            JsonValue next = entry.next;
+            if (!used.contains(entry.getString("id"))) entry.remove();
+            entry = next;
+        }
     }
 
     private static void setString(JsonValue entry, String field, String value) {

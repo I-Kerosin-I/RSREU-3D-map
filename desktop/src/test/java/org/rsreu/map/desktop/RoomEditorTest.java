@@ -20,7 +20,6 @@ import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
-import org.rsreu.map.domain.campus.SpaceType;
 import org.rsreu.map.domain.model.FloorId;
 import org.rsreu.map.domain.model.RoomId;
 import org.rsreu.map.ui.RoomEditorPanel;
@@ -86,6 +85,20 @@ public final class RoomEditorTest {
             check(saved.get().get(0).displayName().equals("Новая аудитория"), "single edit saves");
             check(editor.getActor().getStage() == stage, "saving keeps docked editor open");
 
+            choose(form, "Проектор");
+            press(form, "Сохранить");
+            check(saved.get().get(0).objectType().groupBy().equals("Проектор")
+                && saved.get().get(0).objectGroup().equals("Да"), "редактор сохраняет логическую группировку");
+            choose(form, "Количество мест");
+            press(form, "Сохранить");
+            check(saved.get().get(0).objectGroup().equals("20"), "редактор разрешает числовую группировку");
+            choose(form, "Без группировки");
+            press(form, "Сохранить");
+            check(saved.get().get(0).objectType().groupBy() == null, "редактор отключает группировку");
+            press(form, "Сбросить");
+            check(((SelectBox<?>) form.findActor("room-type-grouping")).getSelected().toString().equals("Кафедра"),
+                "сброс восстанавливает настройку типа");
+
             editor.showSelection(List.of(original, second), catalog);
             stage.act();
             stage.draw();
@@ -96,13 +109,21 @@ public final class RoomEditorTest {
             check(batch.size() == 2, "one save submits the whole selection");
             check(batch.get(0).displayName().equals(original.displayName()) && batch.get(1).displayName().equals(second.displayName()),
                 "bulk preserves distinct names");
-            check(value(batch.get(0), ObjectAttribute.SEATS).equals(40) && value(batch.get(1), ObjectAttribute.SEATS).equals(40),
+            check(value(batch.get(0), "Количество мест").equals(40) && value(batch.get(1), "Количество мест").equals(40),
                 "changed mixed integer applies to all");
             check(value(batch.get(0), "Проектор").equals(true) && value(batch.get(1), "Проектор").equals(false),
                 "untouched mixed booleans survive");
-            check(value(batch.get(0), ObjectAttribute.DEPARTMENT).equals("ЭВМ")
-                && value(batch.get(1), ObjectAttribute.DEPARTMENT).equals("Математика"), "untouched mixed enums survive");
+            check(value(batch.get(0), "Кафедра").equals("ЭВМ")
+                && value(batch.get(1), "Кафедра").equals("Математика"), "untouched mixed enums survive");
             check(batch.get(1).description().equals(second.description()), "untouched descriptions survive");
+
+            press(form, "Сбросить");
+            choose(form, "Проектор");
+            press(form, "Сохранить");
+            check(saved.get().stream().allMatch(space -> space.objectType().groupBy().equals("Проектор"))
+                && saved.get().get(0).objectAttributes().equals(original.objectAttributes())
+                && saved.get().get(1).objectAttributes().equals(second.objectAttributes()),
+                "группировка сохраняется при массовом редактировании без замены атрибутов");
 
             editor.showSelection(batch, catalog);
             stage.act();
@@ -126,6 +147,22 @@ public final class RoomEditorTest {
             stage.act();
             check(findOrNull(form, TextButton.class, button -> button.getText().toString().equals("Сохранить")) == null,
                 "cleared selection shows an empty inspector");
+
+            Space unregistered = new Space(new RoomId("new"), "Новый объект", new FloorId("1"),
+                "new_hitbox", null, false, null, List.of());
+            editor.showSelection(List.of(unregistered), ObjectCatalog.from(campus()));
+            choose(form, "Добавить тип…");
+            field(form, "Название типа").setText("Пост охраны");
+            press(form, "Добавить");
+            choose(form, "Создать атрибут…");
+            field(form, "Название атрибута").setText("Зона");
+            choose(form, "Строковый список");
+            press(form, "Добавить");
+            field(form, "Новое значение").setText("Вход");
+            choose(form, "Зона");
+            press(form, "Сохранить");
+            check(saved.get().get(0).objectType().name().equals("Пост охраны")
+                && saved.get().get(0).objectGroup().equals("Вход"), "новый тип и новый атрибут сразу доступны для группировки");
 
             var failing = new RoomEditorPanel(theme, spaces -> { throw new IOException("Тестовая ошибка"); });
             root.clearChildren();
@@ -151,11 +188,11 @@ public final class RoomEditorTest {
     }
 
     private static Space object(String id, int seats, boolean projector, String department) {
-        return new Space(new RoomId("main_room_" + id), "а." + id, new FloorId("1"), SpaceType.ROOM,
-            "main_room_" + id + "_hitbox", "Описание " + id, null, null, null, List.of(), Map.of(), true,
-            ObjectType.ROOM, List.of(new ObjectAttribute(ObjectAttribute.SEATS, ObjectAttribute.Kind.INTEGER, seats),
+        return new Space(new RoomId("main_room_" + id), "а." + id, new FloorId("1"),
+            "main_room_" + id + "_hitbox", "Описание " + id, true,
+            ObjectType.named("Аудитория").withGrouping("Кафедра"), List.of(new ObjectAttribute("Количество мест", ObjectAttribute.Kind.INTEGER, seats),
                 new ObjectAttribute("Проектор", ObjectAttribute.Kind.BOOLEAN, projector),
-                new ObjectAttribute(ObjectAttribute.DEPARTMENT, ObjectAttribute.Kind.ENUM, department)));
+                new ObjectAttribute("Кафедра", ObjectAttribute.Kind.ENUM, department)));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

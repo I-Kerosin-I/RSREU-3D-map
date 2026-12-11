@@ -39,7 +39,7 @@ public final class EditorSelectionTest {
         controller.selectObject(a, true);
         check(controller.selectedSpaces().equals(List.of(a)), "view mode remains single-select");
         controller.setEditMode(true);
-        controller.selectCategory(ObjectType.ROOM.id(), null);
+        controller.selectCategory(ObjectType.named("Аудитория").withGrouping("Кафедра").id(), null);
         check(controller.selectedSpaces().size() == 2 && controller.getState().selectedCategoryId() == null,
             "edit-mode group selection opens the batch editor");
         controller.clearSelection();
@@ -63,8 +63,8 @@ public final class EditorSelectionTest {
     }
 
     private static Space room(String id, String floor) {
-        return new Space(new RoomId(id), "а." + id, new FloorId(floor), SpaceType.ROOM, "main_room_" + id + "_hitbox",
-            null, null, null, null, List.of(), Map.of(), true);
+        return new Space(new RoomId(id), "а." + id, new FloorId(floor), "main_room_" + id + "_hitbox",
+            null, true, ObjectType.named("Аудитория").withGrouping("Кафедра"), List.of());
     }
 
     private static Campus campus(Space a, Space b) {

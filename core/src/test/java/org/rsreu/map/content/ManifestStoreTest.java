@@ -1,41 +1,31 @@
 package org.rsreu.map.content;
 
 import com.badlogic.gdx.utils.JsonReader;
-import com.badlogic.gdx.utils.JsonValue;
 import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectAttribute.Kind;
 import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
+import org.rsreu.map.domain.campus.SpaceEdit;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
-/** Самостоятельные регрессионные проверки прежнего и типизированного форматов данных манифеста. */
+/** Проверки единого формата, атомарного сохранения и настройки группировки типов. */
 public final class ManifestStoreTest {
-
     public static void main(String[] args) throws IOException {
-        ManifestStore legacy = new ManifestStore(Path.of("assets/manifest.json"));
-        legacy.load();
-        check(legacy.campus().getAllSpaces().size() >= 349, "existing manifest loads");
-        check(legacy.campus().getAllSpaces().stream().filter(space -> space.modelNodeName().contains("WC_X"))
-            .allMatch(space -> space.objectGroup() == null), "unspecified WC gender stays unset");
-
+        ManifestStore bundled = new ManifestStore(Path.of("assets/manifest.json"));
+        bundled.load();
+        check(bundled.campus().getAllSpaces().size() >= 349, "манифест проекта загружается");
         Path directory = Files.createTempDirectory("rsreu-manifest-test-");
         Path path = directory.resolve("manifest.json");
-        Files.writeString(path, """
-            {"categories":[{"id":"departments","name":"Кафедры","subcategories":[{"id":"evm","name":"ЭВМ"}]}],
-             "buildings":[{"id":"main","floors":[{"id":"1","spaces":[
-               {"id":"a","name":"А.1","description":"Описание","modelNode":"a_hitbox","type":"ROOM",
-                "category":"departments","subcategory":"evm","seats":0,"equipment":["Проектор"],
-                "attributes":{"Назначение":"Практика"},"unknown":{"tag":true}},
-               {"id":"b","name":"А.2","modelNode":"b_hitbox","type":"RESTROOM","category":"wc"}
-             ]}]}]}
-            """);
         try {
-            checkBulk(directory.resolve("batch.json"));
             checkRoundTrip(path);
+            checkBulk(path);
+            checkInvalidFormats();
         } finally {
             Files.deleteIfExists(path);
             Files.delete(directory);
@@ -43,110 +33,117 @@ public final class ManifestStoreTest {
         System.out.println("ManifestStoreTest: all checks passed");
     }
 
-    private static void checkBulk(Path path) throws IOException {
+    private static void fixture(Path path) throws IOException {
         Files.writeString(path, """
-            {"buildings":[{"id":"main","floors":[
-              {"id":"1","spaces":[{"id":"a","name":"А.1","description":"Первое","type":"ROOM","modelNode":"a_hitbox",
-                "objectType":{"id":"аудитория","name":"Аудитория"},"objectAttributes":{"Мест":10,"Проектор":false},"sourceTag":"keep"}]},
-              {"id":"2","spaces":[{"id":"b","name":"А.2","description":"Второе","type":"ROOM","modelNode":"b_hitbox",
-                "objectType":{"id":"аудитория","name":"Аудитория"},"objectAttributes":{"Мест":20,"Проектор":true,"Кафедра":"ЭВМ"}}]}
-            ]}]}
+            {"objectTypes":[{"id":"workshop","name":"Мастерская","groupBy":"Секция"}],
+             "buildings":[{"id":"main","floors":[
+               {"id":"1","spaces":[{"id":"a","name":"А.1","description":"Первое","modelNode":"a_hitbox",
+                 "objectType":"workshop","objectAttributes":{"Мест":0,"Проектор":false,"Секция":"А"},"sourceTag":"keep"}]},
+               {"id":"2","spaces":[{"id":"b","name":"А.2","description":"Второе","modelNode":"b_hitbox",
+                 "objectType":"workshop","objectAttributes":{"Мест":20,"Проектор":true,"Секция":"Б"}}]}
+             ]}]}
             """);
-        try {
-            ManifestStore store = new ManifestStore(path);
-            store.load();
-            var edit = new org.rsreu.map.domain.campus.SpaceEdit(null, false, null, null,
-                List.of(new ObjectAttribute("Мест", Kind.INTEGER, 0)), java.util.Set.of("Проектор"));
-            List<Space> batch = store.campus().getAllSpaces().stream().map(edit::applyTo).toList();
-            store.upsertAndSaveAll(batch);
-            store.load();
-            check(store.campus().getAllSpaces().stream().allMatch(space -> space.edited()
-                && space.objectAttributes().contains(new ObjectAttribute("Мест", Kind.INTEGER, 0))
-                && space.objectAttributes().stream().noneMatch(a -> a.name().equals("Проектор"))), "bulk commits across floors");
-            check(space(store, 0).description().equals("Первое") && space(store, 1).description().equals("Второе"),
-                "bulk patch keeps individual descriptions");
-            check(space(store, 1).objectAttributes().contains(new ObjectAttribute("Кафедра", Kind.ENUM, "ЭВМ")),
-                "bulk patch keeps unrelated attributes");
-            check(new JsonReader().parse(Files.readString(path)).get("buildings").get(0).get("floors").get(0)
-                .get("spaces").get(0).getString("sourceTag").equals("keep"), "bulk keeps unknown fields");
-            byte[] before = Files.readAllBytes(path);
-            var snapshot = store.campus();
-            Space a = space(store, 0), b = space(store, 1);
-            try {
-                store.upsertAndSaveAll(List.of(a.withObjectDetails("Не сохранять", a.description(), a.objectType(), a.objectAttributes()),
-                    b.withObjectDetails(b.displayName(), b.description(), b.objectType(), List.of(new ObjectAttribute("Мест", Kind.ENUM, "Ошибка")))));
-                throw new AssertionError("partial bulk save accepted");
-            } catch (IllegalArgumentException expected) {
-                check(store.campus() == snapshot && java.util.Arrays.equals(before, Files.readAllBytes(path)),
-                    "failure in second room rolls back the entire batch");
-            }
-        } finally {
-            Files.deleteIfExists(path);
-        }
     }
 
     private static void checkRoundTrip(Path path) throws IOException {
+        fixture(path);
         ManifestStore store = new ManifestStore(path);
         store.load();
-        Space a = space(store, 0);
-        Space b = space(store, 1);
-        check("ЭВМ".equals(a.objectGroup()), "legacy department resolves to its label");
-        check(a.objectAttributes().contains(new ObjectAttribute(ObjectAttribute.SEATS, Kind.INTEGER, 0)), "legacy zero");
-        check(a.objectAttributes().contains(new ObjectAttribute("Проектор", Kind.BOOLEAN, true)), "legacy equipment");
-        check(a.objectAttributes().contains(new ObjectAttribute("Назначение", Kind.ENUM, "Практика")), "legacy custom value");
-
-        ObjectType workshop = ObjectType.named("Мастерская");
-        var zero = new ObjectAttribute(ObjectAttribute.SEATS, Kind.INTEGER, 0);
-        var no = new ObjectAttribute("Проектор", Kind.BOOLEAN, false);
-        var firstOption = new ObjectAttribute("Назначение", Kind.ENUM, "Практика");
-        var secondOption = new ObjectAttribute("Назначение", Kind.ENUM, "Студия");
-        store.upsertAndSave(a.withObjectDetails("Мастерская 1", a.description(), workshop, List.of(zero, no, firstOption)), "1");
-        check(!store.catalog().types().contains(ObjectType.ROOM), "last legacy room no longer supplies its type");
-        check(store.catalog().attributes(ObjectType.RESTROOM).isEmpty(), "WC cannot inherit workshop attributes");
-        JsonValue raw = new JsonReader().parse(Files.readString(path)).get("buildings").get(0)
-            .get("floors").get(0).get("spaces");
-        check(raw.get(0).get("unknown").getBoolean("tag"), "unknown fields survive");
-        check(raw.get(1).get("objectType") == null && raw.get(1).getString("category").equals("wc"), "untouched legacy entry survives");
-        check(raw.get(0).get("objectAttributes").get("Проектор").isBoolean(), "boolean saved as native JSON");
-
+        Space a = space(store, 0), b = space(store, 1);
+        check("А".equals(a.objectGroup()) && "Б".equals(b.objectGroup()), "произвольная строковая группировка");
+        ObjectType booleans = a.objectType().withGrouping("Проектор");
+        store.upsertAndSave(a.withObjectDetails(a.displayName(), a.description(), booleans, a.objectAttributes()), "1");
         store.load();
+        a = space(store, 0); b = space(store, 1);
+        check("Нет".equals(a.objectGroup()) && "Да".equals(b.objectGroup()), "настройка действует на все объекты типа и сохраняет false");
+        check(a.objectType().equals(b.objectType()), "тип загружается из общего определения");
+        var root = new JsonReader().parse(Files.readString(path));
+        check(root.get("objectTypes").size == 1 && root.get("objectTypes").get(0).getString("groupBy").equals("Проектор"),
+            "настройка хранится один раз на тип");
+        check(root.get("buildings").get(0).get("floors").get(0).get("spaces").get(0).getString("sourceTag").equals("keep"),
+            "неизвестные метаданные сохраняются");
+        ObjectType integers = a.objectType().withGrouping("Мест");
+        store.upsertAndSave(a.withObjectDetails(a.displayName(), a.description(), integers, a.objectAttributes()), "1");
+        check("0".equals(space(store, 0).objectGroup()) && "20".equals(space(store, 1).objectGroup()), "числовая группировка, включая ноль");
         a = space(store, 0);
-        check(a.edited() && a.modelNodeName().equals("a_hitbox") && a.displayName().equals("Мастерская 1"), "identity and label survive reopen");
-        check(a.objectAttributes().equals(List.of(zero, no, firstOption)), "typed values survive reopen");
-        store.upsertAndSave(b.withObjectDetails(b.displayName(), "", workshop, List.of(secondOption)), "1");
-        store.upsertAndSave(a.withObjectDetails(a.displayName(), "", workshop, List.of(no, secondOption)), "1");
-        var definitions = store.catalog().attributes(workshop);
-        check(definitions.stream().noneMatch(def -> def.name().equals(ObjectAttribute.SEATS)), "last value removes attribute");
-        check(definitions.stream().filter(def -> def.kind() == Kind.ENUM).findFirst().orElseThrow().options()
-            .equals(List.of("Студия")), "last assignment removes enum option");
-        check(!store.catalog().types().contains(ObjectType.RESTROOM), "last legacy WC no longer supplies its type");
+        store.upsertAndSave(a.withObjectDetails(a.displayName(), a.description(), integers.withGrouping("Несуществующий"), a.objectAttributes()), "1");
+        check(store.campus().getAllSpaces().stream().allMatch(s -> s.objectGroup() == null), "без атрибута нет подгруппы");
+        a = space(store, 0);
+        ObjectType plain = a.objectType().withGrouping(null);
+        store.upsertAndSave(a.withObjectDetails(a.displayName(), a.description(), plain, a.objectAttributes()), "1");
+        store.load();
+        check(store.campus().getAllSpaces().stream().allMatch(s -> s.objectType().groupBy() == null && s.objectGroup() == null),
+            "отключение группировки переживает загрузку");
+        a = space(store, 0);
+        ObjectType newType = ObjectType.named("Студия").withGrouping("Секция");
+        store.upsertAndSave(a.withObjectDetails("Новый объект", "", newType, a.objectAttributes()), "1");
+        check(space(store, 0).objectGroup().equals("А") && space(store, 1).objectGroup() == null,
+            "настройки разных типов независимы");
+        b = space(store, 1);
+        store.upsertAndSave(b.withObjectDetails(b.displayName(), b.description(), newType, b.objectAttributes()), "2");
+        check(store.catalog().types().equals(List.of(newType)), "неиспользуемый тип удаляется из справочника");
+    }
+
+    private static void checkBulk(Path path) throws IOException {
+        fixture(path);
+        ManifestStore store = new ManifestStore(path);
+        store.load();
+        var edit = new SpaceEdit(null, false, null, null,
+            List.of(new ObjectAttribute("Мест", Kind.INTEGER, 0)), Set.of("Проектор"));
+        store.upsertAndSaveAll(store.campus().getAllSpaces().stream().map(edit::applyTo).toList());
+        store.load();
+        check(store.campus().getAllSpaces().stream().allMatch(s -> s.edited()
+            && s.objectAttributes().contains(new ObjectAttribute("Мест", Kind.INTEGER, 0))
+            && s.objectAttributes().stream().noneMatch(a -> a.name().equals("Проектор"))), "массовое сохранение на разных этажах");
+        check(space(store, 0).description().equals("Первое") && space(store, 1).description().equals("Второе"),
+            "массовое изменение сохраняет индивидуальные поля");
+        Space a = space(store, 0), b = space(store, 1);
         var snapshot = store.campus();
-        var old = space(store, 0);
         byte[] before = Files.readAllBytes(path);
         try {
-            store.upsertAndSave(old.withObjectDetails("Ошибка", "", workshop,
-                List.of(new ObjectAttribute("Назначение", Kind.INTEGER, 1))), "1");
-            throw new AssertionError("conflicting attribute kind accepted");
+            store.upsertAndSaveAll(List.of(a.withObjectDetails("Не сохранять", a.description(), a.objectType(), a.objectAttributes()),
+                b.withObjectDetails(b.displayName(), b.description(), b.objectType(), List.of(new ObjectAttribute("Мест", Kind.ENUM, "Ошибка")))));
+            throw new AssertionError("принято несовпадение видов атрибута");
         } catch (IllegalArgumentException expected) {
-            check(store.campus() == snapshot && java.util.Arrays.equals(before, Files.readAllBytes(path)),
-                "validation failure leaves file and catalog unchanged");
+            check(store.campus() == snapshot && Arrays.equals(before, Files.readAllBytes(path)), "ошибка откатывает весь пакет");
         }
-        // Каталог вместо файла заставляет итоговую замену завершиться ошибкой.
+        try {
+            store.upsertAndSaveAll(List.of(a.withObjectDetails(a.displayName(), a.description(), a.objectType().withGrouping("Мест"), a.objectAttributes()), b));
+            throw new AssertionError("приняты противоречивые настройки типа");
+        } catch (IllegalArgumentException expected) {
+            check(store.campus() == snapshot && Arrays.equals(before, Files.readAllBytes(path)), "конфликт настройки не меняет файл");
+        }
         Files.delete(path);
         Files.createDirectory(path);
         try {
-            store.upsertAndSave(old.withObjectDetails("Не сохраняется", "", workshop, List.of()), "1");
-            throw new AssertionError("invalid target accepted");
+            store.upsertAndSave(a.withObjectDetails("Не сохранять", "", a.objectType(), List.of()), "1");
+            throw new AssertionError("принят недоступный путь");
         } catch (IOException expected) {
-            check(Files.isDirectory(path) && store.campus() == snapshot, "write failure leaves campus unchanged");
+            check(Files.isDirectory(path) && store.campus() == snapshot, "ошибка записи сохраняет текущий кампус");
+        } finally {
+            Files.delete(path);
         }
     }
 
-    private static Space space(ManifestStore store, int index) {
-        return store.campus().getAllSpaces().get(index);
+    private static void checkInvalidFormats() {
+        for (String json : List.of(
+            "{\"buildings\":[]}",
+            "{\"objectTypes\":[{\"id\":\"x\",\"name\":\"Тип\"},{\"id\":\"x\",\"name\":\"Другой\"}],\"buildings\":[]}",
+            """
+            {"objectTypes":[],"buildings":[{"id":"main","floors":[{"id":"1","spaces":[
+              {"id":"a","name":"A","modelNode":"a_hitbox","objectType":"неизвестный"}]}]}]}
+            """,
+            """
+            {"objectTypes":[],"buildings":[{"id":"main","floors":[{"id":"1","spaces":[
+              {"id":"a","name":"A","modelNode":"a_hitbox","objectType":{"id":"a","name":"Старый формат"}}]}]}]}
+            """)) {
+            try {
+                new ManifestParser().parse(new JsonReader().parse(json));
+                throw new AssertionError("принят недопустимый формат");
+            } catch (IllegalArgumentException | IllegalStateException expected) { }
+        }
     }
 
-    private static void check(boolean condition, String message) {
-        if (!condition) throw new AssertionError(message);
-    }
+    private static Space space(ManifestStore store, int index) { return store.campus().getAllSpaces().get(index); }
+    private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
 }

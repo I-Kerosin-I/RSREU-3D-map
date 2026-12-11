@@ -6,7 +6,6 @@ import org.rsreu.map.domain.campus.Space;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Сценарий поиска аудиторий и помещений по запросу или категории.
@@ -40,21 +39,20 @@ public class FindRoomsUseCase {
     }
 
     /**
-     * Возвращает все помещения категории, при необходимости ограничивая выборку
-     * одной подкатегорией, в порядке отображаемых названий.
+     * Возвращает объекты типа, при необходимости ограничивая выборку значением атрибута группировки.
      *
-     * @param category    идентификатор категории из классификатора манифеста
-     * @param subcategory идентификатор подкатегории или {@code null} для всей категории
+     * @param typeId идентификатор типа
+     * @param group значение группы или {@code null} для всего типа
      */
-    public List<Space> findByCategory(String category, String subcategory) {
-        if (category == null) {
+    public List<Space> findByType(String typeId, String group) {
+        if (typeId == null) {
             return List.of();
         }
 
         Campus campus = campusRepository.getCampus();
         return campus.getAllSpaces().stream()
-            .filter(space -> Objects.equals(space.category(), category))
-            .filter(space -> subcategory == null || Objects.equals(space.subcategory(), subcategory))
+            .filter(space -> space.objectType() != null && space.objectType().id().equals(typeId))
+            .filter(space -> group == null || group.equals(space.objectGroup()))
             .sorted(Comparator.comparing(Space::displayName))
             .toList();
     }

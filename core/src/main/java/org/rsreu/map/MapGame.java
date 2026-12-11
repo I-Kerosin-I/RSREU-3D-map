@@ -16,7 +16,6 @@ import org.rsreu.map.controller.MapController;
 import org.rsreu.map.content.InMemoryCampusRepository;
 import org.rsreu.map.content.ManifestStore;
 import org.rsreu.map.domain.campus.Campus;
-import org.rsreu.map.domain.campus.CategoryTaxonomy;
 import org.rsreu.map.input.CameraInputController;
 import org.rsreu.map.input.RoomPicker;
 import org.rsreu.map.input.WorkArea;
@@ -91,9 +90,6 @@ public class MapGame extends ApplicationAdapter {
 
     /** Хранит исходное дерево манифеста; редактор аудиторий сохраняет изменения через него. */
     private ManifestStore manifestStore;
-
-    /** Дерево категорий панели объектов, разбираемое вместе с манифестом. */
-    private CategoryTaxonomy taxonomy;
 
     /** Наложение Scene2D: боковая панель, поиск, дерево категорий, подсказка при наведении. */
     private UiTheme uiTheme;
@@ -207,7 +203,7 @@ public class MapGame extends ApplicationAdapter {
         // Преобразователь идентификаторов этажей переводит имя узла хитбокса ("floor2")
         // в идентификатор этажа из манифеста ("2") для заполнения редактора аудиторий.
         uiTheme = new UiTheme();
-        hud = new MapHud(uiTheme, mapController, taxonomy, manifestStore, hitboxNodeName -> {
+        hud = new MapHud(uiTheme, mapController, manifestStore, hitboxNodeName -> {
             String floorNodeName = roomPicker == null ? null : roomPicker.floorOf(hitboxNodeName);
             return floorNodeName == null ? null : floorNodeName.replaceFirst("floor", "");
         });
@@ -230,12 +226,10 @@ public class MapGame extends ApplicationAdapter {
         try {
             manifestStore = new ManifestStore();
             manifestStore.load();
-            taxonomy = manifestStore.taxonomy();
             return manifestStore.campus();
         } catch (Exception e) {
             Gdx.app.error("MapGame", "Manifest unavailable, continuing without room metadata: " + e.getMessage(), e);
             manifestStore = new ManifestStore();
-            taxonomy = CategoryTaxonomy.EMPTY;
             return new Campus(List.of());
         }
     }

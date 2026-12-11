@@ -269,8 +269,8 @@ public final class RoomEditorPanel {
         }
         floorId = original.floorId().value();
         for (ObjectType type : catalog.types()) types.putIfAbsent(type.id(), type);
-        for (Space space : spaces) types.putIfAbsent(space.objectType().id(), space.objectType());
-        ObjectType commonType = spaces.stream().allMatch(space -> space.objectType().id().equals(original.objectType().id()))
+        for (Space space : spaces) if (space.objectType() != null) types.putIfAbsent(space.objectType().id(), space.objectType());
+        ObjectType commonType = spaces.stream().allMatch(space -> java.util.Objects.equals(space.objectType(), original.objectType()))
             ? original.objectType() : null;
         idField.setDisabled(true);
         idField.setText(bulk ? "Выбрано объектов: " + spaces.size() : original.id().value());
@@ -360,7 +360,7 @@ public final class RoomEditorPanel {
         attributesSlot.setActor(draft == null ? wrappedHint("Сначала выберите тип объекта.") : draft.table);
 
         boolean discardsOriginal = type != null && originals.stream().anyMatch(space ->
-            !space.objectType().id().equals(type.id()) && !space.objectAttributes().isEmpty());
+            !hasType(space, type) && !space.objectAttributes().isEmpty());
         warning.setText("При смене типа атрибуты прежнего типа будут удалены у соответствующих объектов.");
         warningSlot.setActor(discardsOriginal ? warning : null);
         warningSlot.padBottom(discardsOriginal ? GAP : 0f);
@@ -370,7 +370,7 @@ public final class RoomEditorPanel {
     private List<ObjectAttribute> initialAttributes(ObjectType type) {
         if (!bulk) return isOriginalType(type) ? original.objectAttributes() : List.of();
         Map<String, ObjectAttribute> union = new LinkedHashMap<>();
-        originals.stream().filter(space -> space.objectType().id().equals(type.id()))
+        originals.stream().filter(space -> hasType(space, type))
             .flatMap(space -> space.objectAttributes().stream()).forEach(attribute -> union.putIfAbsent(attribute.key(), attribute));
         return List.copyOf(union.values());
     }
@@ -380,7 +380,11 @@ public final class RoomEditorPanel {
     }
 
     private boolean isOriginalType(ObjectType type) {
-        return original != null && type.id().equals(original.objectType().id());
+        return original != null && hasType(original, type);
+    }
+
+    private static boolean hasType(Space space, ObjectType type) {
+        return space.objectType() != null && type != null && space.objectType().id().equals(type.id());
     }
 
     private void save() {
@@ -390,17 +394,19 @@ public final class RoomEditorPanel {
                 throw new IllegalArgumentException("Выберите тип объекта или завершите добавление типа.");
             }
             String description = descriptionArea.getText();
+            AttributeDraft draft = type == null ? null : drafts.get(type.id());
+            boolean groupingChanged = draft != null && !java.util.Objects.equals(type.groupBy(), draft.groupingAttribute);
+            if (draft != null) type = type.withGrouping(draft.groupingAttribute);
             if (bulk) {
-                AttributeDraft draft = type == null ? null : drafts.get(type.id());
                 List<ObjectAttribute> assigned = draft == null ? List.of() : draft.buildAttributes();
                 java.util.Set<String> removed = draft == null ? java.util.Set.of() : draft.removedKeys;
                 if (!applyName.isChecked() && !applyDescription.isChecked() && !applyType.isChecked()
-                    && assigned.isEmpty() && removed.isEmpty()) {
+                    && assigned.isEmpty() && removed.isEmpty() && !groupingChanged) {
                     throw new IllegalArgumentException("Отметьте хотя бы одно изменение для выбранных объектов.");
                 }
                 SpaceEdit edit = new SpaceEdit(applyName.isChecked() ? requiredText(nameField, "Введите название объекта.") : null,
                     applyDescription.isChecked(), description.isBlank() ? null : description,
-                    applyType.isChecked() ? type : null, assigned, removed);
+                    applyType.isChecked() || groupingChanged ? type : null, assigned, removed);
                 saveHandler.onSave(originals.stream().map(edit::applyTo).toList());
             } else {
                 String name = requiredText(nameField, "Введите название объекта.");
@@ -427,8 +433,12 @@ public final class RoomEditorPanel {
         private final TextField customName = textField("Название атрибута");
         private final SelectBox<Choice<Kind>> customKind = selectBox();
         private final Label emptyHint = wrappedLabel("Нет заданных атрибутов. Их можно добавить ниже.", "hint");
+        private final SelectBox<Choice<String>> groupingSelect = selectBox();
+        private String groupingAttribute;
 
         AttributeDraft(ObjectType type, List<ObjectAttribute> initial) {
+            groupingAttribute = type.groupBy();
+            groupingSelect.setName("room-type-grouping");
             for (AttributeDefinition definition : catalog.attributes(type)) {
                 definitions.putIfAbsent(ObjectCatalog.key(definition.name()), definition);
             }
@@ -448,6 +458,10 @@ public final class RoomEditorPanel {
             customForm.add(customKind).growX().minWidth(0).height(FIELD_HEIGHT);
             customForm.add(button("Добавить", "compact", this::addCustom)).height(FIELD_HEIGHT).padLeft(GAP);
 
+            addField(table, "Группировать тип по", groupingSelect, FIELD_HEIGHT);
+            table.add(wrappedLabel("Общая настройка для всех объектов этого типа.", "hint")).growX().minWidth(0).padBottom(GAP);
+            table.row();
+            onChange(groupingSelect, () -> groupingAttribute = groupingSelect.getSelected().value());
             table.add(rowsTable).growX().minWidth(0);
             table.row();
             table.add(addSelect).growX().minWidth(0).height(FIELD_HEIGHT);
@@ -476,7 +490,26 @@ public final class RoomEditorPanel {
             Choice<AttributeDefinition> selected = addSelect.getSelected();
             addSelect.setItems(entries);
             addSelect.setSelected(selected == NEW_ATTRIBUTE ? NEW_ATTRIBUTE : ATTRIBUTE_PLACEHOLDER);
+            refreshGrouping();
             updateCustomForm();
+        }
+
+        private void refreshGrouping() {
+            Map<String, String> names = new LinkedHashMap<>();
+            definitions.values().forEach(def -> names.putIfAbsent(ObjectCatalog.key(def.name()), def.name()));
+            rows.values().forEach(row -> names.putIfAbsent(ObjectCatalog.key(row.definition.name()), row.definition.name()));
+            if (groupingAttribute != null) names.putIfAbsent(ObjectCatalog.key(groupingAttribute), groupingAttribute);
+            Choice<String> none = new Choice<>("Без группировки", null);
+            Array<Choice<String>> choices = new Array<>();
+            choices.add(none);
+            Choice<String> selected = none;
+            for (String name : names.values()) {
+                Choice<String> choice = new Choice<>(name, name);
+                choices.add(choice);
+                if (groupingAttribute != null && ObjectCatalog.key(name).equals(ObjectCatalog.key(groupingAttribute))) selected = choice;
+            }
+            groupingSelect.setItems(choices);
+            groupingSelect.setSelected(selected);
         }
 
         private void attributeChoiceChanged() {

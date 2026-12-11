@@ -5,7 +5,6 @@ import org.rsreu.map.content.InMemoryCampusRepository;
 import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.Space;
-import org.rsreu.map.domain.campus.SpaceType;
 import org.rsreu.map.domain.campus.Floor;
 import org.rsreu.map.domain.model.RoomId;
 import org.rsreu.map.domain.model.FloorId;
@@ -126,8 +125,8 @@ public class MapController {
         if (!state.editMode() || hitbox == null || floorId == null || !hitbox.endsWith("_hitbox")) return;
         String id = hitbox.substring(0, hitbox.length() - "_hitbox".length());
         Space draft = draftSpaces.computeIfAbsent(id, ignored -> new Space(new RoomId(id),
-            "а." + id.replaceFirst("^main_room_", ""), new FloorId(floorId), SpaceType.ROOM,
-            hitbox, null, null, null, null, List.of(), Map.of(), false));
+            "а." + id.replaceFirst("^main_room_", ""), new FloorId(floorId),
+            hitbox, null, false, null, List.of()));
         selectObject(draft, additive);
     }
 
@@ -230,7 +229,7 @@ public class MapController {
 
     private List<String> groupHitboxes(String typeId, String groupId) {
         List<Space> spaces = campus().getAllSpaces().stream()
-            .filter(space -> space.objectType().id().equals(typeId))
+            .filter(space -> space.objectType() != null && space.objectType().id().equals(typeId))
             .filter(space -> groupId == null || Objects.equals(groupId, objectGroupId(space)))
             .sorted(Comparator.comparing(Space::displayName))
             .toList();

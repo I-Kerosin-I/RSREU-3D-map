@@ -14,6 +14,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.ScreenUtils;
 import org.rsreu.map.domain.campus.Space;
+import org.rsreu.map.domain.campus.ObjectAttribute;
+import org.rsreu.map.domain.campus.ObjectType;
+import org.rsreu.map.domain.model.FloorId;
+import org.rsreu.map.domain.model.RoomId;
 import org.rsreu.map.schedule.RsreuScheduleService;
 import org.rsreu.map.schedule.ScheduleLesson;
 import org.rsreu.map.schedule.ScheduleResult;
@@ -22,6 +26,7 @@ import org.rsreu.map.ui.UiTheme;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Границы столбца времени, капсулы видов занятий и отступы прокрутки при реальной ширине панели. */
@@ -46,6 +51,7 @@ public final class SchedulePanelTest {
         var stage = new Stage();
         try {
             var panel = new SchedulePanel(theme, new RsreuScheduleService());
+            checkInfoCard(panel);
             var root = new Table();
             root.setFillParent(true);
             root.add().grow();
@@ -93,6 +99,26 @@ public final class SchedulePanelTest {
                 finally { pixmap.dispose(); }
             }
         } finally { stage.dispose(); theme.dispose(); }
+    }
+
+    private static void checkInfoCard(SchedulePanel panel) throws Exception {
+        var space = new Space(new RoomId("main_room_210"), "210", new FloorId("2"),
+            "main_room_210_hitbox", "Описание аудитории", true,
+            ObjectType.named("Аудитория").withGrouping("Кафедра"), List.of(
+                new ObjectAttribute("Количество мест", ObjectAttribute.Kind.INTEGER, 30),
+                new ObjectAttribute("Компьютеры", ObjectAttribute.Kind.INTEGER, 0),
+                new ObjectAttribute("Проектор", ObjectAttribute.Kind.BOOLEAN, true),
+                new ObjectAttribute("Кондиционер", ObjectAttribute.Kind.BOOLEAN, false),
+                new ObjectAttribute("Кафедра", ObjectAttribute.Kind.ENUM, "ВМ")));
+        var fillInfoCard = SchedulePanel.class.getDeclaredMethod("fillInfoCard", Space.class);
+        fillInfoCard.setAccessible(true);
+        fillInfoCard.invoke(panel, space);
+        Label attributes = ((Group) panel.getActor()).findActor("room-attributes");
+        check(attributes.getText().toString().equals("Этаж 2\nКоличество мест: 30\nКомпьютеры: 0\nПроектор: Да\nКондиционер: Нет\nКафедра: ВМ"),
+            "карточка показывает все виды атрибутов, включая ноль и отрицательные логические значения");
+        fillInfoCard.invoke(panel, space.withObjectDetails("210", "", ObjectType.named("Аудитория").withGrouping("Кафедра"), List.of()));
+        check(attributes.getText().toString().equals("Этаж 2"), "после смены аудитории прежние атрибуты не остаются");
+        fillInfoCard.invoke(panel, new Object[]{null});
     }
 
     private static com.badlogic.gdx.scenes.scene2d.ui.ScrollPane findScroll(Group group) {

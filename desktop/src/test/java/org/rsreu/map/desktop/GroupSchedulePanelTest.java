@@ -54,8 +54,8 @@ public final class GroupSchedulePanelTest {
         var theme = new UiTheme();
         var stage = new Stage();
         try {
-            Space room = new Space(new RoomId("main_room_210"), "а.210", new FloorId("2"), SpaceType.ROOM,
-                "main_room_210_hitbox", null, null, null, null, List.of(), Map.of(), true);
+            Space room = new Space(new RoomId("main_room_210"), "а.210", new FloorId("2"),
+                "main_room_210_hitbox", null, true, ObjectType.named("Аудитория"), List.of());
             BuildingId building = new BuildingId("main");
             var campus = new Campus(List.of(new Building(building, "Главный", List.of(new Floor(new FloorId("2"), building, 2, 0, List.of(room))))));
             var repository = new InMemoryCampusRepository(campus);

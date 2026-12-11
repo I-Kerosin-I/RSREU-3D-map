@@ -63,8 +63,8 @@ public final class GroupScheduleTest {
     }
 
     private static Space room(String id, String label) {
-        return new Space(new RoomId(id), label, new FloorId("2"), SpaceType.ROOM, id + "_hitbox", null,
-            null, null, null, List.of(), Map.of(), true);
+        return new Space(new RoomId(id), label, new FloorId("2"), id + "_hitbox", null,
+            true, ObjectType.named("Аудитория"), List.of());
     }
 
     private static Campus campus(Space... rooms) {

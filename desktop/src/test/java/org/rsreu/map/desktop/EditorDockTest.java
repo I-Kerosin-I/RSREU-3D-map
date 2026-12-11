@@ -56,7 +56,7 @@ public final class EditorDockTest {
         Space b = store.campus().getAllSpaces().stream().filter(s -> s.id().value().equals("main_room_102k")).findFirst().orElseThrow();
         var repository = new InMemoryCampusRepository(store.campus());
         var controller = new MapController(new FindRoomsUseCase(repository), repository);
-        var hud = new MapHud(theme, controller, store.taxonomy(), store, node -> "1");
+        var hud = new MapHud(theme, controller, store, node -> "1");
         try {
             draw(hud);
             com.badlogic.gdx.scenes.scene2d.ui.TextButton floor2 = hud.getStage().getRoot().findActor("floor:2");
