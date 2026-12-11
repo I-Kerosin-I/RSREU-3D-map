@@ -130,7 +130,7 @@ public final class GroupSchedulePanelTest {
             check(source.groups.size() == 2, "returning to group tab reuses the loaded schedule");
             field.setText("");
             load.fire(new ChangeEvent());
-            check(text(view, "Введите номер группы") && source.groups.size() == 2, "empty group input has a local validation message");
+            check(text(view, "Выберите группу из списка") && source.groups.size() == 2, "empty group input has a local validation message");
         } finally { stage.dispose(); theme.dispose(); }
     }
 
@@ -191,8 +191,13 @@ public final class GroupSchedulePanelTest {
         final List<Consumer<ScheduleResult>> groups = new ArrayList<>(), rooms = new ArrayList<>();
         public void fetchAsync(String building, String room, Consumer<ScheduleResult> callback) { rooms.add(callback); }
         public void fetchGroupAsync(String group, Consumer<ScheduleResult> callback) { groups.add(callback); }
+        public void fetchDirectoryAsync(ScheduleDirectory directory, Consumer<ScheduleDirectoryResult> callback) {
+            callback.accept(ScheduleDirectoryResult.ok(List.of(new ScheduleOption(1, "645"), new ScheduleOption(2, "546"))));
+        }
+        public void fetchSelectionAsync(ScheduleDirectory directory, ScheduleOption option, Consumer<ScheduleResult> callback) { groups.add(callback); }
         public String browserUrl(String building) { return "https://rasp.rsreu.ru/schedule-frame/classroom?building=" + building; }
         public String groupBrowserUrl() { return "https://rasp.rsreu.ru/schedule-frame/group"; }
+        public String lecturerBrowserUrl() { return "https://rasp.rsreu.ru/schedule-frame/lecturer"; }
     }
 
     private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message); }

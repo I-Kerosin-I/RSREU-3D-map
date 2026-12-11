@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Fetches classroom and group schedules from rasp.rsreu.ru.
+ * Fetches classroom, group and lecturer schedules and their directories from rasp.rsreu.ru.
  * <p>
  * The site renders a week grid server-side for
  * {@code /schedule-frame/classroom?building=X&classroom=<value>}, where the
@@ -31,17 +31,65 @@ public final class RsreuScheduleService implements ScheduleSource {
 
     private static final String BASE_URL = "https://rasp.rsreu.ru/schedule-frame/classroom";
     private static final String GROUP_URL = "https://rasp.rsreu.ru/schedule-frame/group";
+    private static final String LECTURER_URL = "https://rasp.rsreu.ru/schedule-frame/lecturer";
     private static final int TIMEOUT_MS = 10000;
     /** Building letter of the main campus on rasp.rsreu.ru. */
     public static final String MAIN_BUILDING = "C";
 
-    /** One parsed entry of the classroom autocomplete list. */
-    private record ClassroomOption(int value, String label) {
-    }
-
-    private volatile List<ClassroomOption> groupOptions;
+    private volatile List<ScheduleOption> groupOptions;
+    private volatile List<ScheduleOption> lecturerOptions;
 
     public String groupBrowserUrl() { return GROUP_URL; }
+
+    public String lecturerBrowserUrl() { return LECTURER_URL; }
+
+    public void fetchDirectoryAsync(ScheduleDirectory directory, Consumer<ScheduleDirectoryResult> callback) {
+        Thread thread = new Thread(() -> {
+            ScheduleDirectoryResult result;
+            try { result = ScheduleDirectoryResult.ok(directory(directory)); }
+            catch (Exception e) { result = ScheduleDirectoryResult.fail("Не удалось загрузить список: " + e.getMessage()); }
+            ScheduleDirectoryResult delivered = result;
+            Gdx.app.postRunnable(() -> callback.accept(delivered));
+        }, "rsreu-schedule-directory");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    public void fetchSelectionAsync(ScheduleDirectory directory, ScheduleOption option, Consumer<ScheduleResult> callback) {
+        Thread thread = new Thread(() -> {
+            ScheduleResult result;
+            try { result = fetchSelection(directory, option); }
+            catch (Exception e) { result = ScheduleResult.fail("Ошибка сети: " + e.getMessage(), directoryUrl(directory)); }
+            ScheduleResult delivered = result;
+            Gdx.app.postRunnable(() -> callback.accept(delivered));
+        }, "rsreu-selected-schedule-fetch");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    List<ScheduleOption> directory(ScheduleDirectory directory) throws IOException {
+        List<ScheduleOption> options = directory == ScheduleDirectory.GROUP ? groupOptions : lecturerOptions;
+        if (options == null) {
+            options = readOptions(get(directoryUrl(directory)), directory == ScheduleDirectory.GROUP ? "group" : "lecturer")
+                .stream().filter(option -> option.id() > 0).toList();
+            if (directory == ScheduleDirectory.GROUP) groupOptions = options;
+            else lecturerOptions = options;
+        }
+        return options;
+    }
+
+    ScheduleResult fetchSelection(ScheduleDirectory directory, ScheduleOption option) throws IOException {
+        String base = directoryUrl(directory);
+        if (option == null || directory(directory).stream().noneMatch(entry -> entry.id() == option.id())) {
+            return ScheduleResult.fail("Выберите значение из списка", base);
+        }
+        String url = base + (directory == ScheduleDirectory.GROUP ? "?group=" : "?lecturer=") + option.id();
+        return ScheduleResult.ok(parseWeekTable(get(url)), url);
+    }
+
+    private static String directoryUrl(ScheduleDirectory directory) {
+        return directory == ScheduleDirectory.GROUP ? GROUP_URL : LECTURER_URL;
+    }
 
     public void fetchGroupAsync(String groupNumber, Consumer<ScheduleResult> callback) {
         Thread thread = new Thread(() -> {
@@ -58,15 +106,11 @@ public final class RsreuScheduleService implements ScheduleSource {
     ScheduleResult fetchGroup(String groupNumber) throws IOException {
         String target = normalize(groupNumber == null ? "" : groupNumber);
         if (target.isBlank()) return ScheduleResult.fail("Введите номер группы", GROUP_URL);
-        List<ClassroomOption> options = groupOptions;
-        if (options == null) {
-            options = readOptions(get(GROUP_URL));
-            groupOptions = options;
-        }
-        ClassroomOption option = options.stream().filter(item -> item.value() > 0 && normalize(item.label()).equals(target))
+        List<ScheduleOption> options = directory(ScheduleDirectory.GROUP);
+        ScheduleOption option = options.stream().filter(item -> item.id() > 0 && normalize(item.label()).equals(target))
             .findFirst().orElse(null);
         if (option == null) return ScheduleResult.fail("Группа «" + groupNumber + "» не найдена на rasp.rsreu.ru", GROUP_URL);
-        String url = GROUP_URL + "?group=" + option.value();
+        String url = GROUP_URL + "?group=" + option.id();
         return ScheduleResult.ok(parseWeekTable(get(url)), url);
     }
 
@@ -99,14 +143,14 @@ public final class RsreuScheduleService implements ScheduleSource {
     }
 
     private ScheduleResult fetch(String building, String roomNumber) throws IOException {
-        List<ClassroomOption> options = fetchClassroomOptions(building);
-        ClassroomOption option = resolveOption(options, roomNumber, building);
+        List<ScheduleOption> options = fetchScheduleOptions(building);
+        ScheduleOption option = resolveOption(options, roomNumber, building);
         if (option == null) {
             return ScheduleResult.fail("Аудитория «" + roomNumber + "» не найдена на rasp.rsreu.ru",
                 browserUrl(building));
         }
 
-        String url = BASE_URL + "?building=" + building + "&classroom=" + option.value();
+        String url = BASE_URL + "?building=" + building + "&classroom=" + option.id();
         String html = get(url);
         List<ScheduleLesson> lessons = parseWeekTable(html);
         if (lessons.isEmpty()) {
@@ -115,33 +159,36 @@ public final class RsreuScheduleService implements ScheduleSource {
         return ScheduleResult.ok(lessons, url);
     }
 
-    private List<ClassroomOption> fetchClassroomOptions(String building) throws IOException {
+    private List<ScheduleOption> fetchScheduleOptions(String building) throws IOException {
         String html = get(BASE_URL + "?building=" + building);
-        return readOptions(html);
+        return readOptions(html, "classroom");
     }
 
-    private List<ClassroomOption> readOptions(String html) throws IOException {
-        JsonValue options = extractOptionsJson(html);
+    List<ScheduleOption> readOptions(String html, String field) throws IOException {
+        JsonValue options = extractOptionsJson(html, field);
         if (options == null) {
             throw new IOException("Структура страницы расписания изменилась");
         }
-        List<ClassroomOption> result = new ArrayList<>();
+        List<ScheduleOption> result = new ArrayList<>();
         for (JsonValue option = options.child(); option != null; option = option.next()) {
-            result.add(new ClassroomOption(option.getInt("value", 0), option.getString("label", "")));
+            result.add(new ScheduleOption(option.getInt("value", 0), option.getString("label", "")));
         }
-        return result;
+        return List.copyOf(result);
     }
 
-    /** Extracts the HTML-escaped options JSON of the group/classroom autocomplete. */
-    private JsonValue extractOptionsJson(String html) {
+    /** Selects a named autocomplete, since lecturer pages list departments first. */
+    private JsonValue extractOptionsJson(String html, String field) {
         java.util.regex.Matcher matcher = java.util.regex.Pattern
-            .compile(":options=\"([^\"]*)\"").matcher(html);
-        if (!matcher.find()) {
-            return null;
+            .compile("<[^>]*:options=\"([^\"]*)\"[^>]*>").matcher(html);
+        String encoded = null;
+        while (matcher.find()) {
+            if (matcher.group().contains("name=\"" + field + "\"")) {
+                encoded = matcher.group(1);
+                break;
+            }
         }
-        String json = matcher.group(1)
-            .replace("&quot;", "\"")
-            .replace("&amp;", "&");
+        if (encoded == null) return null;
+        String json = encoded.replace("&quot;", "\"").replace("&amp;", "&");
         try {
             return new JsonReader().parse(json);
         } catch (Exception e) {
@@ -155,14 +202,14 @@ public final class RsreuScheduleService implements ScheduleSource {
      * Cyrillic lookalikes. Labels end with the building letter ("210 C"), which
      * the match drops together with any surrounding spaces.
      */
-    private ClassroomOption resolveOption(List<ClassroomOption> options, String roomNumber,
+    private ScheduleOption resolveOption(List<ScheduleOption> options, String roomNumber,
                                           String building) {
         String target = normalize(roomNumber);
         if (target.isEmpty()) {
             return null;
         }
         String buildingSuffix = " " + building;
-        for (ClassroomOption option : options) {
+        for (ScheduleOption option : options) {
             String label = option.label();
             if (!label.endsWith(buildingSuffix)) {
                 continue;

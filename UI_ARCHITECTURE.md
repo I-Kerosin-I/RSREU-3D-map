@@ -142,6 +142,13 @@ matches a laboratory/business-incubator classroom to the same number in the main
 building. Missing classrooms produce an inline message without changing selection.
 Request versions prevent late group or classroom responses from replacing the active view.
 
+The Lecturer tab uses the site's dedicated lecturer directory and stable selected IDs.
+Groups and lecturers share `SearchDropdown`: an input filters a scrollable popup below
+the field, supporting mouse selection, Up/Down, Enter, Escape and outside-click dismissal.
+Directory responses are cached independently of timetable requests and cannot switch
+the active tab. Each tab retains its last loaded schedule. Closing the dock or entering
+edit mode removes any open popup; its wheel focus cannot leak to the schedule or map.
+
 Bulk editing applies only enabled fields and explicitly changed or removed
 attributes. Other values remain individual to each room. A type change drops
 the previous type's attributes for affected rooms, as in single-object editing.

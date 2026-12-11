@@ -24,12 +24,14 @@ import org.rsreu.map.schedule.ScheduleLesson;
 import org.rsreu.map.schedule.ScheduleResult;
 import org.rsreu.map.schedule.ScheduleSource;
 import org.rsreu.map.schedule.ScheduleRoom;
+import org.rsreu.map.schedule.ScheduleDirectory;
+import org.rsreu.map.schedule.ScheduleOption;
 
 import java.util.List;
 
 /**
  * The right dock shows either the selected room's summary and classroom schedule,
- * or a group's schedule with classroom navigation. Lessons are grouped by day, each
+ * or a group/lecturer schedule with classroom navigation. Lessons are grouped by day, each
  * lesson has an external time column and a colored type capsule, the
  * subject as the main text and the details (group, lecturer) as secondary
  * lines. Falls back to an error state and a browser link when the site is
@@ -52,17 +54,21 @@ public final class SchedulePanel {
     private final TextButton browserButton;
     private final TextButton classroomTab;
     private final TextButton groupTab;
-    private final TextField groupField;
-    private final Table groupControls;
-    private final Container<Table> groupSlot = new Container<Table>().fillX().minWidth(0);
+    private final TextButton lecturerTab;
+    private final SearchDropdown groupPicker;
+    private final SearchDropdown lecturerPicker;
+    private enum Mode { CLASSROOM, GROUP, LECTURER }
+    private Mode mode = Mode.CLASSROOM;
+    private final java.util.Map<Mode, Table> lookupControls = new java.util.EnumMap<>(Mode.class);
+    private final java.util.Map<Mode, ScheduleResult> lookupResults = new java.util.EnumMap<>(Mode.class);
+    private final java.util.Map<Mode, ScheduleOption> requestedOptions = new java.util.EnumMap<>(Mode.class);
+    private final java.util.Set<Mode> loadingDirectories = java.util.EnumSet.noneOf(Mode.class);
+    private final Container<Table> lookupSlot = new Container<Table>().fillX().minWidth(0);
     private final Container<Table> infoSlot = new Container<Table>().fillX().minWidth(0);
     private final Container<Label> statusSlot = new Container<Label>().fillX().minWidth(0);
     private java.util.function.Function<ScheduleRoom, Boolean> roomSelectionHandler = room -> false;
-    private boolean groupMode;
     private boolean roomInitialized;
     private long requestVersion;
-    private String requestedGroup = "";
-    private ScheduleResult groupResult;
     private Cell<Actor> collapseCell;
 
     /** The room whose schedule was requested; guards stale async results. */
@@ -73,7 +79,13 @@ public final class SchedulePanel {
         this.theme = theme;
         this.service = service;
 
-        table = new Table();
+        table = new Table() {
+            @Override public void act(float delta) {
+                super.act(delta);
+                groupPicker.updatePopup();
+                lecturerPicker.updatePopup();
+            }
+        };
         table.setBackground(theme.rightPanelBackground());
         table.pad(UiTheme.SPACE_M, UiTheme.SPACE_S, UiTheme.SPACE_M, UiTheme.SPACE_S);
 
@@ -91,27 +103,18 @@ public final class SchedulePanel {
         header.add(title).left().growX().minWidth(0);
         header.add(refreshButton).right();
 
-        classroomTab = modeButton("Аудитория", "schedule-mode-classroom", () -> setGroupMode(false));
-        groupTab = modeButton("Группа", "schedule-mode-group", () -> setGroupMode(true));
+        classroomTab = modeButton("Аудитория", "schedule-mode-classroom", () -> setMode(Mode.CLASSROOM));
+        groupTab = modeButton("Группа", "schedule-mode-group", () -> setMode(Mode.GROUP));
+        lecturerTab = modeButton("Преподаватель", "schedule-mode-lecturer", () -> setMode(Mode.LECTURER));
         classroomTab.setChecked(true);
         Table modeTabs = new Table();
         modeTabs.add(classroomTab).growX().minWidth(0).height(32).padRight(UiTheme.SPACE_XS);
-        modeTabs.add(groupTab).growX().minWidth(0).height(32);
-        groupField = new TextField("", theme.skin());
-        groupField.setName("schedule-group-number");
-        groupField.setMessageText("Номер группы, например 645");
-        groupField.setOnlyFontChars(false);
-        groupField.setMaxLength(32);
-        groupField.setFocusTraversal(false);
-        groupField.setTextFieldListener((field, key) -> { if (key == '\r' || key == '\n') loadGroup(); });
-        TextButton loadGroup = new TextButton("Показать", theme.skin(), "compact");
-        loadGroup.setName("schedule-load-group");
-        loadGroup.addListener(new ChangeListener() {
-            @Override public void changed(ChangeEvent event, Actor actor) { loadGroup(); }
-        });
-        groupControls = new Table();
-        groupControls.add(groupField).growX().minWidth(0).height(32);
-        groupControls.add(loadGroup).height(32).padLeft(UiTheme.SPACE_XS);
+        modeTabs.add(groupTab).growX().minWidth(0).height(32).padRight(UiTheme.SPACE_XS);
+        modeTabs.add(lecturerTab).growX().minWidth(0).height(32);
+        groupPicker = new SearchDropdown(theme, "schedule-group-number", "Найти группу…", option -> loadSelection(Mode.GROUP, option));
+        lecturerPicker = new SearchDropdown(theme, "schedule-lecturer-name", "Найти преподавателя…", option -> loadSelection(Mode.LECTURER, option));
+        lookupControls.put(Mode.GROUP, lookupControls(Mode.GROUP, groupPicker));
+        lookupControls.put(Mode.LECTURER, lookupControls(Mode.LECTURER, lecturerPicker));
 
         roomLabel = new Label("", theme.skin(), "hint");
         roomLabel.setEllipsis(true);
@@ -138,7 +141,8 @@ public final class SchedulePanel {
         browserButton.addListener(new ClickListener() {
             @Override
             public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent event, float x, float y) {
-                String url = lastUrl != null ? lastUrl : groupMode ? service.groupBrowserUrl() : service.browserUrl(RsreuScheduleService.MAIN_BUILDING);
+                String url = lastUrl != null ? lastUrl : mode == Mode.CLASSROOM
+                    ? service.browserUrl(RsreuScheduleService.MAIN_BUILDING) : lookupUrl(mode);
                 Gdx.app.getNet().openURI(url);
             }
         });
@@ -162,7 +166,7 @@ public final class SchedulePanel {
         table.row();
         table.add(modeTabs).growX().minWidth(0).padTop(UiTheme.SPACE_S);
         table.row();
-        table.add(groupSlot).growX().minWidth(0);
+        table.add(lookupSlot).growX().minWidth(0);
         table.row();
         table.add(roomLabel).left().growX().padTop(2f);
         table.row();
@@ -189,6 +193,8 @@ public final class SchedulePanel {
         style.checkedFontColor = UiTheme.ACCENT;
         TextButton button = new TextButton(text, style);
         button.setName(name);
+        button.getLabel().setEllipsis(true);
+        button.getLabelCell().minWidth(0);
         button.setProgrammaticChangeEvents(false);
         button.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) { action.run(); }
@@ -196,48 +202,104 @@ public final class SchedulePanel {
         return button;
     }
 
-    private void setGroupMode(boolean groupMode) {
-        classroomTab.setChecked(!groupMode);
-        groupTab.setChecked(groupMode);
-        if (this.groupMode == groupMode) return;
-        this.groupMode = groupMode;
+    private Table lookupControls(Mode mode, SearchDropdown picker) {
+        TextButton load = new TextButton("Показать", theme.skin(), "compact");
+        load.setName(mode == Mode.GROUP ? "schedule-load-group" : "schedule-load-lecturer");
+        load.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) { loadCurrent(); }
+        });
+        Table controls = new Table();
+        controls.add(picker).growX().minWidth(0).height(32);
+        controls.add(load).height(32).padLeft(UiTheme.SPACE_XS);
+        return controls;
+    }
+
+    private SearchDropdown picker(Mode mode) { return mode == Mode.GROUP ? groupPicker : lecturerPicker; }
+    private ScheduleDirectory directory(Mode mode) { return mode == Mode.GROUP ? ScheduleDirectory.GROUP : ScheduleDirectory.LECTURER; }
+    private String lookupUrl(Mode mode) { return mode == Mode.GROUP ? service.groupBrowserUrl() : service.lecturerBrowserUrl(); }
+    private String lookupTitle(Mode mode, ScheduleOption option) {
+        return (mode == Mode.GROUP ? "Группа " : "") + option.label() + " · текущая неделя";
+    }
+
+    private void ensureDirectory(Mode target) {
+        SearchDropdown picker = picker(target);
+        if (picker.isReady() || !loadingDirectories.add(target)) return;
+        picker.setLoading();
+        service.fetchDirectoryAsync(directory(target), result -> {
+            loadingDirectories.remove(target);
+            if (result.error() != null) {
+                picker.setError(result.error());
+                if (mode == target) setStatus(result.error(), UiTheme.ERROR);
+            } else {
+                picker.setOptions(result.options());
+                if (mode == target && statusLabel.getText().toString().equals("Загрузка списка…")) setStatus("", UiTheme.TEXT_SECONDARY);
+            }
+        });
+    }
+
+    private void setMode(Mode mode) {
+        classroomTab.setChecked(mode == Mode.CLASSROOM);
+        groupTab.setChecked(mode == Mode.GROUP);
+        lecturerTab.setChecked(mode == Mode.LECTURER);
+        if (this.mode == mode) {
+            if (mode != Mode.CLASSROOM) ensureDirectory(mode);
+            return;
+        }
+        groupPicker.hidePopup();
+        lecturerPicker.hidePopup();
+        this.mode = mode;
         requestVersion++;
-        groupSlot.setActor(groupMode ? groupControls : null);
-        groupSlot.padTop(groupMode ? UiTheme.SPACE_S : 0f);
+        lookupSlot.setActor(mode == Mode.CLASSROOM ? null : lookupControls.get(mode));
+        lookupSlot.padTop(mode == Mode.CLASSROOM ? 0f : UiTheme.SPACE_S);
         fillInfoCard(null);
         lessons.clearChildren();
         setStatus("", UiTheme.TEXT_SECONDARY);
-        if (groupMode) {
-            lastUrl = service.groupBrowserUrl();
-            if (groupResult != null) {
-                roomLabel.setText("Группа " + requestedGroup + " · текущая неделя");
-                render(null, groupResult);
-            } else {
-                roomLabel.setText("Введите номер группы и нажмите «Показать»");
-            }
-        } else {
+        if (mode == Mode.CLASSROOM) {
             loadRoom(requestedRoom);
+        } else {
+            lastUrl = lookupUrl(mode);
+            ensureDirectory(mode);
+            if (lookupResults.containsKey(mode)) {
+                roomLabel.setText(lookupTitle(mode, requestedOptions.get(mode)));
+                render(null, lookupResults.get(mode));
+            } else {
+                roomLabel.setText(mode == Mode.GROUP ? "Выберите группу из списка" : "Выберите преподавателя из списка");
+                if (!picker(mode).isReady()) setStatus(picker(mode).error() == null ? "Загрузка списка…" : picker(mode).error(), UiTheme.TEXT_SECONDARY);
+            }
         }
     }
 
-    private void loadGroup() {
-        if (!groupMode) return;
-        String number = groupField.getText().strip();
-        if (number.isEmpty()) {
-            setStatus("Введите номер группы", UiTheme.WARNING);
+    private void loadCurrent() {
+        if (mode == Mode.CLASSROOM) return;
+        SearchDropdown picker = picker(mode);
+        if (!picker.isReady()) {
+            ensureDirectory(mode);
+            setStatus(picker.error() == null ? "Загрузка списка…" : picker.error(), picker.error() == null ? UiTheme.TEXT_SECONDARY : UiTheme.ERROR);
             return;
         }
-        requestedGroup = number;
-        groupResult = null;
+        ScheduleOption option = picker.resolveSelection();
+        if (option == null) {
+            setStatus(mode == Mode.GROUP ? "Выберите группу из списка" : "Выберите преподавателя из списка", UiTheme.WARNING);
+            picker.showPopup();
+            return;
+        }
+        picker.hidePopup();
+        loadSelection(mode, option);
+    }
+
+    private void loadSelection(Mode target, ScheduleOption option) {
+        if (mode != target) return;
+        requestedOptions.put(target, option);
+        lookupResults.remove(target);
         long version = ++requestVersion;
         lessons.clearChildren();
         fillInfoCard(null);
-        roomLabel.setText("Группа " + number + " · текущая неделя");
-        lastUrl = service.groupBrowserUrl();
+        roomLabel.setText(lookupTitle(target, option));
+        lastUrl = lookupUrl(target);
         setStatus("Загрузка…", UiTheme.TEXT_SECONDARY);
-        service.fetchGroupAsync(number, result -> {
-            if (!groupMode || requestVersion != version) return;
-            groupResult = result;
+        service.fetchSelectionAsync(directory(target), option, result -> {
+            if (mode != target || requestVersion != version) return;
+            lookupResults.put(target, result);
             render(null, result);
         });
     }
@@ -256,6 +318,13 @@ public final class SchedulePanel {
     }
 
     public void setVisible(boolean visible) {
+        if (!visible) {
+            groupPicker.hidePopup(); lecturerPicker.hidePopup();
+            var stage = table.getStage();
+            if (stage != null && stage.getKeyboardFocus() != null && stage.getKeyboardFocus().isDescendantOf(table)) {
+                stage.setKeyboardFocus(null);
+            }
+        }
         table.setVisible(visible);
         table.setTouchable(visible
             ? Touchable.enabled
@@ -264,7 +333,7 @@ public final class SchedulePanel {
 
     /** Tracks the room selection; group mode keeps its current schedule and scroll position. */
     public void showForRoom(Space space) {
-        if (groupMode) {
+        if (mode != Mode.CLASSROOM) {
             requestedRoom = space;
             return;
         }
@@ -290,7 +359,7 @@ public final class SchedulePanel {
         setStatus("Загрузка…", UiTheme.TEXT_SECONDARY);
         service.fetchAsync(RsreuScheduleService.MAIN_BUILDING, roomNumberOf(space), result -> {
             // Drop stale results: the user may have selected another room meanwhile.
-            if (groupMode || requestVersion != version) {
+            if (mode != Mode.CLASSROOM || requestVersion != version) {
                 return;
             }
             render(space, result);
@@ -299,7 +368,7 @@ public final class SchedulePanel {
 
     /** Re-requests the schedule of the active classroom or group view. */
     public void refresh() {
-        if (groupMode) loadGroup();
+        if (mode != Mode.CLASSROOM) loadCurrent();
         else loadRoom(requestedRoom);
     }
 
@@ -429,7 +498,7 @@ public final class SchedulePanel {
             card.add(details).left().growX().minWidth(0).padTop(UiTheme.SPACE_XS);
             card.row();
         }
-        if (groupMode) {
+        if (mode != Mode.CLASSROOM) {
             Table roomActions = new Table().left();
             for (ScheduleRoom room : lesson.rooms()) {
                 TextButton roomButton = new TextButton(room.label(), theme.skin(), "compact");
