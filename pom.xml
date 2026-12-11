@@ -44,7 +44,7 @@
                 <version>${libgdx.version}</version>
                 <classifier>natives-desktop</classifier>
             </dependency>
-            <!-- libGDX official freetype extension: runtime TTF text rendering (Cyrillic UI fonts) -->
+            <!-- Официальное расширение libGDX FreeType: отрисовка TTF-текста во время работы (шрифты интерфейса с кириллицей) -->
             <dependency>
                 <groupId>com.badlogicgames.gdx</groupId>
                 <artifactId>gdx-freetype</artifactId>

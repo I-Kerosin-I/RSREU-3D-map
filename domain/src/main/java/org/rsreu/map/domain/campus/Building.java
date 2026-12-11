@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Represents a single physical building.
+ * Представляет отдельный физический корпус.
  */
 public record Building(
     BuildingId id,
@@ -24,7 +24,7 @@ public record Building(
     }
 
     /**
-     * Finds a floor by its ID.
+     * Находит этаж по его идентификатору.
      */
     public Optional<Floor> findFloor(FloorId floorId) {
         return floors.stream()

@@ -3,8 +3,8 @@ package org.rsreu.map.domain.campus;
 import java.util.List;
 
 /**
- * Displayable category of map objects, e.g. "Кафедры", "WC", "Столовые".
- * Subcategories are optional. Pure metadata, driven by the manifest.
+ * Отображаемая категория объектов карты, например «Кафедры», «WC», «Столовые».
+ * Подкатегории необязательны. Только метаданные, задаваемые манифестом.
  */
 public record CategoryDef(String id, String name, List<SubcategoryDef> subcategories) {
 

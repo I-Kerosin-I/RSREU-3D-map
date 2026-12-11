@@ -17,6 +17,6 @@
     <description>Domain model layer - entities, value objects, IDs</description>
 
     <dependencies>
-        <!-- No external dependencies - plain Java only -->
+        <!-- Без внешних зависимостей — только стандартная Java -->
     </dependencies>
 </project>

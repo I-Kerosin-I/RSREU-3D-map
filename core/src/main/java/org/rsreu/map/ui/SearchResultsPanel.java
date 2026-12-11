@@ -13,10 +13,10 @@ import org.rsreu.map.domain.campus.Space;
 import java.util.List;
 
 /**
- * The temporary result list shown under the search bar while a query is typed.
- * Shows every match; the panel scrolls. Clicking a row selects the object on
- * the map. Rows are rebuilt per search, not per frame. Rows rest quietly on
- * the panel background and highlight only under the cursor.
+ * Временный список результатов под строкой поиска во время ввода запроса.
+ * Показывает все совпадения с прокруткой. Щелчок по строке выбирает объект
+ * на карте. Строки перестраиваются при поиске, а не каждый кадр. Они имеют
+ * обычный фон панели и подсвечиваются только под курсором.
  */
 public final class SearchResultsPanel {
 
@@ -27,7 +27,7 @@ public final class SearchResultsPanel {
     public SearchResultsPanel(UiTheme theme, MapController controller) {
         this.theme = theme;
         this.controller = controller;
-        // padLeft keeps the rows away from the left scrollbar of the pane.
+        // padLeft отделяет строки от левой полосы прокрутки панели.
         container = new Table().top().left().padLeft(5f);
     }
 
@@ -35,7 +35,7 @@ public final class SearchResultsPanel {
         return container;
     }
 
-    /** Replaces the rows with the given search results. */
+    /** Заменяет строки указанными результатами поиска. */
     public void update(List<Space> results) {
         container.clearChildren();
 
@@ -54,9 +54,9 @@ public final class SearchResultsPanel {
     }
 
     /**
-     * A result row: the row highlights as a whole (hover and clicks work
-     * between the labels too), while the invisible row space right of the
-     * labels still passes clicks through to the 3D scene.
+     * Строка результата: подсвечивается целиком (наведение и щелчки работают
+     * и между подписями), а невидимая область справа от подписей
+     * по-прежнему пропускает щелчки в 3D-сцену.
      */
     private Table resultRow(Space space) {
         Table row = new Table();

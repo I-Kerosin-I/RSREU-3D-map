@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-/** Async races, group-view persistence and classroom navigation through real widgets. */
+/** Асинхронные гонки, сохранение режима группы и переход к аудиториям через настоящие виджеты. */
 public final class GroupSchedulePanelTest {
     public static void main(String[] args) {
         var failure = new AtomicReference<Throwable>();

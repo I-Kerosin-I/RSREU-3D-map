@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Standalone layout regression checks using the real desktop fonts and widgets. */
+/** Самостоятельные регрессионные проверки компоновки с настоящими шрифтами и виджетами настольного приложения. */
 public final class UiLayoutTest {
 
     public static void main(String[] args) {
@@ -87,8 +87,8 @@ public final class UiLayoutTest {
             Drawable rightArrow = arrowOf(right);
 
             for (int i = 0; i < 5; i++) {
-                // Collapse the objects panel: the same button presses against
-                // the left edge, reverses its arrow and stays interactive.
+                // Сворачиваем панель объектов: та же кнопка прижимается к левому краю,
+                // разворачивает стрелку и остаётся интерактивной.
                 left.fire(new ChangeEvent());
                 layout(stage);
                 checkSize(left);
@@ -97,8 +97,8 @@ public final class UiLayoutTest {
                 require(close(position(left).y, openLeft.y), "collapsed left control keeps its expanded height");
                 require(hitTest(stage, left), "collapsed left control is hitable");
                 require(arrowOf(left) != leftArrow, "left arrow reverses when collapsed");
-                // Collapse the schedule panel: the button takes its header spot
-                // (12px panel inset), the arrow reverses, it stays hitable.
+                // Сворачиваем панель расписания: кнопка занимает место в её заголовке
+                // (отступ панели 12 пикселей), разворачивает стрелку и реагирует на нажатия.
                 right.fire(new ChangeEvent());
                 layout(stage);
                 checkSize(right);
@@ -109,7 +109,7 @@ public final class UiLayoutTest {
                 require(hitTest(stage, right), "toggled right control is hitable");
                 System.out.println("right collapsed: pointsRight=" + right.isPointsRight() + " sameArrow=" + (arrowOf(right) == rightArrow));
                 require(arrowOf(right) != rightArrow, "right arrow reverses when collapsed");
-                // Expand both back: the buttons return to their home spots.
+                // Разворачиваем обе панели: кнопки возвращаются на исходные места.
                 left.fire(new ChangeEvent());
                 right.fire(new ChangeEvent());
                 layout(stage);
@@ -240,7 +240,7 @@ public final class UiLayoutTest {
         actor.fire(event);
     }
 
-    /** The menu labels must sit in the center of their highlight boxes. */
+    /** Подписи меню должны находиться по центру своих областей подсветки. */
     private static void checkMenuLabels(Group group) {
         for (Actor actor : group.getChildren()) {
             if (actor instanceof TextButton button

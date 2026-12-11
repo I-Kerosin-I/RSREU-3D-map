@@ -5,7 +5,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.JsonValue;
 
 /**
- * Validates that referenced content (GLB files, node names) exists and is valid.
+ * Проверяет существование и корректность указанного содержимого (GLB-файлов, имён узлов).
  */
 public class ContentValidator {
 
@@ -13,14 +13,14 @@ public class ContentValidator {
     }
 
     /**
-     * Validates the manifest content against the actual GLB files.
+     * Проверяет содержимое манифеста на соответствие фактическим GLB-файлам.
      *
-     * @param glbPath path to the GLB file (relative to assets)
-     * @param manifest the parsed manifest JsonValue
-     * @throws ContentValidationException if validation fails
+     * @param glbPath путь к GLB-файлу (относительно assets)
+     * @param manifest разобранный манифест в виде JsonValue
+     * @throws ContentValidationException при ошибке проверки
      */
     public void validate(String glbPath, JsonValue manifest) throws ContentValidationException {
-        // Check if GLB file exists
+        // Проверяем существование GLB-файла.
         if (glbPath != null && !glbPath.isBlank()) {
             String fullPath = "assets/" + glbPath;
             FileHandle file = Gdx.files.internal(fullPath);
@@ -32,7 +32,7 @@ public class ContentValidator {
     }
 
     /**
-     * Exception thrown when content validation fails.
+     * Исключение при ошибке проверки содержимого.
      */
     public static class ContentValidationException extends Exception {
         public ContentValidationException(String message) {

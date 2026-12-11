@@ -21,7 +21,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import net.mgsx.gltf.scene3d.attributes.PBRColorAttribute;
 
-/** CPU-only regression checks; run main after Maven test-compile. */
+/** Регрессионные проверки только на CPU; запускать main после Maven test-compile. */
 public final class BuildingRenderPassesTest {
 
     private final Pool<Renderable> pool = new Pool<>() {
@@ -32,8 +32,8 @@ public final class BuildingRenderPassesTest {
     };
 
     public static void main(String[] args) {
-        // Camera updates use JNI matrix math that otherwise only an Application
-        // would load; requires the gdx-platform natives jar on the classpath.
+        // Обновления камеры используют матричные вычисления JNI, обычно загружаемые
+        // только Application; нужен JAR с нативными библиотеками gdx-platform в пути классов.
         com.badlogic.gdx.utils.GdxNativesLoader.load();
         BuildingRenderPassesTest tests = new BuildingRenderPassesTest();
         tests.checkPasses();
@@ -110,7 +110,7 @@ public final class BuildingRenderPassesTest {
         checkShellMaterials(passes, shellPart, blend(shellPart.material).opacity);
         require(count(passes.shellLines()) == 1, "shell edges reappear on reverse fade");
 
-        // A source may gain an attribute without changing its object identity.
+        // Источник может получить новый атрибут без смены идентичности объекта.
         shellPart.material.set(ColorAttribute.createEmissive(Color.RED));
         checkShellMaterials(passes, shellPart, blend(shellPart.material).opacity);
         require(first(passes.shellColor()).material.has(ColorAttribute.Emissive),
@@ -217,7 +217,7 @@ public final class BuildingRenderPassesTest {
         require(count(passes.shellDepth()) == 1, "shell path still returns when selection is cleared");
     }
 
-    /** Pure-math checks of the bounded line-only depth pull; no GL context needed. */
+    /** Математические проверки ограниченного сдвига глубины только для линий; контекст GL не требуется. */
     private void checkEdgeBias() {
         PerspectiveCamera perspective = new PerspectiveCamera(60f, 1280f, 720f);
         perspective.near = 0.1f;

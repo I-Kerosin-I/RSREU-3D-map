@@ -5,17 +5,17 @@ import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.math.collision.Ray;
 
 /**
- * Screen-space picking rays. The two-argument {@link Camera#getPickRay(float,
- * float)} assumes the viewport spans the whole window; the classic chrome
- * reserves window space around the 3D work area, so rays must be built against
- * the {@link WorkArea} rectangle instead.
+ * Лучи выбора в экранных координатах. Двухаргументный {@link Camera#getPickRay(float,
+ * float)} предполагает, что область вывода занимает всё окно; стандартные панели
+ * интерфейса резервируют место вокруг 3D-сцены, поэтому лучи нужно строить
+ * относительно прямоугольника {@link WorkArea}.
  */
 public final class Picking {
 
     private Picking() {
     }
 
-    /** A ray through the given window coordinates, or null outside the 3D work area. */
+    /** Луч через заданные координаты окна или null за пределами области 3D-сцены. */
     public static Ray getPickRay(Camera camera, WorkArea workArea, float screenX, float screenY) {
         if (!workArea.containsScreen(screenX, screenY, Gdx.graphics.getHeight())) return null;
         return camera.getPickRay(screenX, screenY, workArea.x, workArea.y,

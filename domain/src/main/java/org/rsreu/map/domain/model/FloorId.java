@@ -1,7 +1,7 @@
 package org.rsreu.map.domain.model;
 
 /**
- * Unique identifier for a floor within a building.
+ * Уникальный идентификатор этажа внутри корпуса.
  */
 public record FloorId(String value) {
 

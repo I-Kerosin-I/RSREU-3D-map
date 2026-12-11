@@ -8,20 +8,20 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.utils.Array;
 
 /**
- * A floating list of actions shown next to the cursor or under a menu button:
- * the shared popup of the menu bar and the room context menu. One instance is
- * a singleton per screen — showing a menu hides the previously open one.
+ * Всплывающий список действий рядом с курсором или под кнопкой меню:
+ * общее меню для строки меню и контекстного меню аудитории. На экране используется
+ * один экземпляр; показ меню скрывает ранее открытое.
  */
 public final class ContextMenu {
 
-    /** One selectable row of the menu. */
+    /** Одна выбираемая строка меню. */
     public record Item(String text, Runnable action) {
     }
 
     private final UiTheme theme;
     private final Table table;
     private final Array<TextButton> buttons = new Array<>();
-    /** Set while the pointer is inside the menu, so an outside click can close it. */
+    /** Устанавливается, пока указатель внутри меню, чтобы щелчок снаружи мог его закрыть. */
     private boolean pointerInside;
 
     public ContextMenu(UiTheme theme) {
@@ -41,8 +41,8 @@ public final class ContextMenu {
     }
 
     /**
-     * Replaces the menu content and shows it with its top-left corner at the
-     * given stage coordinates. Shows nothing when the item list is empty.
+     * Заменяет содержимое меню и показывает его левым верхним углом в заданных
+     * координатах сцены. Ничего не показывает, если список элементов пуст.
      */
     public void show(Stage stage, float x, float y, Iterable<Item> items) {
         table.clearChildren();
@@ -72,8 +72,8 @@ public final class ContextMenu {
                     return super.mouseMoved(event, cx, cy);
                 }
             });
-            // The row highlight comes from the menu-item drawable padding:
-            // fillX stretches it across the row, adjacent rows stay flush.
+            // Подсветка строки задаётся отступами изображения пункта меню:
+            // fillX растягивает её на всю строку, соседние строки остаются без зазоров.
             table.add(button).left().growX().fillX();
             table.row();
             buttons.add(button);
@@ -96,9 +96,9 @@ public final class ContextMenu {
     }
 
     /**
-     * Called from a stage-wide input hook: closes the menu when a press lands
-     * outside of it. Returns true when the menu handled (and consumed) the
-     * press because the pointer was over a menu row.
+     * Вызывается общим обработчиком ввода сцены: закрывает меню при нажатии вне его.
+     * Возвращает true, если меню обработало и поглотило нажатие,
+     * поскольку указатель находился над строкой меню.
      */
     public boolean touchDown(float screenX, float screenY, int button) {
         if (!isVisible()) {
@@ -117,7 +117,7 @@ public final class ContextMenu {
         return pointerInside;
     }
 
-    /** Marks that the pointer currently rests inside the menu rows. */
+    /** Отмечает, что указатель сейчас находится внутри строк меню. */
     public void setPointerInside(boolean inside) {
         pointerInside = inside;
     }

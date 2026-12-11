@@ -12,12 +12,12 @@ import com.badlogic.gdx.utils.ObjectSet;
 import net.mgsx.gltf.scene3d.attributes.PBRColorAttribute;
 
 /**
- * Paints the line primitives of a scene with a single accent color.
+ * Окрашивает линейные примитивы сцены единым акцентным цветом.
  * <p>
- * A glTF file may carry the building surface and its edge wireframe as two
- * separate nodes: one mesh with triangles and one mesh with lines. gdx-gltf keeps
- * the primitive type of each mesh part, and shades line primitives unlit because
- * they carry no normals, so the accent color is written to the material as is.
+ * Файл glTF может хранить поверхность здания и каркас рёбер в отдельных узлах:
+ * одна сетка с треугольниками, другая с линиями. gdx-gltf сохраняет тип примитивов
+ * каждой части сетки и рисует линии без освещения, поскольку у них нет нормалей,
+ * поэтому акцентный цвет записывается в материал без изменений.
  */
 public final class EdgeHighlighter {
 
@@ -27,15 +27,15 @@ public final class EdgeHighlighter {
     }
 
     /**
-     * Recolors every line primitive of the given instance.
+     * Перекрашивает все линейные примитивы указанного экземпляра.
      * <p>
-     * The materials of a {@link ModelInstance} are private copies, so this does not
-     * leak into the underlying model or into other instances of it. Must be called
-     * before the scene is rendered, because shaders are compiled on first use.
+     * Материалы {@link ModelInstance} — собственные копии, поэтому исходная модель
+     * и её другие экземпляры не затрагиваются. Вызывать нужно до отрисовки сцены,
+     * поскольку шейдеры компилируются при первом использовании.
      *
-     * @param instance scene to restyle, may be null
-     * @param accent   color for the lines, may be null
-     * @return number of node parts that were recolored
+     * @param instance сцена для изменения оформления, может быть null
+     * @param accent   цвет линий, может быть null
+     * @return количество перекрашенных частей узлов
      */
     public static int applyAccentColor(ModelInstance instance, Color accent) {
         if (instance == null || accent == null) {
@@ -43,8 +43,8 @@ public final class EdgeHighlighter {
         }
 
         Array<NodePart> lineParts = new Array<>();
-        // Materials of solid parts have to keep their look, so a line part may only
-        // be recolored when no solid part uses the same material.
+        // Материалы сплошных частей должны сохранять вид, поэтому часть с линиями можно
+        // перекрасить только тогда, когда тот же материал не используется сплошной частью.
         ObjectSet<Material> solidMaterials = new ObjectSet<>();
 
         collectParts(instance.nodes, lineParts, solidMaterials);
@@ -66,7 +66,7 @@ public final class EdgeHighlighter {
     }
 
     /**
-     * Counts the line primitives of the given instance.
+     * Подсчитывает линейные примитивы указанного экземпляра.
      */
     public static int countLineParts(ModelInstance instance) {
         if (instance == null) {
@@ -80,9 +80,8 @@ public final class EdgeHighlighter {
     }
 
     /**
-     * Splits every part of the node subtree into line parts and materials of
-     * solid parts. The hierarchy nests meshes below wrapper nodes, so the whole
-     * tree has to be walked.
+     * Разделяет все части поддерева узла на линейные части и материалы сплошных частей.
+     * Иерархия содержит сетки под узлами-обёртками, поэтому нужно обойти всё дерево.
      */
     private static void collectParts(Iterable<Node> nodes, Array<NodePart> lineParts,
                                      ObjectSet<Material> solidMaterials) {

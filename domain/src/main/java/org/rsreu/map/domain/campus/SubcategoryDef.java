@@ -1,8 +1,8 @@
 package org.rsreu.map.domain.campus;
 
 /**
- * Displayable subcategory of map objects, e.g. a single department inside
- * "Кафедры" or М/Ж inside "WC". Pure metadata, driven by the manifest.
+ * Отображаемая подкатегория объектов карты, например отдельная кафедра
+ * в «Кафедры» или М/Ж в «WC». Только метаданные, задаваемые манифестом.
  */
 public record SubcategoryDef(String id, String name) {
 

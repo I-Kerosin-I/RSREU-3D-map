@@ -11,7 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
 
-/** Inner dock edge: dragging resizes the panel without passing input to the map. */
+/** Внутренний край панели: перетаскивание меняет размер, не передавая ввод карте. */
 public final class PanelResizeHandle extends Widget {
 
     public static final float WIDTH = 6f;

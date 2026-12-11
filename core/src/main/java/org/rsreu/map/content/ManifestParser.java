@@ -23,9 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Converts JsonValue manifest data to domain Campus object.
- * Falls back to a minimal stub campus when the manifest is broken, so the
- * application keeps rendering without room metadata.
+ * Преобразует данные манифеста JsonValue в доменный объект Campus.
+ * При повреждении манифеста возвращает минимальный кампус-заглушку,
+ * чтобы приложение продолжало отрисовку без метаданных аудиторий.
  */
 public class ManifestParser {
 
@@ -33,10 +33,10 @@ public class ManifestParser {
     }
 
     /**
-     * Parses the JsonValue manifest into a domain Campus object.
+     * Разбирает манифест JsonValue в доменный объект Campus.
      *
-     * @param root the parsed JSON manifest
-     * @return Campus domain object
+     * @param root разобранный JSON-манифест
+     * @return доменный объект Campus
      */
     public Campus parse(JsonValue root) {
         if (root == null) {
@@ -52,11 +52,11 @@ public class ManifestParser {
     }
 
     /**
-     * Parses the top-level {@code categories} section of the manifest into the
-     * display taxonomy for the object browser panel.
+     * Преобразует раздел {@code categories} верхнего уровня манифеста
+     * в классификатор для отображения в панели объектов.
      *
-     * @param root the parsed JSON manifest
-     * @return the category taxonomy, empty when the manifest defines none
+     * @param root разобранный JSON-манифест
+     * @return классификатор категорий; пустой, если категории не заданы в манифесте
      */
     public CategoryTaxonomy parseCategories(JsonValue root) {
         JsonValue categoriesArray = root == null ? null : root.get("categories");
@@ -276,7 +276,7 @@ public class ManifestParser {
     }
 
     private Campus createStubCampus() {
-        // Create a minimal stub campus for testing
+        // Создаём минимальный кампус-заглушку для тестирования.
         Space stubSpace = new Space(
             new RoomId("room_test"),
             "Test Room",

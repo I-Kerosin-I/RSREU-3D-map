@@ -1,7 +1,7 @@
 package org.rsreu.map.domain.model;
 
 /**
- * Unique identifier for a space (room, corridor, etc.).
+ * Уникальный идентификатор помещения (аудитории, коридора и т. д.).
  */
 public record RoomId(String value) {
 

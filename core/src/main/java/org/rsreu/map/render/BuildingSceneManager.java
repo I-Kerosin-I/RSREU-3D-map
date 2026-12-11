@@ -8,11 +8,11 @@ import net.mgsx.gltf.scene3d.scene.SceneManager;
 import net.mgsx.gltf.scene3d.shaders.PBRShaderProvider;
 
 /**
- * Floors and shell each use nearest-surface depth to reject their own hidden
- * surfaces and wireframes. A fading floor's temporary depth is removed before
- * the next floor, preserving the colors of all translucent layers. Opaque
- * foreground depth is replayed after each clear. All passes retain backbuffer
- * MSAA; the shell sequence and x-ray room overlays follow the floor colors.
+ * Этажи и оболочка используют собственную глубину ближайшей поверхности для отсечения
+ * своих скрытых поверхностей и каркасов. Временная глубина исчезающего этажа удаляется
+ * перед следующим этажом, сохраняя цвета всех полупрозрачных слоёв. После каждой очистки
+ * восстанавливается глубина непрозрачного переднего плана. Все проходы сохраняют MSAA
+ * буфера кадра; после цветов этажей выполняются проходы оболочки и сквозные наложения аудиторий.
  */
 public final class BuildingSceneManager extends SceneManager {
 
@@ -34,8 +34,8 @@ public final class BuildingSceneManager extends SceneManager {
         }
         try {
             renderDepthPass(renderPasses.opaqueDepth());
-            // Alpha-one color copies still carry BlendingAttribute. Keep lines
-            // in a separate batch so sorting cannot move them before the fills.
+            // Цветовые копии с альфой 1 всё ещё содержат BlendingAttribute. Рисуем линии
+            // отдельным пакетом, чтобы сортировка не переместила их перед заполнениями.
             renderPass(renderPasses.opaqueColor());
             renderPass(renderPasses.opaqueLines());
             if (getSkyBox() != null) {
@@ -51,13 +51,13 @@ public final class BuildingSceneManager extends SceneManager {
                 temporaryFloorDepth = true;
             }
             if (temporaryFloorDepth) {
-                // The last fading floor is not an opaque shell occluder. Keep
-                // all accumulated color, but rebuild only opaque foreground depth.
+                // Последний исчезающий этаж не должен непрозрачно перекрывать оболочку по глубине.
+                // Сохраняем весь накопленный цвет, но восстанавливаем только глубину непрозрачного переднего плана.
                 restoreOpaqueDepth();
             }
 
-            // Opaque foreground remains a depth occluder, including from inside.
-            // Interior colors are already available for the shell's blending.
+            // Непрозрачный передний план продолжает перекрывать по глубине, в том числе при взгляде изнутри.
+            // Цвета внутренних частей уже доступны для смешивания оболочки.
             renderDepthPass(renderPasses.shellDepth());
             renderPass(renderPasses.shellColor());
             renderPass(renderPasses.shellLines());
@@ -69,7 +69,7 @@ public final class BuildingSceneManager extends SceneManager {
     }
 
     private void restoreOpaqueDepth() {
-        // Clears run outside a batch and affect depth only, never accumulated color.
+        // Очистка выполняется вне пакета и затрагивает только глубину, сохраняя накопленный цвет.
         Gdx.gl.glDepthMask(true);
         Gdx.gl.glClear(GL20.GL_DEPTH_BUFFER_BIT);
         renderDepthPass(renderPasses.opaqueDepth());

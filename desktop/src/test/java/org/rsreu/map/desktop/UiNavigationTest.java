@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Tree refresh and row metrics, plus compact, symmetric search-icon layout. */
+/** Обновление дерева и размеры строк, а также компактная симметричная компоновка значка поиска. */
 public final class UiNavigationTest {
 
     public static void main(String[] args) {
@@ -151,7 +151,7 @@ public final class UiNavigationTest {
     private static void clickRow(Tree<?, ?> tree, Actor row) {
         com.badlogic.gdx.math.Vector2 point = row.localToAscendantCoordinates(tree,
             new com.badlogic.gdx.math.Vector2(row.getWidth() / 2, row.getHeight() / 2));
-        // The real tree listener reads the node at the click; feed it the same local coordinates.
+        // Настоящий обработчик дерева определяет узел по месту щелчка; передаём ему те же локальные координаты.
         for (var listener : tree.getListeners()) {
             if (listener instanceof com.badlogic.gdx.scenes.scene2d.utils.ClickListener click) {
                 InputEvent event = new InputEvent();

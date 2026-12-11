@@ -1,9 +1,9 @@
 package org.rsreu.map.schedule;
 
 /**
- * One lesson of a classroom or group schedule: a time slot on a specific day with the
- * class type (Упр./Лек./Лаб.), the subject and the remaining details
- * (groups, lecturer).
+ * Одно занятие расписания аудитории или группы: интервал времени в конкретный день
+ * с видом занятия (Упр./Лек./Лаб.), дисциплиной и остальными сведениями
+ * (группы, преподаватель).
  */
 public record ScheduleLesson(
     String date,

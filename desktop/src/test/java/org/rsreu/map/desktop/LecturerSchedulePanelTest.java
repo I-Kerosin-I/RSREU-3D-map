@@ -28,7 +28,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-/** Search dropdown input, popup ownership and ID-based lecturer/group requests. */
+/**
+ * Ввод в поисковом списке, захват ввода всплывающим списком и запросы преподавателей / групп по идентификаторам.
+ */
 public final class LecturerSchedulePanelTest {
     public static void main(String[] args) {
         var failure = new AtomicReference<Throwable>();

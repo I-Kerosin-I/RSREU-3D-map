@@ -5,11 +5,11 @@ import org.rsreu.map.domain.campus.Space;
 import java.util.List;
 
 /**
- * Snapshot of the application state the UI renders. Produced by
- * {@link MapController}, consumed by UI components; never modified by widgets.
+ * Снимок состояния приложения для отображения в интерфейсе. Создаётся
+ * {@link MapController}, используется компонентами интерфейса; виджеты его не изменяют.
  * <p>
- * A room selection (multiple rooms in edit mode) or a category visualization.
- * selectedRoomId is the last selected room, retained for the view-mode inspector.
+ * Выбор аудитории (нескольких аудиторий в режиме редактирования) или визуализация категории.
+ * selectedRoomId — последняя выбранная аудитория; сохраняется для просмотра в обычном режиме.
  */
 public record MapUiState(
     List<Space> searchResults,

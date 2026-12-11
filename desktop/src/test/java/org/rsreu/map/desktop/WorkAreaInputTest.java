@@ -26,7 +26,7 @@ import org.rsreu.map.render.RoomMaterialManager;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Work-area picking, pointer ownership and hover/selection boundary regression. */
+/** Регрессионные проверки выбора в рабочей области, захвата указателя и границ наведения / выбора. */
 public final class WorkAreaInputTest {
 
     public static void main(String[] args) {

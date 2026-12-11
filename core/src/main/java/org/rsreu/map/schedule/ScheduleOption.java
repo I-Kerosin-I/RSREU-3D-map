@@ -1,6 +1,6 @@
 package org.rsreu.map.schedule;
 
-/** The site's stable numeric ID and its human-readable directory label. */
+/** Постоянный числовой идентификатор сайта и понятная человеку подпись элемента справочника. */
 public record ScheduleOption(int id, String label) {
     @Override public String toString() { return label; }
 

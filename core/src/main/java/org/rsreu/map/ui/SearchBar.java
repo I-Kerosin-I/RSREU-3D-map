@@ -10,11 +10,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import org.rsreu.map.controller.MapController;
 
 /**
- * The search input of the side panel: a bordered field with the magnifier
- * icon, rendered as one composite control. The field itself carries no
- * background — the outline belongs to the wrapper, which switches it on focus.
- * Only enters and forwards the query; the search itself runs in the
- * application layer ({@link MapController#search}).
+ * Поисковый ввод боковой панели: поле с рамкой и значком лупы,
+ * отрисовываемое как единый элемент управления. У самого поля нет фона:
+ * рамка принадлежит обёртке и меняется при получении фокуса.
+ * Только принимает и передаёт запрос; сам поиск выполняется
+ * в слое приложения ({@link MapController#search}).
  */
 public final class SearchBar {
 
@@ -45,8 +45,8 @@ public final class SearchBar {
                 controller.search(field.getText());
             }
         });
-        // The focus outline lives on the composite: swap the wrapper's
-        // background when the field gains or loses the keyboard.
+        // Рамка фокуса принадлежит составному элементу: меняем фон обёртки,
+        // когда поле получает или теряет фокус клавиатуры.
         field.addListener(new FocusListener() {
             @Override
             public void keyboardFocusChanged(FocusEvent event, Actor actor, boolean focused) {

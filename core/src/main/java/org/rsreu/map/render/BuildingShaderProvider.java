@@ -11,31 +11,31 @@ import net.mgsx.gltf.scene3d.shaders.PBRShaderConfig;
 import net.mgsx.gltf.scene3d.shaders.PBRShaderProvider;
 
 /**
- * Keeps surface lines just ahead of their fills without disabling occlusion.
+ * Удерживает линии поверхности чуть перед заполнениями, сохраняя отсечение скрытых частей.
  * <p>
- * The accent wireframe is exactly coplanar with the building surface, so line
- * and triangle rasterization produce nearly equal depths and the lines can lose
- * the depth test at some view angles — a z-fighting-like dropout that the
- * constant fill polygon offset (see {@code MapGame.POLYGON_OFFSET_UNITS}) cannot
- * fix, because polygon offset never applies to line primitives. This color-pass
- * shader provider extends the PBR vertex shader for lines only: clip-space Z is
- * pulled slightly toward the camera while the screen position stays unchanged.
+ * Акцентный каркас точно компланарен поверхности здания, поэтому растеризация
+ * линий и треугольников даёт почти одинаковые глубины, и при некоторых ракурсах
+ * линии не проходят проверку глубины. Постоянное полигональное смещение заполнений
+ * (см. {@code MapGame.POLYGON_OFFSET_UNITS}) не устраняет эти пропуски, похожие
+ * на конфликт глубин, поскольку не применяется к линиям. Этот поставщик шейдеров
+ * цветового прохода расширяет вершинный шейдер PBR только для линий: координата Z
+ * в пространстве отсечения слегка сдвигается к камере без изменения экранного положения.
  * <p>
- * The pull is a bounded fraction of the distance. The minimum covers the
- * sub-pixel sampling difference between a line and its adjacent surface; the
- * maximum keeps genuinely occluded edges hidden — a rasterization tie-breaker,
- * never an x-ray mode. Fills compile the unmodified library source, so the
- * accepted depth/color {@code GL_EQUAL} pairing is untouched.
+ * Сдвиг составляет ограниченную долю расстояния. Минимум покрывает субпиксельное
+ * расхождение выборок линии и прилегающей поверхности; максимум сохраняет скрытые
+ * рёбра невидимыми. Это разрешение неоднозначности растеризации, а не сквозной режим.
+ * Заполнения компилируют исходный код библиотеки без изменений, поэтому согласованная
+ * пара проходов глубины и цвета с {@code GL_EQUAL} не затрагивается.
  */
 public final class BuildingShaderProvider extends PBRShaderProvider {
 
     static final String EDGE_OFFSET_UNIFORM = "u_buildingEdgeDepthOffset";
 
-    /** Lower bound of the pull, as a fraction of the distance. */
+    /** Нижняя граница сдвига как доля расстояния. */
     static final float MIN_RELATIVE_DEPTH_BIAS = 0.001f;
-    /** Upper bound of the pull; larger values would leak hidden edges. */
+    /** Верхняя граница сдвига; большие значения проявили бы скрытые рёбра. */
     static final float MAX_RELATIVE_DEPTH_BIAS = 0.003f;
-    /** Sub-pixel depth sampling error is estimated over this many pixels. */
+    /** Число пикселей для оценки субпиксельной погрешности выборки глубины. */
     static final float EDGE_BIAS_PIXELS = 1.5f;
 
     public BuildingShaderProvider(int maxBones) {
@@ -61,7 +61,7 @@ public final class BuildingShaderProvider extends PBRShaderProvider {
         return new BuildingShader(renderable, config, prefix);
     }
 
-    /** Wrap the library entry point; fills retain the unmodified PBR vertex path. */
+    /** Оборачивает точку входа библиотеки; заполнения сохраняют исходные PBR-преобразования вершин. */
     static String edgeVertexShader(String source) {
         return """
             #ifdef BUILDING_EDGE
@@ -77,7 +77,7 @@ public final class BuildingShaderProvider extends PBRShaderProvider {
                 if (gl_Position.w > 0.0) {
                     float offset = max(0.0, u_buildingEdgeDepthOffset.x
                         + u_buildingEdgeDepthOffset.y * gl_Position.w);
-                    // Do not pull clipped vertices across the near plane.
+                    // Не сдвигаем отсечённые вершины через ближнюю плоскость.
                     float nearRoom = max(0.0, gl_Position.z + gl_Position.w);
                     gl_Position.z -= min(offset, 0.5 * nearRoom);
                 }
@@ -86,7 +86,7 @@ public final class BuildingShaderProvider extends PBRShaderProvider {
             """;
     }
 
-    /** Offset in clip Z: x is constant, y scales with clip W. */
+    /** Смещение Z в пространстве отсечения: x постоянно, y масштабируется с W в этом пространстве. */
     static void edgeDepthOffset(Camera camera, int viewportHeight, Vector2 out) {
         float[] projection = camera.projection.val;
         float scaleY = Math.abs(projection[Matrix4.M11]);
@@ -96,10 +96,10 @@ public final class BuildingShaderProvider extends PBRShaderProvider {
         }
         float pixelSize = 2f * EDGE_BIAS_PIXELS / (viewportHeight * scaleY);
         if (projection[Matrix4.M32] != 0f) {
-            // Perspective: moving a point toward the camera by a relative
-            // distance changes only clip Z when its original X/Y/W are retained.
-            // The pixel estimate alone shrinks with resolution, so the minimum
-            // keeps the sub-pixel tie-break effective on high-DPI screens.
+            // Перспектива: приближение точки к камере на относительное расстояние меняет
+            // только Z в пространстве отсечения при сохранении исходных X/Y/W.
+            // Пиксельная оценка уменьшается с разрешением, поэтому минимум сохраняет
+            // эффективность субпиксельного смещения на экранах с высокой плотностью пикселей.
             float relative = Math.min(MAX_RELATIVE_DEPTH_BIAS,
                 Math.max(MIN_RELATIVE_DEPTH_BIAS, pixelSize));
             out.x = Math.abs(projection[Matrix4.M23]) * relative / (1f - relative);
@@ -134,7 +134,7 @@ public final class BuildingShaderProvider extends PBRShaderProvider {
 
         @Override
         public boolean canRender(Renderable renderable) {
-            // PBR's material/vertex masks alone can match a line and an unlit fill.
+            // Одних масок материалов / вершин PBR недостаточно, чтобы различить линию и неосвещаемое заполнение.
             return samePrimitiveClass(primitiveType, renderable.meshPart.primitiveType)
                 && super.canRender(renderable);
         }
@@ -143,9 +143,8 @@ public final class BuildingShaderProvider extends PBRShaderProvider {
         public void begin(Camera camera, RenderContext context) {
             super.begin(camera, context);
             if (edgeDepthUniform >= 0) {
-                // The bias is a screen-space quantity: it must follow the
-                // camera's render viewport, not the whole backbuffer (the
-                // classic chrome reserves window space around the work area).
+                // Смещение задано в экранных координатах и должно следовать за областью вывода камеры,
+                // а не всем буфером кадра (стандартные панели интерфейса занимают место вокруг рабочей области).
                 edgeDepthOffset(camera, Math.round(camera.viewportHeight), edgeOffset);
                 set(edgeDepthUniform, edgeOffset.x, edgeOffset.y);
             }

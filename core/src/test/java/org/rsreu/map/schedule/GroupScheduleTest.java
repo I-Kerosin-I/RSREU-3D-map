@@ -6,7 +6,7 @@ import org.rsreu.map.domain.model.*;
 import java.util.List;
 import java.util.Map;
 
-/** Group-page parsing and building-safe joins to the campus manifest. */
+/** Разбор страницы группы и сопоставление с манифестом кампуса с учётом корпуса. */
 public final class GroupScheduleTest {
     public static void main(String[] args) throws Exception {
         var service = new RsreuScheduleService();

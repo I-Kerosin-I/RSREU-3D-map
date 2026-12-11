@@ -14,10 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Read-only {@link CampusRepository} over the Campus parsed from the manifest.
+ * Реализация {@link CampusRepository} только для чтения поверх Campus, разобранного из манифеста.
  * <p>
- * Spaces are indexed by their glTF hitbox node name, so the hover tooltip and
- * the selection commands resolve a picked room in O(1).
+ * Помещения индексируются по имени узла хитбокса glTF, поэтому всплывающая подсказка
+ * и команды выбора находят указанную аудиторию за O(1).
  */
 public final class InMemoryCampusRepository implements CampusRepository {
 
@@ -30,9 +30,9 @@ public final class InMemoryCampusRepository implements CampusRepository {
     }
 
     /**
-     * Swaps the campus data and rebuilds the node name index. Used after the
-     * room editor persists changes, so the UI serves the fresh data without an
-     * application restart.
+     * Заменяет данные кампуса и перестраивает индекс имён узлов. Используется после
+     * сохранения изменений в редакторе аудиторий, чтобы интерфейс показывал актуальные
+     * данные без перезапуска приложения.
      */
     public void replaceCampus(Campus campus) {
         if (campus == null) {
@@ -59,7 +59,7 @@ public final class InMemoryCampusRepository implements CampusRepository {
         return Optional.ofNullable(spacesByNodeName.get(modelNodeName));
     }
 
-    /** Finds a space by its stable room id. */
+    /** Находит помещение по его постоянному идентификатору. */
     public Optional<Space> findSpaceById(String roomId) {
         if (roomId == null) {
             return Optional.empty();

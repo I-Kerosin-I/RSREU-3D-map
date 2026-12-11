@@ -11,33 +11,33 @@ import org.rsreu.map.domain.model.RoomId;
 import java.util.Optional;
 
 /**
- * Repository interface for accessing campus data.
- * Implemented in the core layer.
+ * Интерфейс репозитория для доступа к данным кампуса.
+ * Реализация находится в слое core.
  */
 public interface CampusRepository {
 
     /**
-     * Returns the entire campus data.
+     * Возвращает все данные кампуса.
      */
     Campus getCampus();
 
     /**
-     * Finds a space by its glTF model node name.
+     * Находит помещение по имени узла модели glTF.
      */
     Optional<Space> findSpaceByNodeName(String modelNodeName);
 
     /**
-     * Finds a building by its ID.
+     * Находит корпус по его идентификатору.
      */
     Optional<Building> findBuilding(BuildingId id);
 
     /**
-     * Finds a floor by its ID.
+     * Находит этаж по его идентификатору.
      */
     Optional<Floor> findFloor(FloorId id);
 
     /**
-     * Finds a space (room) by its ID.
+     * Находит помещение (аудиторию) по его идентификатору.
      */
     Optional<Space> findSpace(RoomId id);
 }

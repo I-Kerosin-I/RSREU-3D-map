@@ -15,53 +15,51 @@ import net.mgsx.gltf.scene3d.attributes.PBRColorAttribute;
 import java.util.regex.Pattern;
 
 /**
- * Applies opacity / color states to the nodes of a building model.
+ * Применяет состояния непрозрачности / цвета к узлам модели здания.
  * <p>
- * The model nests everything below wrapper nodes (e.g. {@code Scene Collection
- * -> Main}), so floor containers (nodes named {@code floorN}, wherever they sit
- * in the tree) are discovered recursively; each floor unit owns the whole
- * subtree of its container except hitboxes. All remaining geometry — the outer
- * shell, its wireframe and stray root parts — forms a single shell unit.
- * Invisible {@code *_hitbox} cubes used for ray picking become units of their
- * own.
+ * Модель вложена в узлы-обёртки (например, {@code Scene Collection -> Main}),
+ * поэтому контейнеры этажей (узлы с именами {@code floorN} в любом месте дерева)
+ * находятся рекурсивно; каждая группа этажа владеет всем поддеревом контейнера,
+ * кроме хитбоксов. Оставшаяся геометрия — внешняя оболочка, её каркас
+ * и отдельные корневые части — образует единую группу оболочки.
+ * Невидимые кубы {@code *_hitbox} для выбора лучом образуют собственные группы.
  * <p>
- * States do not snap into place: every unit keeps its current opacity and color
- * and approaches the target of the last applied state exponentially, advanced by
- * {@link #update(float)} from the render loop, so dimming, hiding and highlights
- * all fade smoothly.
+ * Состояния не переключаются мгновенно: каждая группа хранит текущие непрозрачность
+ * и цвет, экспоненциально приближаясь к цели последнего состояния при вызове
+ * {@link #update(float)} из цикла отрисовки. Затемнение, скрытие и подсветка плавно анимируются.
  * <p>
- * Floor and shell self-occlusion are handled separately by
- * {@link BuildingRenderPasses} and {@link BuildingSceneManager}: independent
- * nearest-surface depth passes precede each unit's color and wireframe. Only
- * fully opaque floor fills form the shared foreground depth baseline. Geometry that
- * is fully invisible — non-highlighted hitboxes and hidden floors — is taken
- * out of rendering by clearing {@link NodePart#enabled}, because the hitbox
- * materials of the GLB are opaque.
+ * Взаимное перекрытие поверхностей внутри этажей и оболочки обрабатывается отдельно
+ * в {@link BuildingRenderPasses} и {@link BuildingSceneManager}: независимые проходы
+ * глубины ближайшей поверхности предшествуют цвету и каркасу каждой группы.
+ * Только полностью непрозрачные заполнения этажей образуют общую базовую глубину
+ * переднего плана. Полностью невидимая геометрия — неподсвеченные хитбоксы и скрытые
+ * этажи — исключается из отрисовки сбросом {@link NodePart#enabled}, поскольку
+ * материалы хитбоксов в GLB непрозрачны.
  * <p>
- * Materials of the {@link ModelInstance} are made private copies, so the
- * underlying model and other instances are never affected.
+ * Материалы {@link ModelInstance} заменяются собственными копиями, поэтому
+ * исходная модель и другие экземпляры не затрагиваются.
  */
 public final class RoomMaterialManager {
 
     public static final String HITBOX_SUFFIX = "_hitbox";
     private static final Pattern FLOOR_PATTERN = Pattern.compile("floor\\d+");
 
-    /** Name of the unit that groups everything that is not a floor or a hitbox. */
+    /** Имя группы всего, что не является этажом или хитбоксом. */
     private static final String SHELL_UNIT_NAME = "shell";
 
-    /** Alpha for a floor that is dimmed because another floor is hovered. */
+    /** Альфа этажа, затемнённого при наведении на другой этаж. */
     private static final float DIM_ALPHA = 0.15f;
-    /** Color multiplier applied to a dimmed floor. */
+    /** Множитель цвета затемнённого этажа. */
     private static final float DIM_FACTOR = 0.3f;
-    /** A hidden floor is fully transparent. */
+    /** Скрытый этаж полностью прозрачен. */
     private static final float HIDDEN_ALPHA = 0f;
-    /** Alpha of a highlighted (selected / hovered) hitbox. */
+    /** Альфа подсвеченного (выбранного / под курсором) хитбокса. */
     private static final float HIGHLIGHT_ALPHA = 0.6f;
     private static final Color HIGHLIGHT_COLOR = new Color(0x2f6db2);
 
-    /** Exponential approach rate of the animated opacity and color, 1/s. */
+    /** Скорость экспоненциального приближения анимированных непрозрачности и цвета, 1/с. */
     private static final float ANIMATION_RATE = 10f;
-    /** Remaining difference below which an animated value snaps to its target. */
+    /** Остаточная разница, ниже которой анимированное значение устанавливается равным целевому. */
     private static final float ANIMATION_EPSILON = 0.004f;
 
     private enum State {
@@ -69,9 +67,9 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * A set of parts that share one visual state. The state is described by
-     * three animated scalars: overall alpha, color dimming factor and the amount
-     * of the highlight color blended over the base color.
+     * Набор частей с общим визуальным состоянием. Состояние описывается тремя
+     * анимированными скалярами: общей альфой, коэффициентом затемнения цвета
+     * и долей цвета подсветки, смешиваемого с базовым цветом.
      */
     private static final class Unit {
         final String name;
@@ -79,7 +77,7 @@ public final class RoomMaterialManager {
         final Array<NodePart> parts = new Array<>();
         final Array<Material> originals = new Array<>();
         final Array<Color> baseColors = new Array<>();
-        /** Working materials with animatable attributes, created on first use. */
+        /** Рабочие материалы с анимируемыми атрибутами, создаваемые при первом использовании. */
         final Array<Material> animated = new Array<>();
 
         float alpha;
@@ -93,7 +91,7 @@ public final class RoomMaterialManager {
         Unit(String name, boolean hitbox) {
             this.name = name;
             this.hitbox = hitbox;
-            // A resting hitbox renders nothing at all, so its neutral alpha is 0.
+            // Неактивный хитбокс совсем не отрисовывается, поэтому его исходная альфа равна 0.
             alpha = hitbox ? HIDDEN_ALPHA : 1f;
             targetAlpha = alpha;
         }
@@ -102,19 +100,19 @@ public final class RoomMaterialManager {
     private final Array<Unit> units = new Array<>();
     private final BuildingRenderPasses renderPasses;
 
-    /** Layer sorter the working materials are registered with, may be null. */
+    /** Сортировщик слоёв для регистрации рабочих материалов; может быть null. */
     private final BuildingRenderableSorter sorter;
-    /** The unit that owns the outer shell geometry and wireframe. */
+    /** Группа геометрии внешней оболочки и её каркаса. */
     private Unit shellUnit;
 
     /**
-     * Builds the manager from the root nodes of a model instance. The nodes are
-     * classified into floor units, a shell unit and per-hitbox units; hitbox
-     * parts start disabled so they never render unless highlighted.
+     * Создаёт менеджер по корневым узлам экземпляра модели. Узлы разделяются
+     * на группы этажей, группу оболочки и группы отдельных хитбоксов; части
+     * хитбоксов изначально отключены и отрисовываются только при подсветке.
      *
-     * @param instance the building model, not null
-     * @param sorter   the renderable sorter whose shell / overlay layers the
-     *                 working materials are registered with, may be null
+     * @param instance модель здания, не null
+     * @param sorter   сортировщик, в слоях оболочки / наложений которого регистрируются
+     *                 рабочие материалы; может быть null
      */
     public RoomMaterialManager(ModelInstance instance, BuildingRenderableSorter sorter) {
         this.sorter = sorter;
@@ -127,7 +125,7 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Restores every managed part to its original material.
+     * Восстанавливает исходный материал каждой управляемой части.
      */
     public void resetAll() {
         for (Unit unit : units) {
@@ -136,10 +134,10 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Floor isolation on hover: the hovered floor stays opaque, every other floor
-     * and the outer shell become dimmed, hitboxes stay invisible.
+     * Изоляция этажа при наведении: этаж под курсором остаётся непрозрачным,
+     * все остальные этажи и внешняя оболочка затемняются, хитбоксы остаются невидимыми.
      *
-     * @param floorNodeName node name of the hovered floor, e.g. {@code "floor2"}
+     * @param floorNodeName имя узла этажа под курсором, например {@code "floor2"}
      */
     public void applyHover(String floorNodeName) {
         for (Unit unit : units) {
@@ -149,16 +147,16 @@ public final class RoomMaterialManager {
             } else if (isFloor(unit.name)) {
                 state = unit.name.equals(floorNodeName) ? State.NORMAL : State.DIMMED;
             } else {
-                state = State.DIMMED; // shell / edges
+                state = State.DIMMED; // оболочка / рёбра
             }
             setTarget(unit, state);
         }
     }
 
     /**
-     * Dims every floor and the outer shell equally, so highlighted hitboxes show
-     * through the whole building — e.g. while every room of a category is lit
-     * across floors. Hitbox highlights are unaffected.
+     * Одинаково затемняет все этажи и внешнюю оболочку, чтобы подсвеченные хитбоксы
+     * были видны сквозь всё здание, например при выделении всех аудиторий категории
+     * на разных этажах. Подсветка хитбоксов не меняется.
      */
     public void dimAll() {
         for (Unit unit : units) {
@@ -167,10 +165,10 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Locks a floor selection: the selected floor stays opaque, all other floors
-     * and the shell become fully hidden, hitboxes stay invisible.
+     * Фиксирует выбор этажа: выбранный этаж остаётся непрозрачным, остальные этажи
+     * и оболочка полностью скрываются, хитбоксы остаются невидимыми.
      *
-     * @param floorNodeName node name of the selected floor
+     * @param floorNodeName имя узла выбранного этажа
      */
     public void selectFloor(String floorNodeName) {
         for (Unit unit : units) {
@@ -180,18 +178,18 @@ public final class RoomMaterialManager {
             } else if (isFloor(unit.name)) {
                 state = unit.name.equals(floorNodeName) ? State.NORMAL : State.HIDDEN;
             } else {
-                state = State.HIDDEN; // shell / edges
+                state = State.HIDDEN; // оболочка / рёбра
             }
             setTarget(unit, state);
         }
     }
 
     /**
-     * Shows or hides a hitbox highlight. Serves as the visual indicator of the
-     * hovered / selected room. The floor the hitbox belongs to is unaffected.
+     * Показывает или скрывает подсветку хитбокса. Визуально обозначает аудиторию
+     * под курсором или выбранную аудиторию. Этаж хитбокса не затрагивается.
      *
-     * @param hitboxNodeName node name of the hitbox
-     * @param highlighted     true to show the accent highlight
+     * @param hitboxNodeName имя узла хитбокса
+     * @param highlighted     true для показа акцентной подсветки
      */
     public void setHitboxHighlighted(String hitboxNodeName, boolean highlighted) {
         for (Unit unit : units) {
@@ -202,10 +200,10 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Advances the opacity / color animation of every unit that has not reached
-     * its target state yet. Call once per frame before rendering.
+     * Обновляет анимацию непрозрачности / цвета всех групп, ещё не достигших
+     * целевого состояния. Вызывать один раз за кадр перед отрисовкой.
      *
-     * @param deltaTime seconds elapsed since the last call
+     * @param deltaTime секунды с предыдущего вызова
      */
     public void update(float deltaTime) {
         if (deltaTime <= 0f) {
@@ -229,28 +227,28 @@ public final class RoomMaterialManager {
                 unit.highlight = unit.targetHighlight;
                 unit.animating = false;
                 if (!unit.hitbox && isRestNormal(unit)) {
-                    // The shell keeps its depth prepass even after restoration,
-                    // so changing materials does not change surface visibility.
+                    // Оболочка сохраняет предварительный проход глубины и после восстановления,
+                    // поэтому смена материалов не меняет видимость поверхностей.
                     restoreOriginals(unit);
                     continue;
                 }
             }
             writeAnimatedState(unit);
             if (!unit.animating && unit.targetAlpha <= 0f && unit.alpha <= 0f) {
-                // Invisible and staying that way: take it out of rendering.
+                // Объект невидим и останется таким: исключаем его из отрисовки.
                 setPartsEnabled(unit, false);
             }
         }
     }
 
-    // --- unit collection -----------------------------------------------------
+    // --- сбор групп ----------------------------------------------------------
 
     private void collectUnits(Array<Node> roots) {
         collectFloorUnits(roots);
         collectShellUnit(roots);
         collectHitboxUnits(roots);
-        // Hitboxes pick rooms but must never render on their own: their GLB
-        // materials can be fully opaque, so visibility is the enabled flag.
+        // Хитбоксы используются для выбора аудиторий, но сами не должны отрисовываться:
+        // их GLB-материалы могут быть непрозрачны, поэтому видимость задаёт флаг enabled.
         for (Unit unit : units) {
             if (unit.hitbox) {
                 setPartsEnabled(unit, false);
@@ -258,21 +256,21 @@ public final class RoomMaterialManager {
         }
     }
 
-    /** Creates a unit per floor container node, wherever it sits in the tree. */
+    /** Создаёт группу для каждого узла-контейнера этажа независимо от его положения в дереве. */
     private void collectFloorUnits(Iterable<Node> nodes) {
         for (Node node : nodes) {
             if (isFloor(node.id)) {
                 Unit unit = new Unit(node.id, false);
                 collectNodeParts(node, unit);
                 units.add(unit);
-                // The floor subtree is owned by this unit; do not descend further.
+                // Поддерево этажа принадлежит этой группе; дальше не спускаемся.
             } else if (node.hasChildren()) {
                 collectFloorUnits(node.getChildren());
             }
         }
     }
 
-    /** Groups every part that belongs neither to a floor nor to a hitbox. */
+    /** Группирует все части, не принадлежащие этажам или хитбоксам. */
     private void collectShellUnit(Iterable<Node> nodes) {
         Unit unit = new Unit(SHELL_UNIT_NAME, false);
         collectShellParts(nodes, unit);
@@ -285,7 +283,7 @@ public final class RoomMaterialManager {
     private void collectShellParts(Iterable<Node> nodes, Unit unit) {
         for (Node node : nodes) {
             if (isFloor(node.id)) {
-                continue; // owned by the floor unit
+                continue; // принадлежит группе этажа
             }
             if (!isHitbox(node.id)) {
                 for (NodePart part : node.parts) {
@@ -312,8 +310,8 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Adds every part of a node subtree to a unit, skipping hitbox subtrees
-     * (which are owned by their own units).
+     * Добавляет все части поддерева узла в группу, пропуская поддеревья хитбоксов
+     * (они принадлежат собственным группам).
      */
     private void collectNodeParts(Node node, Unit unit) {
         for (NodePart part : node.parts) {
@@ -328,8 +326,8 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Adds a part to a unit and gives it a private material copy so state
-     * changes never leak into the model or other instances.
+     * Добавляет часть в группу и назначает ей собственную копию материала,
+     * чтобы изменения состояния не затрагивали модель и другие экземпляры.
      */
     private void takePart(Node node, NodePart part, Unit unit) {
         if (part.material == null) {
@@ -337,7 +335,7 @@ public final class RoomMaterialManager {
         }
         part.material = new Material(part.material);
         if (isLine(part)) {
-            // The wireframe is an accent overlay, never a depth occluder.
+            // Каркас — акцентное наложение, он никогда не перекрывает объекты по глубине.
             part.material.set(new DepthTestAttribute(GL20.GL_LEQUAL, false));
         }
         unit.parts.add(part);
@@ -348,11 +346,11 @@ public final class RoomMaterialManager {
         unit.baseColors.add(base != null ? new Color(base) : new Color(1f, 1f, 1f, 1f));
     }
 
-    // --- state animation -----------------------------------------------------
+    // --- анимация состояний --------------------------------------------------
 
     /**
-     * Sets the target values of the animated parameters for a state and starts
-     * the animation if the target actually changed.
+     * Задаёт целевые значения анимируемых параметров состояния
+     * и запускает анимацию, если цель действительно изменилась.
      */
     private void setTarget(Unit unit, State state) {
         float alpha;
@@ -378,13 +376,13 @@ public final class RoomMaterialManager {
         unit.targetDim = dim;
         unit.targetHighlight = highlight;
         if (alpha > 0f || highlight > 0f) {
-            // A visible target must render while the animation approaches it.
+            // При видимой цели объект должен отрисовываться, пока анимация приближается к ней.
             setPartsEnabled(unit, true);
         }
         unit.animating = true;
     }
 
-    /** True when the unit rests in the NORMAL state and can drop its working material. */
+    /** True, когда группа находится в состоянии NORMAL и может отказаться от рабочего материала. */
     private boolean isRestNormal(Unit unit) {
         return unit.targetAlpha == (unit.hitbox ? HIDDEN_ALPHA : 1f)
             && unit.targetDim == 1f
@@ -392,9 +390,9 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Swaps every part back to a pristine copy of its original material. Lines
-     * remain depth-tested but never write depth, matching their animated overlay
-     * behavior and preventing them from occluding a later coplanar primitive.
+     * Возвращает каждой части чистую копию исходного материала. Линии по-прежнему
+     * проверяют глубину, но не записывают её, как и при анимированном наложении,
+     * чтобы не перекрывать следующий компланарный примитив.
      */
     private void restoreOriginals(Unit unit) {
         for (int i = 0; i < unit.parts.size; i++) {
@@ -409,8 +407,8 @@ public final class RoomMaterialManager {
     }
 
     /**
-     * Writes the current animated values into the working materials, creating
-     * them on first use.
+     * Записывает текущие анимированные значения в рабочие материалы,
+     * создавая их при первом использовании.
      */
     private void writeAnimatedState(Unit unit) {
         for (int i = 0; i < unit.parts.size; i++) {
@@ -423,25 +421,24 @@ public final class RoomMaterialManager {
                 lerp(base.b * unit.dim, HIGHLIGHT_COLOR.b, unit.highlight),
                 1f);
             ((BlendingAttribute) material.get(BlendingAttribute.Type)).opacity = unit.alpha;
-            // Transparent fills must not write depth, while a fully opaque fill
-            // resumes normal occlusion. Wireframes remain non-occluding overlays
-            // in every state and are ordered explicitly by the render sorter.
+            // Прозрачные заполнения не должны записывать глубину; полностью непрозрачное
+            // заполнение восстанавливает обычное перекрытие. Каркасы во всех состояниях
+            // не перекрывают по глубине и явно упорядочиваются сортировщиком отрисовки.
             ((DepthTestAttribute) material.get(DepthTestAttribute.Type)).depthMask =
                 unit.alpha >= 1f && !isLine(unit.parts.get(i));
         }
     }
 
     /**
-     * Returns the working material of a part and makes it the part's current
-     * material, creating the working copy from the original snapshot on first
-     * use. Fresh attribute instances replace the shared ones, because the
-     * working material is mutated in place every frame.
+     * Возвращает рабочий материал части и назначает его текущим; при первом
+     * использовании создаёт рабочую копию из исходного снимка. Общие атрибуты
+     * заменяются новыми экземплярами, поскольку рабочий материал изменяется на месте каждый кадр.
      * <p>
-     * Hitbox materials depth-test with {@code GL_ALWAYS}: the highlight is an
-     * x-ray marker that must stay visible inside the opaque hovered floor.
-     * Shell materials are registered with the sorter's shell layer so the shell
-     * always composites over the interior, and hitbox materials with the
-     * overlay layer so the marker draws after everything.
+     * Материалы хитбоксов проверяют глубину с {@code GL_ALWAYS}: подсветка — сквозной
+     * маркер, который должен оставаться видимым внутри непрозрачного этажа под курсором.
+     * Материалы оболочки регистрируются в слое оболочки сортировщика для наложения
+     * поверх внутренних частей, а материалы хитбоксов — в слое наложений,
+     * чтобы маркер отрисовывался после всего остального.
      */
     private Material animatedMaterial(Unit unit, int index) {
         Material material;

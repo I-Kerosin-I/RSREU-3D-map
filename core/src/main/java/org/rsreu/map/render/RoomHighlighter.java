@@ -12,17 +12,16 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Coordinates the interactive floor isolation and room highlighting.
+ * Координирует интерактивную изоляцию этажей и подсветку аудиторий.
  * <p>
- * Before a floor is selected (click) the hovered floor is shown opaque while all
- * other floors and the shell are dimmed, following the cursor. After a click the
- * selection is locked: only the selected floor stays visible and the cursor only
- * controls the accent highlight of the hitbox below it. A room selected through
- * the UI ({@link #selectRoom}) stays highlighted for as long as the selection
- * lives, independent of where the cursor points. {@link #showCategory} highlights
- * every room of a category over the equally dimmed building, across all floors.
- * {@link #clearSelection()} (Escape or a click on empty space) returns to the
- * normal fully opaque state.
+ * До выбора этажа щелчком этаж под курсором непрозрачен, а остальные этажи
+ * и оболочка затемнены. После щелчка выбор фиксируется: виден только выбранный
+ * этаж, а курсор управляет акцентной подсветкой хитбокса под ним. Аудитория,
+ * выбранная через интерфейс ({@link #selectRoom}), остаётся подсвеченной до сброса
+ * выбора независимо от положения курсора. {@link #showCategory} выделяет все
+ * аудитории категории на фоне одинаково затемнённого здания на всех этажах.
+ * {@link #clearSelection()} (Escape или щелчок по пустому месту) возвращает
+ * обычное полностью непрозрачное состояние.
  */
 public final class RoomHighlighter {
 
@@ -34,16 +33,18 @@ public final class RoomHighlighter {
     private String lockedFloor;
     private String hoveredFloor;
     private String hoveredHitbox;
-    /** The room selected through the UI; highlighted independently of the hover. */
+    /** Аудитория, выбранная через интерфейс; подсвечивается независимо от наведения. */
     private List<String> selectedHitboxes = List.of();
-    /** Non-null while category mode is on: every hitbox to keep highlighted. */
+    /** Не null в режиме категории: все хитбоксы, которые должны оставаться подсвеченными. */
     private List<String> categoryHitboxes;
 
-    /** Notified when the 3D side discards a UI-made selection (Escape, click). */
+    /** Уведомляется, когда 3D-сцена сбрасывает выбор, сделанный через интерфейс (Escape, щелчок). */
     private Runnable selectionClearedCallback;
 
-    /** Notified when a room hitbox is clicked: the game layer publishes the
-     *  same application state a hierarchy click would. */
+    /**
+     * Уведомляется при щелчке по хитбоксу аудитории: игровой слой публикует
+     * то же состояние приложения, что и при щелчке в дереве.
+     */
     private java.util.function.BiPredicate<String, Boolean> roomClickedHandler;
 
     public RoomHighlighter(PerspectiveCamera camera, WorkArea workArea, RoomPicker picker,
@@ -55,42 +56,41 @@ public final class RoomHighlighter {
     }
 
     /**
-     * Wires the callback fired when the scene itself discards the selection made
-     * through the UI, so the menu can drop its visual selection as well.
+     * Подключает обработчик сброса сценой выбора, сделанного через интерфейс,
+     * чтобы меню также могло снять визуальное выделение.
      */
     public void setSelectionClearedCallback(Runnable callback) {
         selectionClearedCallback = callback;
     }
 
     /**
-     * Wires the callback fired when a room hitbox is clicked. The game layer
-     * looks the room up in the manifest and publishes the same application
-     * state a hierarchy click would (highlight, camera flight, tree selection).
+     * Подключает обработчик щелчка по хитбоксу аудитории. Игровой слой находит
+     * аудиторию в манифесте и публикует то же состояние, что и при щелчке в дереве
+     * (подсветка, перелёт камеры, выбор в дереве).
      */
     public void setRoomClickedHandler(java.util.function.BiPredicate<String, Boolean> handler) {
         roomClickedHandler = handler;
     }
 
     /**
-     * The hitbox node name currently accent-highlighted by the hover, or
-     * {@code null}. Read by the UI layer to show the hover tooltip.
+     * Имя узла хитбокса с текущей акцентной подсветкой при наведении или {@code null}.
+     * Читается слоем интерфейса для показа всплывающей подсказки.
      */
     public String hoveredHitbox() {
         return hoveredHitbox;
     }
 
     /**
-     * The locked (selected) floor node name, or {@code null} when no floor is
-     * selected.
+     * Имя узла зафиксированного (выбранного) этажа или {@code null}, если этаж не выбран.
      */
     public String lockedFloor() {
         return lockedFloor;
     }
 
     /**
-     * Called on mouse movement. Updates the floor isolation and the accent
-     * highlight of the room under the cursor; after a floor is selected the
-     * cursor only controls the hover highlight, the UI-selected room stays lit.
+     * Вызывается при движении мыши. Обновляет изоляцию этажей и акцентную подсветку
+     * аудитории под курсором; после выбора этажа курсор управляет только подсветкой
+     * наведения, а выбранная через интерфейс аудитория остаётся подсвеченной.
      */
     public void onMouseMoved(int screenX, int screenY) {
         if (!workArea.containsScreen(screenX, screenY, Gdx.graphics.getHeight())) {
@@ -104,8 +104,8 @@ public final class RoomHighlighter {
         String hitbox = pickVisibleHitbox(Picking.getPickRay(camera, workArea, screenX, screenY));
 
         if (categoryHitboxes != null) {
-            // Category mode: no floor isolation, the hover state only feeds the
-            // tooltip; the category highlights are cursor-independent.
+            // Режим категории: изоляции этажей нет, наведение используется только для подсказки;
+            // подсветка категории не зависит от курсора.
             hoveredHitbox = hitbox;
             return;
         }
@@ -119,8 +119,8 @@ public final class RoomHighlighter {
                     materials.applyHover(floor);
                 }
             }
-            // The accent highlight follows the cursor in the normal state too:
-            // resetAll above cleared it whenever the floor changed.
+            // Акцентная подсветка следует за курсором и в обычном состоянии:
+            // resetAll выше сбрасывал её при каждой смене этажа.
             if (!Objects.equals(hitbox, hoveredHitbox)) {
                 if (hoveredHitbox != null) {
                     materials.setHitboxHighlighted(hoveredHitbox, false);
@@ -132,7 +132,7 @@ public final class RoomHighlighter {
             }
         } else {
             if (!Objects.equals(hitbox, hoveredHitbox)) {
-                // The UI-selected room keeps its highlight wherever the cursor goes.
+                // Аудитория, выбранная через интерфейс, остаётся подсвеченной при любом положении курсора.
                 if (hoveredHitbox != null && !selectedHitboxes.contains(hoveredHitbox)) {
                     materials.setHitboxHighlighted(hoveredHitbox, false);
                 }
@@ -144,7 +144,7 @@ public final class RoomHighlighter {
         }
     }
 
-    /** Clears pointer feedback without disturbing room, floor or category selection. */
+    /** Сбрасывает отклик на указатель, не меняя выбор аудитории, этажа или категории. */
     public void clearHover() {
         if (categoryHitboxes == null) {
             if (hoveredHitbox != null && !selectedHitboxes.contains(hoveredHitbox)) {
@@ -159,11 +159,10 @@ public final class RoomHighlighter {
     }
 
     /**
-     * Called on click. A click on a room selects it exactly like a click in the
-     * object hierarchy: the handler publishes the application state, which
-     * highlights the room, locks its floor and flies the camera. Rooms without
-     * manifest metadata still lock their floor, as before. A click on empty
-     * space clears the selection.
+     * Вызывается при щелчке. Щелчок по аудитории выбирает её так же, как в дереве
+     * объектов: обработчик публикует состояние приложения, которое подсвечивает
+     * аудиторию, фиксирует этаж и перемещает камеру. Для аудиторий без метаданных
+     * манифеста этаж по-прежнему фиксируется. Щелчок по пустому месту сбрасывает выбор.
      */
     public void onClick(int screenX, int screenY) {
         onClick(screenX, screenY, false);
@@ -180,8 +179,8 @@ public final class RoomHighlighter {
             if (roomClickedHandler != null && roomClickedHandler.test(hitbox, additive)) return;
             categoryHitboxes = null;
             if (lockedFloor == null) {
-                // The handler did not select the room (no manifest metadata, or
-                // no handler wired): the click still locks the room's floor.
+                // Обработчик не выбрал аудиторию (нет метаданных в манифесте или обработчик
+                // не подключён): щелчок всё равно фиксирует этаж аудитории.
                 String floor = picker.floorOf(hitbox);
                 if (floor != null) {
                     materials.resetAll();
@@ -197,17 +196,17 @@ public final class RoomHighlighter {
     }
 
     /**
-     * Selects a room programmatically (from search results or the category tree):
-     * locks its floor and keeps the room accent-highlighted until the selection
-     * is cleared, wherever the cursor moves.
+     * Программно выбирает аудиторию (из результатов поиска или дерева категорий):
+     * фиксирует этаж и сохраняет акцентную подсветку аудитории до сброса выбора
+     * независимо от перемещения курсора.
      *
-     * @param hitboxNodeName node name of the room's hitbox
+     * @param hitboxNodeName имя узла хитбокса аудитории
      */
     public void selectRoom(String hitboxNodeName) {
         selectRooms(hitboxNodeName == null ? List.of() : List.of(hitboxNodeName));
     }
 
-    /** Isolates a floor even when no room on it is selected. */
+    /** Изолирует этаж, даже если на нём не выбрана аудитория. */
     public void selectFloor(String floorNodeName) {
         if (floorNodeName == null) {
             clearSelection();
@@ -222,7 +221,7 @@ public final class RoomHighlighter {
         materials.selectFloor(floorNodeName);
     }
 
-    /** Keeps every selected room highlighted; isolates a common floor when possible. */
+    /** Сохраняет подсветку всех выбранных аудиторий; по возможности изолирует общий этаж. */
     public void selectRooms(List<String> hitboxNodeNames) {
         List<String> valid = hitboxNodeNames.stream().filter(name -> picker.floorOf(name) != null).distinct().toList();
         if (valid.isEmpty()) {
@@ -243,12 +242,12 @@ public final class RoomHighlighter {
     }
 
     /**
-     * Enters category mode: every listed room is accent-highlighted as an x-ray
-     * marker while all floors and the shell are dimmed equally, so rooms of
-     * different floors show through the whole building. The mode lasts until a
-     * scene click (which locks a floor) or Escape returns to the normal state.
+     * Включает режим категории: все перечисленные аудитории подсвечиваются акцентным
+     * цветом как сквозные маркеры, а все этажи и оболочка одинаково затемняются,
+     * поэтому аудитории разных этажей видны через всё здание. Режим действует
+     * до щелчка в сцене (фиксирует этаж) или Escape, возвращающего обычное состояние.
      *
-     * @param hitboxNodeNames node names of the category's hitboxes, non-empty
+     * @param hitboxNodeNames непустой набор имён узлов хитбоксов категории
      */
     public void showCategory(List<String> hitboxNodeNames) {
         if (hitboxNodeNames == null || hitboxNodeNames.isEmpty()) {
@@ -267,17 +266,16 @@ public final class RoomHighlighter {
     }
 
     /**
-     * Picks the hitbox under the ray, considering only the floors the user can
-     * currently see: while one floor is locked the others are hidden, and an
-     * invisible room's hitbox must not steal the pick from the visible room
-     * behind it.
+     * Выбирает хитбокс под лучом только среди видимых пользователю этажей:
+     * пока один этаж зафиксирован, остальные скрыты, и хитбокс невидимой
+     * аудитории не должен перехватывать выбор у видимой аудитории за ним.
      */
     private String pickVisibleHitbox(Ray ray) {
         return picker.pick(ray, lockedFloor);
     }
 
     /**
-     * Returns to the normal state: every floor fully opaque, no highlights.
+     * Возвращает обычное состояние: все этажи полностью непрозрачны, подсветки нет.
      */
     public void clearSelection() {
         boolean hadUiSelection = lockedFloor != null || !selectedHitboxes.isEmpty() || categoryHitboxes != null;

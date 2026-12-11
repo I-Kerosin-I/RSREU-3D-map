@@ -23,7 +23,7 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- libGDX LWJGL3 backend -->
+        <!-- Платформенная реализация libGDX на LWJGL3 -->
         <dependency>
             <groupId>com.badlogicgames.gdx</groupId>
             <artifactId>gdx-backend-lwjgl3</artifactId>

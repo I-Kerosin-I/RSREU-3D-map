@@ -21,7 +21,7 @@ import org.rsreu.map.schedule.ScheduleOption;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** A searchable, scrollable directory popup anchored below its text field. */
+/** Всплывающий справочник с поиском и прокруткой, закреплённый под полем ввода. */
 public final class SearchDropdown extends Table {
     private final TextField field;
     private final Table popup = new Table();
@@ -121,7 +121,7 @@ public final class SearchDropdown extends Table {
         field.addListener(new ClickListener() {
             @Override public void clicked(InputEvent event, float x, float y) { showPopup(); }
         });
-        // Capture navigation before TextField consumes its cursor keys.
+        // Перехватываем навигацию до того, как TextField поглотит клавиши перемещения курсора.
         field.addCaptureListener(new InputListener() {
             @Override public boolean keyDown(InputEvent event, int keycode) {
                 if (keycode == Input.Keys.ESCAPE && popup.getStage() != null) {
@@ -171,7 +171,7 @@ public final class SearchDropdown extends Table {
         filter();
     }
 
-    /** Typed exact labels are accepted only when they identify a unique option. */
+    /** Точно введённые подписи принимаются только при однозначном соответствии одному элементу. */
     public ScheduleOption resolveSelection() {
         if (!ready) return null;
         if (selectedOption != null && selectedOption.hasLabel(field.getText())) return selectedOption;
@@ -218,7 +218,7 @@ public final class SearchDropdown extends Table {
         closing = false;
     }
 
-    /** Called after the dock's scroll panes act, so an open popup keeps wheel ownership. */
+    /** Вызывается после обновления панелей прокрутки, чтобы открытый список сохранял управление колесом. */
     public void updatePopup() {
         if (popup.getStage() == null) return;
         if (getStage() == null || !visibleInHierarchy()) { hidePopup(); return; }

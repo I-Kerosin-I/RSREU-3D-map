@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Use case for finding a route between two rooms.
+ * Сценарий поиска маршрута между двумя аудиториями.
  */
 public class FindRouteUseCase {
 
@@ -27,11 +27,11 @@ public class FindRouteUseCase {
     }
 
     /**
-     * Finds a route between two rooms using A* pathfinding.
+     * Находит маршрут между двумя аудиториями с помощью алгоритма A*.
      *
-     * @param from start room ID
-     * @param to   destination room ID
-     * @return the route if found
+     * @param from идентификатор начальной аудитории
+     * @param to   идентификатор конечной аудитории
+     * @return маршрут, если он найден
      */
     public Optional<Route> execute(RoomId from, RoomId to) {
         if (from == null || to == null) {
@@ -56,22 +56,22 @@ public class FindRouteUseCase {
     }
 
     private NavigationGraph findGraphForBuilding(Campus campus, Space space) {
-        // For now, return the first building's navigation graph
-        // In the full implementation, this would find the building containing the space
+        // Пока возвращаем навигационный граф первого корпуса.
+        // В полной реализации здесь нужно находить корпус, содержащий помещение.
         if (campus.buildings().isEmpty()) {
             return null;
         }
-        return null; // Navigation graph is not yet part of Building - placeholder
+        return null; // Навигационный граф пока не входит в Building — заглушка.
     }
 
     private Optional<Route> findPath(NavigationGraph graph, Space fromSpace, Space toSpace) {
-        // Simplified A* implementation
-        // In a full implementation, we would:
-        // 1. Find or create navigation nodes associated with from/to spaces
-        // 2. Run A* on the navigation graph
-        // 3. Return the resulting route
+        // Упрощённая реализация A*.
+        // В полной реализации нужно:
+        // 1. Найти или создать навигационные узлы для начального и конечного помещений.
+        // 2. Выполнить поиск A* в навигационном графе.
+        // 3. Вернуть полученный маршрут.
 
-        // For now, return empty as navigation graph needs to be connected to Building
+        // Пока возвращаем пустой результат: навигационный граф нужно связать с Building.
         return Optional.empty();
     }
 }

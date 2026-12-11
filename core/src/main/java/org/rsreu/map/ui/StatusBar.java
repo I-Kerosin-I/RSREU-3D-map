@@ -7,9 +7,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 
 /**
- * The classic bottom status strip: current mode on the left, selected floor
- * and room on the right, transient messages on top of the
- * mode text for a few seconds.
+ * Стандартная нижняя строка состояния: текущий режим слева, выбранные этаж
+ * и аудитория справа; временные сообщения на несколько секунд заменяют текст режима.
  */
 public final class StatusBar {
 
@@ -32,7 +31,7 @@ public final class StatusBar {
             @Override
             public boolean touchDown(com.badlogic.gdx.scenes.scene2d.InputEvent event,
                                      float x, float y, int pointer, int button) {
-                // Swallow presses on the strip: no accidental camera drags.
+                // Поглощаем нажатия на полосу, исключая случайное перетаскивание камеры.
                 return true;
             }
         });
@@ -56,14 +55,14 @@ public final class StatusBar {
         refresh();
     }
 
-    /** Shows a short-lived message (save results, errors) on the left side. */
+    /** Показывает кратковременное сообщение (результат сохранения, ошибку) слева. */
     public void setTransient(String message) {
         transientMessage = message;
         transientLeft = TRANSIENT_SECONDS;
         refresh();
     }
 
-    /** Sets the persistent selection summary on the right (truncated when too long). */
+    /** Задаёт постоянные сведения о выборе справа (обрезаются при избыточной длине). */
     public void setHint(String hint) {
         if (!hint.equals(this.hint)) {
             this.hint = hint;
@@ -71,7 +70,7 @@ public final class StatusBar {
         }
     }
 
-    /** Advances the transient message timer; called from the render loop. */
+    /** Обновляет таймер временного сообщения; вызывается из цикла отрисовки. */
     public void act(float delta) {
         if (transientLeft > 0f) {
             transientLeft -= delta;

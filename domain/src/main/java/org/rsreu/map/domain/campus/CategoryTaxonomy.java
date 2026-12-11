@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The category tree used by the object browser panel: categories, their
- * subcategories and display names. Loaded from the manifest, so adding a
- * category is a data change, not a code change.
+ * Дерево категорий панели объектов: категории, их подкатегории и отображаемые
+ * названия. Загружается из манифеста, поэтому добавление категории
+ * требует изменения данных, а не кода.
  */
 public record CategoryTaxonomy(List<CategoryDef> categories) {
 
@@ -16,7 +16,7 @@ public record CategoryTaxonomy(List<CategoryDef> categories) {
         categories = categories == null ? List.of() : List.copyOf(categories);
     }
 
-    /** Finds a category definition by its stable id. */
+    /** Находит определение категории по её постоянному идентификатору. */
     public Optional<CategoryDef> find(String categoryId) {
         return categories.stream()
             .filter(category -> category.id().equals(categoryId))

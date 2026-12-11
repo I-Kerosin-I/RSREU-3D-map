@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Represents a single floor within a building.
+ * Представляет отдельный этаж корпуса.
  */
 public record Floor(
     FloorId id,
@@ -25,7 +25,7 @@ public record Floor(
     }
 
     /**
-     * Finds a space by its model node name.
+     * Находит помещение по имени узла модели.
      */
     public Optional<Space> findSpaceByNodeName(String modelNodeName) {
         return spaces.stream()
@@ -34,7 +34,7 @@ public record Floor(
     }
 
     /**
-     * Finds a space by its ID.
+     * Находит помещение по его идентификатору.
      */
     public Optional<Space> findSpace(RoomId roomId) {
         return spaces.stream()

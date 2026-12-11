@@ -1,7 +1,7 @@
 package org.rsreu.map.domain.navigation;
 
 /**
- * Connection between two navigation nodes.
+ * Соединение двух навигационных узлов.
  */
 public record NavigationEdge(
     String id,

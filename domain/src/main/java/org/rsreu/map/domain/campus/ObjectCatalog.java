@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Editor choices derived from assigned values; unused choices are never stored separately. */
+/** Варианты редактора, полученные из назначенных значений; неиспользуемые варианты отдельно не хранятся. */
 public final class ObjectCatalog {
 
     public record AttributeDefinition(String name, ObjectAttribute.Kind kind, List<String> options) {

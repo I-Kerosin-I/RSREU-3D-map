@@ -1,7 +1,7 @@
 package org.rsreu.map.domain.campus;
 
 /**
- * Type of navigable space within the campus.
+ * Тип пространства для навигации внутри кампуса.
  */
 public enum SpaceType {
     ROOM,

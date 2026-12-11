@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Top-level aggregate containing all buildings.
+ * Корневой агрегат, содержащий все корпуса.
  */
 public record Campus(List<Building> buildings) {
 
@@ -15,7 +15,7 @@ public record Campus(List<Building> buildings) {
     }
 
     /**
-     * Finds a building by its ID.
+     * Находит корпус по его идентификатору.
      */
     public Optional<Building> findBuilding(BuildingId buildingId) {
         return buildings.stream()
@@ -24,7 +24,7 @@ public record Campus(List<Building> buildings) {
     }
 
     /**
-     * Finds all spaces across all buildings.
+     * Находит все помещения во всех корпусах.
      */
     public List<Space> getAllSpaces() {
         return buildings.stream()

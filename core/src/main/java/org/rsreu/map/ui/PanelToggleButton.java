@@ -4,7 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 
-/** Compact side-panel control with the same geometry in both panel states. */
+/** Компактная кнопка боковой панели с одинаковой геометрией в обоих состояниях панели. */
 public final class PanelToggleButton extends Button {
 
     public static final float WIDTH = 28f;

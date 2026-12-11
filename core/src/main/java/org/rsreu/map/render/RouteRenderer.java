@@ -1,8 +1,8 @@
 package org.rsreu.map.render;
 
 /**
- * Stub for route rendering functionality.
- * Will render navigation paths in the 3D view.
+ * Заглушка отрисовки маршрутов.
+ * Будет отображать навигационные пути в 3D-сцене.
  */
 public class RouteRenderer {
 
@@ -10,18 +10,18 @@ public class RouteRenderer {
     }
 
     /**
-     * Renders a route between rooms.
+     * Отрисовывает маршрут между аудиториями.
      *
-     * @param routeId identifier for the route to render
+     * @param routeId идентификатор отрисовываемого маршрута
      */
     public void renderRoute(String routeId) {
-        // TODO: Implement route rendering
+        // TODO: реализовать отрисовку маршрутов.
     }
 
     /**
-     * Removes all route visualizations.
+     * Удаляет все визуализации маршрутов.
      */
     public void clearRoutes() {
-        // TODO: Implement clearing routes
+        // TODO: реализовать очистку маршрутов.
     }
 }

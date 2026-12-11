@@ -2,7 +2,7 @@ package org.rsreu.map.schedule;
 
 import java.util.List;
 
-/** Directory identity, search behavior and lecturer timetable parsing. */
+/** Идентификаторы справочника, поведение поиска и разбор расписания преподавателя. */
 public final class LecturerScheduleTest {
     public static void main(String[] args) throws Exception {
         var source = new RsreuScheduleService();

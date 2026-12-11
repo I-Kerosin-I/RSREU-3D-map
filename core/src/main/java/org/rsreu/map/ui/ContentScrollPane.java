@@ -9,33 +9,32 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.utils.Layout;
 
 /**
- * Scroll pane that keeps the mouse wheel over its rows and separates the wheel
- * zone from the click zone:
+ * Панель прокрутки, удерживающая колесо мыши над строками и разделяющая
+ * зоны прокрутки и щелчков:
  * <ul>
- * <li>the wheel scrolls the pane while the cursor is anywhere over the visible
- * part of its content — including the gaps between the rows, so a fast scroll
- * never suddenly zooms the camera (plain ScrollPanes claim the stage scroll
- * focus only after a click);</li>
- * <li>in the click-through mode (the side panels) clicks and hover reach only
- * the rows themselves ({@link #hit} delegates to the content widget, which in
- * our lists means the chips): the empty part of the pane and the space right
- * of the chips pass clicks through to the 3D scene;</li>
- * <li>in the solid mode (the schedule panel) the whole rectangle is UI and
- * covers the 3D scene;</li>
- * <li>the hidden pane never answers hits at all and does not hold the wheel,
- * so the two stacked panes (search results behind the category tree) do not
- * shadow each other.</li>
+ * <li>колесо прокручивает панель в любой точке видимой части содержимого,
+ * включая промежутки между строками, чтобы быстрая прокрутка внезапно не меняла
+ * масштаб камеры (обычный ScrollPane захватывает фокус прокрутки сцены только после щелчка);</li>
+ * <li>в режиме пропуска щелчков (боковые панели) щелчки и наведение достигают
+ * только самих строк ({@link #hit} делегирует проверку виджету содержимого,
+ * в наших списках — плашкам): пустая часть панели и место справа от плашек
+ * пропускают щелчки в 3D-сцену;</li>
+ * <li>в сплошном режиме (панель расписания) весь прямоугольник является интерфейсом
+ * и перекрывает 3D-сцену;</li>
+ * <li>скрытая панель не реагирует на попадания и не удерживает колесо,
+ * поэтому две наложенные панели (результаты поиска за деревом категорий)
+ * не перекрывают друг друга.</li>
  * </ul>
- * The wheel part works through the stage scroll focus, which is refreshed every
- * frame in {@link #act(float)} from the pointer position.
+ * Колесо управляется через фокус прокрутки сцены, который обновляется
+ * каждый кадр в {@link #act(float)} по положению указателя.
  */
 public final class ContentScrollPane extends ScrollPane {
 
     private final Vector2 pointerStage = new Vector2();
     /**
-     * True when clicks outside the rows must reach the 3D scene (the
-     * click-through side panels); false when the pane sits inside an opaque
-     * panel (the schedule) and covers the whole rectangle.
+     * True, если щелчки вне строк должны достигать 3D-сцены (боковые панели,
+     * пропускающие щелчки); false, если панель внутри непрозрачного блока
+     * (расписание) перекрывает весь прямоугольник.
      */
     private final boolean hitThrough;
 
@@ -46,22 +45,22 @@ public final class ContentScrollPane extends ScrollPane {
     public ContentScrollPane(Actor widget, Skin skin, boolean hitThrough) {
         super(widget, skin);
         this.hitThrough = hitThrough;
-        // The scrollbar sits to the left of the content. The field has no
-        // public setter in libGDX 1.12.1, hence the reflection.
+        // Полоса прокрутки находится слева от содержимого. В libGDX 1.12.1
+        // у поля нет открытого метода установки, поэтому используется рефлексия.
         try {
             java.lang.reflect.Field field = ScrollPane.class.getDeclaredField("vScrollOnRight");
             field.setAccessible(true);
             field.set(this, false);
             invalidate();
         } catch (ReflectiveOperationException e) {
-            // The right-side scrollbar is an acceptable fallback.
+            // Полоса прокрутки справа — допустимый запасной вариант.
         }
     }
 
     /**
-     * Keeps the stage scroll focus in sync with the pointer: claimed while the
-     * cursor is over the visible content, released otherwise, so the wheel
-     * returns to the 3D scene as soon as the cursor leaves the rows.
+     * Синхронизирует фокус прокрутки сцены с указателем: захватывает его над видимым
+     * содержимым и освобождает вне его, чтобы колесо возвращалось 3D-сцене
+     * сразу после выхода курсора за пределы строк.
      */
     @Override
     public void act(float delta) {
@@ -71,8 +70,8 @@ public final class ContentScrollPane extends ScrollPane {
             return;
         }
         if (!isVisible()) {
-            // A hidden pane (the search results behind the tree) must neither
-            // claim nor keep the wheel.
+            // Скрытая панель (результаты поиска за деревом) не должна
+            // ни захватывать, ни удерживать колесо.
             if (stage.getScrollFocus() == this) {
                 stage.setScrollFocus(null);
             }
@@ -88,8 +87,8 @@ public final class ContentScrollPane extends ScrollPane {
     }
 
     /**
-     * Whether the cursor is over the visible part of this pane's content: the
-     * rows together with the gaps between them, across the full column width.
+     * Находится ли курсор над видимой частью содержимого панели:
+     * строками и промежутками между ними по всей ширине столбца.
      */
     private boolean isPointerOverVisibleContent() {
         Actor widget = getWidget();
@@ -108,8 +107,8 @@ public final class ContentScrollPane extends ScrollPane {
             || pointerStage.y < 0 || pointerStage.y >= getHeight()) {
             return false;
         }
-        // The content is laid out from the top of the pane; below its last row
-        // there is nothing to scroll and the wheel belongs to the camera.
+        // Содержимое размещается от верхнего края панели; ниже последней строки
+        // прокручивать нечего, и колесо принадлежит камере.
         float visibleContentHeight = widget instanceof Layout
             ? Math.min(((Layout) widget).getPrefHeight(), getHeight())
             : getHeight();
@@ -118,8 +117,8 @@ public final class ContentScrollPane extends ScrollPane {
 
     @Override
     public Actor hit(float x, float y, boolean touchable) {
-        // A hidden pane (the search results hidden behind the tree in the Stack)
-        // must not answer hits: Group.hit does not filter invisible children.
+        // Скрытая панель (результаты поиска за деревом в Stack) не должна
+        // реагировать на попадания: Group.hit не отфильтровывает невидимых потомков.
         if (!isVisible()) {
             return null;
         }
@@ -127,7 +126,7 @@ public final class ContentScrollPane extends ScrollPane {
             return null;
         }
         if (!hitThrough) {
-            // Inside an opaque panel: the whole rectangle is solid UI.
+            // Внутри непрозрачной панели: весь прямоугольник — сплошной интерфейс.
             return super.hit(x, y, touchable);
         }
         Actor widget = getWidget();

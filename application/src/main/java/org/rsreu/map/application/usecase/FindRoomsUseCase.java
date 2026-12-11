@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Use case for searching rooms/spaces by query or category.
+ * Сценарий поиска аудиторий и помещений по запросу или категории.
  */
 public class FindRoomsUseCase {
 
@@ -20,11 +20,10 @@ public class FindRoomsUseCase {
     }
 
     /**
-     * Searches for spaces matching the given query. Matches the display name and
-     * the optional description, case-insensitively.
+     * Ищет помещения по отображаемому названию и необязательному описанию без учёта регистра.
      *
-     * @param query search query string
-     * @return list of matching spaces ordered by display name
+     * @param query строка поискового запроса
+     * @return список подходящих помещений, упорядоченный по отображаемому названию
      */
     public List<Space> findByQuery(String query) {
         if (query == null || query.isBlank()) {
@@ -41,11 +40,11 @@ public class FindRoomsUseCase {
     }
 
     /**
-     * Returns all spaces of a category, optionally restricted to one of its
-     * subcategories, ordered by display name.
+     * Возвращает все помещения категории, при необходимости ограничивая выборку
+     * одной подкатегорией, в порядке отображаемых названий.
      *
-     * @param category    category id from the manifest taxonomy
-     * @param subcategory subcategory id, or {@code null} for the whole category
+     * @param category    идентификатор категории из классификатора манифеста
+     * @param subcategory идентификатор подкатегории или {@code null} для всей категории
      */
     public List<Space> findByCategory(String category, String subcategory) {
         if (category == null) {

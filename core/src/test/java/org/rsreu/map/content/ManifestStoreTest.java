@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Standalone regression checks for legacy and typed manifest data. */
+/** Самостоятельные регрессионные проверки прежнего и типизированного форматов данных манифеста. */
 public final class ManifestStoreTest {
 
     public static void main(String[] args) throws IOException {
@@ -131,7 +131,7 @@ public final class ManifestStoreTest {
             check(store.campus() == snapshot && java.util.Arrays.equals(before, Files.readAllBytes(path)),
                 "validation failure leaves file and catalog unchanged");
         }
-        // A directory in place of the file forces the final replacement to fail.
+        // Каталог вместо файла заставляет итоговую замену завершиться ошибкой.
         Files.delete(path);
         Files.createDirectory(path);
         try {

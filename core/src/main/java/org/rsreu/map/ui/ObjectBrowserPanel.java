@@ -23,17 +23,16 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * The navigation tree groups editor-registered objects by type and, where
- * applicable, by attribute value. Rows are quiet text lines: types in bold,
- * rooms in the secondary color; a hovered row lightens and a selected row
- * carries the muted selection wash. Clicking a room selects it on the map
- * (each click re-runs the camera flight). Clicking a branch highlights its
- * rooms across floors. The visual selection follows the application state,
- * including when Escape or a scene click clears it.
+ * Дерево навигации группирует зарегистрированные в редакторе объекты по типу
+ * и, при необходимости, значению атрибута. Строки оформлены сдержанно: типы жирным,
+ * аудитории вторичным цветом; наведение осветляет строку, выбор даёт приглушённый фон.
+ * Щелчок по аудитории выбирает её на карте (каждый щелчок повторяет перелёт камеры).
+ * Щелчок по ветке выделяет её аудитории на разных этажах. Визуальный выбор
+ * следует состоянию приложения, включая сброс по Escape или щелчку в сцене.
  */
 public final class ObjectBrowserPanel {
 
-    /** Notified when a room row is right-clicked: (room, stage coordinates). */
+    /** Уведомляется о правом щелчке по строке аудитории: (аудитория, координаты сцены). */
     public interface RoomContextMenuHandler {
 
         void onRoomContextMenu(Space space, float stageX, float stageY);
@@ -44,15 +43,15 @@ public final class ObjectBrowserPanel {
     private final ChipTree tree;
     private RoomContextMenuHandler roomContextMenuHandler;
 
-    /** Leaves by room id, for syncing the visual selection with the app state. */
+    /** Листья по идентификатору аудитории для синхронизации визуального выбора с состоянием приложения. */
     private final Map<String, BrowserNode> nodesByRoomId = new HashMap<>();
-    /** Type and subgroup nodes keyed independently of their display labels. */
+    /** Узлы типов и подгрупп с ключами, не зависящими от отображаемых подписей. */
     private final Map<GroupKey, BrowserNode> nodesByGroupKey = new HashMap<>();
     private Campus displayedCampus;
-    /** The node whose row is lit with the selection color. */
+    /** Узел, строка которого подсвечена цветом выбора. */
     private BrowserNode styledNode;
     private final java.util.Set<BrowserNode> selectedRows = new java.util.HashSet<>();
-    /** The node whose row carries the hover highlight. */
+    /** Узел, строка которого подсвечена при наведении. */
     private BrowserNode hoveredNode;
 
     public ObjectBrowserPanel(UiTheme theme, MapController controller) {
@@ -60,11 +59,11 @@ public final class ObjectBrowserPanel {
         this.controller = controller;
 
         tree = new ChipTree(theme.skin());
-        // Keeps the rows away from the left scrollbar of the pane.
+        // Отделяет строки от левой полосы прокрутки панели.
         tree.setPadding(5f, 5f);
-        // -1: the listener accepts every mouse button — the left one selects,
-        // the right one opens the room context menu (the default constructor
-        // silently drops everything but the left click).
+        // -1: обработчик принимает все кнопки мыши — левая выбирает, правая открывает
+        // контекстное меню аудитории (конструктор по умолчанию молча отбрасывает
+        // все щелчки, кроме левого).
         tree.addListener(new ClickListener(-1) {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -79,7 +78,7 @@ public final class ObjectBrowserPanel {
         update(controller.getState());
     }
 
-    /** The browser wrapped in a vertically scrolling pane. */
+    /** Дерево объектов, обёрнутое в панель вертикальной прокрутки. */
     public ScrollPane getActor() {
         ScrollPane pane = new ContentScrollPane(tree, theme.skin(), false);
         pane.setScrollingDisabled(true, false);
@@ -87,7 +86,7 @@ public final class ObjectBrowserPanel {
         return pane;
     }
 
-    /** Wires the receiver of a right-click on a room row of the hierarchy. */
+    /** Подключает получателя правого щелчка по строке аудитории в дереве. */
     public void setRoomContextMenuHandler(RoomContextMenuHandler handler) {
         roomContextMenuHandler = handler;
     }
@@ -101,7 +100,7 @@ public final class ObjectBrowserPanel {
         syncSelection(state.selectedRoomIds(), state.selectedCategoryId(), state.selectedSubcategoryId());
     }
 
-    /** Imported rooms remain searchable, but only editor-registered rooms have rows. */
+    /** Импортированные аудитории доступны для поиска, но строки есть только у зарегистрированных в редакторе. */
     private void rebuild(Campus campus, String selectedRoomId) {
         Map<GroupKey, Boolean> expanded = new HashMap<>();
         nodesByGroupKey.forEach((key, node) -> expanded.put(key, node.isExpanded()));
@@ -150,9 +149,9 @@ public final class ObjectBrowserPanel {
     }
 
     /**
-     * Aligns the visual selection with the application state: the selected room,
-     * the selected category, or nothing. The selected row carries the selection
-     * wash and a brighter text.
+     * Согласует визуальный выбор с состоянием приложения: выбранная аудитория,
+     * выбранная категория или ничего. Выбранная строка имеет фон выделения
+     * и более яркий текст.
      */
     private void syncSelection(java.util.List<String> selectedRoomIds, String typeId, String subgroupId) {
         BrowserNode node = null;
@@ -193,8 +192,7 @@ public final class ObjectBrowserPanel {
             return;
         }
         if (node.hasChildren() && x < node.getActor().getX()) {
-            // Click on the triangular expansion arrow: the tree toggles it, no
-            // selection.
+            // Щелчок по треугольной стрелке раскрытия: дерево переключает ветку без выбора.
             return;
         }
         if (node.space != null) {
@@ -204,7 +202,7 @@ public final class ObjectBrowserPanel {
         }
     }
 
-    /** Right-click on a room row: the game layer opens the room context menu. */
+    /** Правая кнопка по строке аудитории: игровой слой открывает контекстное меню аудитории. */
     private void notifyRoomContextMenu(InputEvent event, float y) {
         if (roomContextMenuHandler == null) {
             return;
@@ -230,20 +228,20 @@ public final class ObjectBrowserPanel {
         return node;
     }
 
-    /** A text label on its own row container: the hover / selection carrier. */
+    /** Текстовая подпись в собственном контейнере строки для наведения и выбора. */
     private Container<Label> rowLabel(String text, String style) {
         Label label = new Label(text, theme.skin(), style);
         Container<Label> container = new Container<>(label);
-        // Containers are Touchable.childrenOnly by default, which would make
-        // everything but the text itself dead to clicks and hover.
+        // Контейнеры по умолчанию имеют Touchable.childrenOnly, поэтому всё,
+        // кроме самого текста, не реагировало бы на щелчки и наведение.
         container.setTouchable(Touchable.enabled);
         container.setBackground(theme.rowIdle());
         return container;
     }
 
     /**
-     * Adds the hover highlight of a row: lightens the row under the cursor,
-     * leaving the selected row to the selection wash.
+     * Добавляет подсветку строки при наведении: осветляет строку под курсором,
+     * сохраняя для выбранной строки фон выделения.
      */
     private void trackHover(BrowserNode node) {
         node.chip.addListener(new com.badlogic.gdx.scenes.scene2d.InputListener() {
@@ -263,15 +261,15 @@ public final class ObjectBrowserPanel {
         });
     }
 
-    /** Hover + selection background of one row. */
+    /** Фон наведения и выбора одной строки. */
     private void applyRowBackground(BrowserNode node) {
         node.chip.setBackground(node == styledNode || selectedRows.contains(node) ? theme.rowSelected()
             : node == hoveredNode ? theme.rowHover() : theme.rowIdle());
     }
 
     /**
-     * Restyles one row for its current selection state: the selected room
-     * brightens from the secondary color to the full text color.
+     * Обновляет оформление строки по текущему выбору: выбранная аудитория
+     * меняет вторичный цвет текста на основной.
      */
     private void applyRowStyle(BrowserNode node) {
         node.label.setStyle(node == styledNode || selectedRows.contains(node) ? node.selectedStyle
@@ -281,7 +279,7 @@ public final class ObjectBrowserPanel {
 
     private record GroupKey(String typeId, String subgroupId) { }
 
-    /** Branches carry their stable tree key; leaves carry the room metadata. */
+    /** Ветки хранят постоянный ключ дерева, листья — метаданные аудитории. */
     private static final class BrowserNode extends Tree.Node<BrowserNode, String, Container<Label>> {
 
         final Container<Label> chip;
@@ -304,10 +302,9 @@ public final class ObjectBrowserPanel {
     }
 
     /**
-     * Tree whose rows are hittable only where they are drawn: the row labels
-     * and the expansion-arrow strips. The plain Tree claims its whole bounds,
-     * so clicks and the wheel in the empty space right of the rows would never
-     * reach the 3D scene.
+     * Дерево, строки которого реагируют на попадание только там, где нарисованы:
+     * подписи строк и полосы стрелок раскрытия. Обычный Tree захватывает все свои границы,
+     * поэтому щелчки и колесо в пустом месте справа от строк не достигали бы 3D-сцены.
      */
     private static final class ChipTree extends Tree<BrowserNode, String> {
 
@@ -319,10 +316,10 @@ public final class ObjectBrowserPanel {
         public Actor hit(float x, float y, boolean touchable) {
             Actor hit = super.hit(x, y, touchable);
             if (hit != this) {
-                return hit; // a row label (or its container) was hit
+                return hit; // попадание в подпись строки (или её контейнер)
             }
-            // The tree itself was hit: only the expansion-arrow strip of a node
-            // with children counts, the rest of the row passes through.
+            // Попадание в само дерево: учитываем только полосу стрелки раскрытия узла
+            // с потомками; остальная часть строки пропускает ввод.
             BrowserNode node = getNodeAt(y);
             if (node != null && node.hasChildren() && x < node.getActor().getX()) {
                 return this;

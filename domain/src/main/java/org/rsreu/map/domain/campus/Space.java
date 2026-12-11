@@ -7,15 +7,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents any navigable space: room, corridor, stairwell, elevator hall, etc.
+ * Представляет любое пространство для навигации: аудиторию, коридор, лестничную клетку, лифтовой холл и т. д.
  * <p>
- * Besides the display fields, a space carries optional structured attributes
- * (seat count, equipment) and free-form key/value attributes for the room
- * passport; all of them may be absent and are normalized to empty values.
+ * Помимо отображаемых полей помещение содержит необязательные структурированные
+ * атрибуты (число мест, оборудование) и произвольные атрибуты «ключ / значение»
+ * для паспорта аудитории; все они могут отсутствовать и нормализуются до пустых значений.
  * <p>
- * The {@code edited} flag marks rooms registered through the room editor: the
- * object hierarchy lists only those, while bulk-imported rooms stay available
- * through search and tooltips without cluttering the tree.
+ * Флаг {@code edited} отмечает аудитории, зарегистрированные через редактор:
+ * дерево объектов показывает только их, а массово импортированные аудитории
+ * остаются доступными через поиск и подсказки, не загромождая дерево.
  */
 public record Space(
     RoomId id,
@@ -57,14 +57,14 @@ public record Space(
         objectAttributes = List.copyOf(objectAttributes);
     }
 
-    /** Updates editor fields without changing the identity or geometry of the space. */
+    /** Обновляет поля редактора, не меняя идентификатор и геометрию помещения. */
     public Space withObjectDetails(String name, String description, ObjectType type,
                                    List<ObjectAttribute> values) {
         return new Space(id, name, floorId, this.type, modelNodeName, description,
             category, subcategory, seats, equipment, attributes, edited, type, values);
     }
 
-    /** The established department and WC subgroups are based on specific enum properties. */
+    /** Существующие подгруппы кафедр и WC основаны на конкретных свойствах перечисления. */
     public String objectGroup() {
         String field;
         if (objectType.id().equals(ObjectType.RESTROOM.id())) {

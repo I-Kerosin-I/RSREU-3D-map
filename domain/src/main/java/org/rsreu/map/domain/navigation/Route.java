@@ -3,7 +3,7 @@ package org.rsreu.map.domain.navigation;
 import java.util.List;
 
 /**
- * Result of pathfinding. Contains ordered list of nodes and total distance.
+ * Результат поиска пути. Содержит упорядоченный список узлов и общее расстояние.
  */
 public record Route(
     List<NavigationNode> nodes,
@@ -15,14 +15,14 @@ public record Route(
     }
 
     /**
-     * Returns the number of nodes in the route.
+     * Возвращает число узлов в маршруте.
      */
     public int nodeCount() {
         return nodes.size();
     }
 
     /**
-     * Checks if the route is empty.
+     * Проверяет, пуст ли маршрут.
      */
     public boolean isEmpty() {
         return nodes.isEmpty();

@@ -27,7 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Real HUD mode switching, selection binding and dock screenshots, without changing user data. */
+/**
+ * Проверки переключения режимов настоящего HUD, привязки выбора и снимки панелей без изменения данных
+ * пользователя.
+ */
 public final class EditorDockTest {
     public static void main(String[] args) {
         var failure = new AtomicReference<Throwable>();

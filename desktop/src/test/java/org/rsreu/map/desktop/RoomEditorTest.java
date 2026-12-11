@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
-/** Standalone Scene2D regression for the editor on a short viewport. */
+/** Самостоятельная регрессионная проверка редактора Scene2D при малой высоте области вывода. */
 public final class RoomEditorTest {
 
     public static void main(String[] args) {
@@ -76,7 +76,7 @@ public final class RoomEditorTest {
             check(stage.hit(40, 100, true) != editor.getActor(), "editor does not cover the 3D workspace");
             check(field(form, "Идентификатор объекта").isDisabled(), "identity is read-only");
             field(form, "Название объекта").setText("Новая аудитория");
-            // A search refresh of the same selection must not discard the draft.
+            // Обновление поиска с тем же выбором не должно сбрасывать черновик.
             editor.showSelection(List.of(original), catalog);
             check(field(form, "Название объекта").getText().equals("Новая аудитория"), "same selection keeps draft");
             TextButton save = find(form, TextButton.class, button -> button.getText().toString().equals("Сохранить"));

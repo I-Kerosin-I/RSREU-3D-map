@@ -1,6 +1,6 @@
 package org.rsreu.map.domain.campus;
 
-/** A type used by the room editor, independent of the legacy SpaceType enum. */
+/** Тип для редактора аудиторий, не зависящий от прежнего перечисления SpaceType. */
 public record ObjectType(String id, String name) {
 
     public static final ObjectType ROOM = named("Аудитория");

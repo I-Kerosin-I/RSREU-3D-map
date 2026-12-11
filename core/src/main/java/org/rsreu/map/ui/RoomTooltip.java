@@ -11,11 +11,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import org.rsreu.map.domain.campus.Space;
 
 /**
- * The hover tooltip: shows the name and description of the room under the
- * cursor next to the pointer. Pure screen-space Scene2D; it only reads the
- * hover state through the controller and never touches the 3D scene. Hidden
- * while the cursor is over any interactive UI, and it is not touchable itself,
- * so it never blocks the map picking.
+ * Подсказка при наведении: показывает название и описание аудитории под курсором
+ * рядом с указателем. Использует только экранные координаты Scene2D; читает
+ * состояние наведения через контроллер и не обращается к 3D-сцене. Скрывается
+ * над интерактивным интерфейсом и сама не принимает ввод, чтобы не блокировать выбор на карте.
  */
 public final class RoomTooltip {
 
@@ -44,8 +43,8 @@ public final class RoomTooltip {
         container.add(descriptionLabel).left().width(WIDTH).row();
 
         container.setVisible(false);
-        // Not touchable: the tooltip is never hit by stage.hit, so it neither
-        // blocks the 3D picking under it nor hides/reopens in a flicker loop.
+        // Не принимает ввод: stage.hit не попадает в подсказку, поэтому она не блокирует
+        // 3D-выбор под собой и не вызывает цикл скрытия и повторного появления с мерцанием.
         container.setTouchable(Touchable.disabled);
     }
 
@@ -54,11 +53,11 @@ public final class RoomTooltip {
     }
 
     /**
-     * Advances the tooltip for this frame: shows it near the cursor for the
-     * hovered room, hides it otherwise.
+     * Обновляет подсказку за текущий кадр: показывает её у курсора для аудитории
+     * под ним, иначе скрывает.
      *
-     * @param hitbox the picked hitbox node name, or {@code null}
-     * @param space  the manifest metadata of the hitbox, or {@code null}
+     * @param hitbox имя выбранного узла хитбокса или {@code null}
+     * @param space  метаданные хитбокса из манифеста или {@code null}
      */
     public void update(String hitbox, Space space) {
         if (hitbox == null || space == null || cursorOverUi()) {
@@ -78,7 +77,7 @@ public final class RoomTooltip {
         x = clamp(x, MARGIN, stage.getWidth() - container.getWidth() - MARGIN);
         y = clamp(y, MARGIN, stage.getHeight() - container.getHeight() - MARGIN);
         if (cursor.y - container.getHeight() - OFFSET < MARGIN) {
-            // Does not fit below the cursor: show above it.
+            // Не помещается под курсором: показываем над ним.
             y = clamp(cursor.y + OFFSET, MARGIN, stage.getHeight() - container.getHeight() - MARGIN);
         }
         container.setPosition(x, y);

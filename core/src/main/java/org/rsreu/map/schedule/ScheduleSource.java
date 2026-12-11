@@ -2,7 +2,7 @@ package org.rsreu.map.schedule;
 
 import java.util.function.Consumer;
 
-/** Async schedule access, shared by classroom, group and lecturer views. */
+/** Асинхронный доступ к расписанию для режимов аудиторий, групп и преподавателей. */
 public interface ScheduleSource {
     void fetchAsync(String building, String roomNumber, Consumer<ScheduleResult> callback);
     void fetchGroupAsync(String groupNumber, Consumer<ScheduleResult> callback);

@@ -13,17 +13,17 @@ import com.badlogic.gdx.utils.ObjectMap;
 import java.util.regex.Pattern;
 
 /**
- * Ray picks rooms of a building by testing the pick ray against the world-space
- * bounding boxes of the model's invisible {@code *_hitbox} nodes.
+ * Выбирает аудитории корпуса лучом, проверяя пересечение с ограничивающими
+ * параллелепипедами невидимых узлов модели {@code *_hitbox} в мировых координатах.
  * <p>
- * The hitbox nodes are children of the floor container nodes, so a hit yields
- * both the room (from the hitbox name) and the floor (from the parent node).
+ * Узлы хитбоксов — дочерние элементы контейнеров этажей, поэтому пересечение
+ * определяет и аудиторию (по имени хитбокса), и этаж (по родительскому узлу).
  * <p>
- * The world bounds of every hitbox are computed once at construction time from
- * the mesh data and the node transform. {@link Node#calculateBoundingBox} can
- * not be used here: it skips node parts whose {@code enabled} flag is cleared,
- * and the material manager disables hitbox parts to keep them out of rendering.
- * The model is static, so the cached bounds stay valid for its lifetime.
+ * Мировые границы каждого хитбокса вычисляются один раз при создании из данных
+ * сетки и преобразования узла. {@link Node#calculateBoundingBox} здесь использовать
+ * нельзя: он пропускает части узлов со сброшенным флагом {@code enabled},
+ * а менеджер материалов отключает части хитбоксов, исключая их из отрисовки.
+ * Модель статична, поэтому кешированные границы остаются корректными всё время её существования.
  */
 public final class RoomPicker {
 
@@ -38,31 +38,30 @@ public final class RoomPicker {
     private final Vector3 intersection = new Vector3();
 
     /**
-     * @param rootNodes the model instance's root nodes
+     * @param rootNodes корневые узлы экземпляра модели
      */
     public RoomPicker(Array<Node> rootNodes) {
         collect(rootNodes, null);
     }
 
     /**
-     * Returns the name of the hitbox node closest along the ray, or {@code null}
-     * when the ray misses every hitbox.
+     * Возвращает имя ближайшего вдоль луча узла хитбокса или {@code null},
+     * если луч не пересёк ни одного хитбокса.
      *
-     * @param ray pick ray in world space, may be null
+     * @param ray луч выбора в мировых координатах, может быть null
      */
     public String pick(Ray ray) {
         return pick(ray, null);
     }
 
     /**
-     * Returns the name of the hitbox node closest along the ray, considering
-     * only hitboxes of the given floor, or {@code null} when the ray misses
-     * them all. While one floor is locked the others are hidden: their hitboxes
-     * must not intercept the ray, otherwise an invisible room above would steal
-     * the pick from the visible room below.
+     * Возвращает имя ближайшего вдоль луча узла хитбокса только на указанном этаже
+     * или {@code null}, если пересечений нет. Пока этаж зафиксирован, остальные скрыты:
+     * их хитбоксы не должны перехватывать луч, иначе невидимая аудитория сверху
+     * перехватит выбор у видимой аудитории снизу.
      *
-     * @param ray          pick ray in world space, may be null
-     * @param allowedFloor the floor whose hitboxes participate, or {@code null} for all
+     * @param ray          луч выбора в мировых координатах, может быть null
+     * @param allowedFloor этаж, хитбоксы которого участвуют в проверке, или {@code null} для всех этажей
      */
     public String pick(Ray ray, String allowedFloor) {
         if (ray == null) {
@@ -91,31 +90,31 @@ public final class RoomPicker {
     }
 
     /**
-     * The floor container node that owns a hitbox, e.g. {@code "floor2"} for
-     * {@code "main_room_210_hitbox"}.
+     * Узел-контейнер этажа, которому принадлежит хитбокс, например {@code "floor2"}
+     * для {@code "main_room_210_hitbox"}.
      *
-     * @param hitboxNodeName node name of the hitbox
+     * @param hitboxNodeName имя узла хитбокса
      */
     public String floorOf(String hitboxNodeName) {
         return hitboxNodeName == null ? null : parentFloor.get(hitboxNodeName);
     }
 
     /**
-     * The world-space bounds of a hitbox cached at construction time, or
-     * {@code null} for an unknown node name. Used to aim the camera at a room
-     * selected through the UI.
+     * Границы хитбокса в мировых координатах, кешированные при создании,
+     * или {@code null} для неизвестного имени узла. Используются для наведения
+     * камеры на аудиторию, выбранную через интерфейс.
      *
-     * @param hitboxNodeName node name of the hitbox
+     * @param hitboxNodeName имя узла хитбокса
      */
     public BoundingBox boundsOf(String hitboxNodeName) {
         return hitboxNodeName == null ? null : worldBounds.get(hitboxNodeName);
     }
 
     /**
-     * Strips the {@code _hitbox} suffix to recover the stable room identifier,
-     * e.g. {@code "main_room_210"} from {@code "main_room_210_hitbox"}.
+     * Удаляет суффикс {@code _hitbox}, восстанавливая постоянный идентификатор аудитории,
+     * например {@code "main_room_210"} из {@code "main_room_210_hitbox"}.
      *
-     * @param hitboxNodeName node name of the hitbox
+     * @param hitboxNodeName имя узла хитбокса
      */
     public static String toRoomId(String hitboxNodeName) {
         if (hitboxNodeName == null || !hitboxNodeName.endsWith(HITBOX_SUFFIX)) {
@@ -139,9 +138,9 @@ public final class RoomPicker {
     }
 
     /**
-     * Computes the world-space bounds of a node's mesh parts directly from the
-     * mesh data, bypassing {@link Node#extendBoundingBox}, which ignores parts
-     * with a cleared {@code enabled} flag.
+     * Вычисляет мировые границы частей сетки узла непосредственно из данных сетки,
+     * минуя {@link Node#extendBoundingBox}, который игнорирует части
+     * со сброшенным флагом {@code enabled}.
      */
     private BoundingBox computeWorldBounds(Node node) {
         node.calculateWorldTransform();

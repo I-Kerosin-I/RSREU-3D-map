@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Time-column bounds, type capsules and scrollbar spacing at real dock widths. */
+/** Границы столбца времени, капсулы видов занятий и отступы прокрутки при реальной ширине панели. */
 public final class SchedulePanelTest {
     public static void main(String[] args) {
         var failure = new AtomicReference<Throwable>();

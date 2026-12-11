@@ -7,7 +7,7 @@ import org.rsreu.map.domain.model.*;
 import java.util.List;
 import java.util.Map;
 
-/** Editing selection across input sources, refreshes and mode changes. */
+/** Выбор в редакторе при разных источниках ввода, обновлениях и смене режимов. */
 public final class EditorSelectionTest {
     public static void main(String[] args) {
         Space a = room("101", "1"), b = room("201", "2");

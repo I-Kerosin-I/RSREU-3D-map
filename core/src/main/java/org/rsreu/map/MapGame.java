@@ -33,33 +33,32 @@ import java.nio.IntBuffer;
 import java.util.List;
 
 /**
- * Main libGDX application for RSREU 3D Map.
+ * Основное приложение libGDX для RSREU 3D Map.
  * <p>
- * Uses SceneManager from gdx-gltf for native PBR rendering.
+ * Использует SceneManager из gdx-gltf для штатной PBR-отрисовки.
  */
 public class MapGame extends ApplicationAdapter {
 
     private static final String MODEL_PATH = "models/MainCampus.glb";
 
-    /** Color of the edge wireframe that overlays the building surface. */
+    /** Цвет каркаса рёбер, наложенного на поверхность здания. */
     private static final Color EDGE_ACCENT_COLOR = new Color(0x2f6db2);
 
     /**
-     * Depth bias for the filled geometry. The edge wireframe is exactly coplanar
-     * with the building surface, so both produce identical depth values and fight
-     * over the depth buffer. Polygon offset only affects filled triangles, never
-     * line primitives, so a positive bias pushes the walls away and lets the edges
-     * win.
+     * Смещение глубины заполненной геометрии. Каркас рёбер точно компланарен
+     * поверхности здания, поэтому оба дают одинаковую глубину и конкурируют
+     * за буфер глубины. Полигональное смещение действует только на заполненные
+     * треугольники, но не на линии, поэтому положительное смещение отодвигает стены
+     * и позволяет отрисовать рёбра поверх них.
      * <p>
-     * The factor is deliberately zero: it scales with the depth slope of a
-     * triangle, which for the large, nearly edge-on triangles of a building would
-     * push whole walls far too far back and let the wireframe shine through them.
-     * A pure unit bias is enough to break an exact tie and is predictable.
+     * Коэффициент factor намеренно равен нулю: он масштабируется с наклоном глубины
+     * треугольника, что для крупных треугольников здания, видимых почти с ребра,
+     * слишком сильно отодвинуло бы стены и позволило каркасу просвечивать сквозь них.
+     * Постоянного смещения units достаточно для разрешения точного совпадения глубин.
      * <p>
-     * Lines never receive polygon offset, so their remaining sub-pixel depth
-     * mismatch is broken in {@link org.rsreu.map.render.BuildingShaderProvider}: a
-     * bounded clip-Z pull toward the camera in the vertex shader of line
-     * primitives only.
+     * К линиям полигональное смещение не применяется, поэтому оставшееся субпиксельное
+     * расхождение глубин устраняется в {@link org.rsreu.map.render.BuildingShaderProvider}:
+     * только вершинный шейдер линий немного сдвигает clip-Z к камере в заданных пределах.
      */
     private static final float POLYGON_OFFSET_FACTOR = 0f;
     private static final float POLYGON_OFFSET_UNITS = 2f;
@@ -69,64 +68,64 @@ public class MapGame extends ApplicationAdapter {
     private BuildingSceneManager sceneManager;
 
     /**
-     * The 3D work area inside the window (GL coordinates): the window minus the
-     * classic chrome bands. Shared with the picking code, re-derived each frame.
+     * Область 3D-сцены внутри окна (координаты GL): окно без стандартных полос
+     * интерфейса. Совместно используется кодом выбора и пересчитывается каждый кадр.
      */
     private final WorkArea workArea = new WorkArea();
-    /** Layered transparency order for the building units. */
+    /** Порядок наложения прозрачных групп здания. */
     private BuildingRenderableSorter renderSorter;
 
     private SceneLoader sceneLoader;
     private Array<Scene> loadedScenes;
 
-    /** Animates floor / room opacity transitions of the loaded scene. */
+    /** Анимирует переходы непрозрачности этажей и аудиторий загруженной сцены. */
     private RoomMaterialManager roomMaterials;
 
-    /** Ray picking of the loaded scene's hitboxes; feeds the highlighter. */
+    /** Выбор хитбоксов загруженной сцены лучом; передаёт результат контроллеру подсветки. */
     private RoomPicker roomPicker;
-    /** Tracks the hovered room and the locked (selected) floor. */
+    /** Отслеживает аудиторию под курсором и зафиксированный (выбранный) этаж. */
     private RoomHighlighter roomHighlighter;
 
-    /** Application state mediator shared by the UI and the 3D scene commands. */
+    /** Посредник состояния приложения для команд интерфейса и 3D-сцены. */
     private MapController mapController;
 
-    /** Owns the raw manifest tree; the room editor persists changes through it. */
+    /** Хранит исходное дерево манифеста; редактор аудиторий сохраняет изменения через него. */
     private ManifestStore manifestStore;
 
-    /** Category tree of the object browser, parsed together with the manifest. */
+    /** Дерево категорий панели объектов, разбираемое вместе с манифестом. */
     private CategoryTaxonomy taxonomy;
 
-    /** Scene2D overlay: side panel, search, category tree, hover tooltip. */
+    /** Наложение Scene2D: боковая панель, поиск, дерево категорий, подсказка при наведении. */
     private UiTheme uiTheme;
     private MapHud hud;
 
-    /** Orbit distance the camera settles at when flying to a selected room. */
+    /** Расстояние до центра вращения, устанавливаемое при перелёте к выбранной аудитории. */
     private static final float FLY_ORBIT_DISTANCE = 4f;
 
     @Override
     public void create() {
         Gdx.app.log("MapGame", "Creating RSREU 3D Map application");
 
-        // Set up camera
+        // Настраиваем камеру.
         camera = new PerspectiveCamera(60f, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         camera.position.set(0f, 0.6f, 5f);
         camera.lookAt(0f, 0f, 0f);
         camera.near = 0.1f;
         camera.far = 1000f;
 
-        // Set up camera controller for mouse drag and WASD
+        // Настраиваем контроллер камеры для перетаскивания мышью и WASD.
         cameraController = new CameraInputController(workArea);
         cameraController.setCamera(camera);
 
-        // PBR rendering with a separate nearest-surface depth pass for the shell.
+        // PBR-отрисовка с отдельным проходом глубины ближайшей поверхности оболочки.
         renderSorter = new BuildingRenderableSorter();
         sceneManager = new BuildingSceneManager(renderSorter);
         sceneManager.setCamera(camera);
 
-        // Set ambient light
+        // Задаём фоновое освещение.
         sceneManager.setAmbientLight(0.8f);
 
-        // Add directional light
+        // Добавляем направленный свет.
         sceneManager.environment.add(new com.badlogic.gdx.graphics.g3d.environment.DirectionalLight()
             .set(Color.WHITE, -1f, -1f, -1f));
 
@@ -134,13 +133,13 @@ public class MapGame extends ApplicationAdapter {
 
         logFramebuffer();
 
-        // Initialize scene loader
+        // Инициализируем загрузчик сцены.
         sceneLoader = new SceneLoader();
 
-        // Load the campus model
+        // Загружаем модель кампуса.
         loadScene(MODEL_PATH);
 
-        // Application data and the UI ↔ 3D mediator
+        // Данные приложения и посредник между интерфейсом и 3D-сценой.
         InMemoryCampusRepository repository = new InMemoryCampusRepository(loadCampus());
         mapController = new MapController(new FindRoomsUseCase(repository), repository);
         mapController.setMapActions(new MapController.MapActions() {
@@ -178,12 +177,12 @@ public class MapGame extends ApplicationAdapter {
         });
         mapController.setHoveredHitboxSupplier(
             () -> roomHighlighter == null ? null : roomHighlighter.hoveredHitbox());
-        // A selection cleared in the scene (Escape, click) must drop the UI selection.
+        // Сброс выбора в сцене (Escape, щелчок) должен сбросить выбор в интерфейсе.
         if (roomHighlighter != null) {
             roomHighlighter.setSelectionClearedCallback(() -> mapController.sceneSelectionCleared());
-            // Clicking a room in the scene selects it exactly like a hierarchy
-            // click: the controller publishes the state, which highlights the
-            // room, syncs the object tree and flies the camera.
+            // Щелчок по аудитории в сцене выбирает её так же, как щелчок в дереве:
+            // контроллер публикует состояние, которое выделяет аудиторию,
+            // синхронизирует дерево объектов и перемещает камеру.
             roomHighlighter.setRoomClickedHandler((hitbox, additive) -> {
                 var space = mapController.findSpaceByHitbox(hitbox);
                 if (space.isPresent()) {
@@ -204,9 +203,9 @@ public class MapGame extends ApplicationAdapter {
             });
         }
 
-        // UI overlay; the stage consumes input before the camera controller.
-        // The floor id resolver translates a hitbox node name ("floor2") into
-        // the manifest floor id ("2") for the room editor prefill.
+        // Наложение интерфейса; сцена Scene2D обрабатывает ввод раньше контроллера камеры.
+        // Преобразователь идентификаторов этажей переводит имя узла хитбокса ("floor2")
+        // в идентификатор этажа из манифеста ("2") для заполнения редактора аудиторий.
         uiTheme = new UiTheme();
         hud = new MapHud(uiTheme, mapController, taxonomy, manifestStore, hitboxNodeName -> {
             String floorNodeName = roomPicker == null ? null : roomPicker.floorOf(hitboxNodeName);
@@ -222,10 +221,10 @@ public class MapGame extends ApplicationAdapter {
     }
 
     /**
-     * Loads the manifest into the {@link ManifestStore}: the raw tree stays
-     * available for the room editor, the parsed campus feeds the UI. A missing
-     * or broken manifest degrades to an empty campus: the map still renders,
-     * the UI just has no metadata to show.
+     * Загружает манифест в {@link ManifestStore}: исходное дерево остаётся доступным
+     * редактору аудиторий, а разобранный кампус используется интерфейсом. При отсутствии
+     * или повреждении манифеста создаётся пустой кампус: карта продолжает отображаться,
+     * но интерфейсу нечего показывать в качестве метаданных.
      */
     private Campus loadCampus() {
         try {
@@ -241,7 +240,7 @@ public class MapGame extends ApplicationAdapter {
         }
     }
 
-    /** Aims the orbit camera at the center of the room's hitbox, if it is known. */
+    /** Наводит орбитальную камеру на центр хитбокса аудитории, если он известен. */
     private void flyCameraTo(String hitboxNodeName) {
         if (roomPicker == null || camera == null) {
             return;
@@ -254,9 +253,9 @@ public class MapGame extends ApplicationAdapter {
     }
 
     /**
-     * Reports what the driver actually granted. A framebuffer that silently comes
-     * back without multisampling looks exactly like one with it, so asking is
-     * cheaper than staring at jagged edges.
+     * Сообщает фактические параметры, предоставленные драйвером. Буфер кадра,
+     * незаметно созданный без мультисэмплинга, внешне не отличается по настройкам
+     * от ожидаемого, поэтому лучше запросить параметры, чем искать причину зубчатых краёв.
      */
 private void logFramebuffer() {
         IntBuffer params = BufferUtils.newIntBuffer(1);
@@ -274,7 +273,7 @@ private void logFramebuffer() {
         }
     }
 
-    /** Keeps projection, picking and GL rendering inside the laid-out central workspace. */
+    /** Удерживает проекцию, выбор и GL-отрисовку в пределах центральной рабочей области. */
     private void updateWorkAreaViewport() {
         hud.updateWorkArea(workArea);
         camera.viewportWidth = workArea.width;
@@ -293,14 +292,14 @@ private void logFramebuffer() {
                 return;
             }
 
-            // Add scene to SceneManager (appends scene's lights to environment automatically)
+            // Добавляем сцену в SceneManager (её источники света автоматически добавляются в окружение).
             sceneManager.addScene(scene, true);
             loadedScenes.add(scene);
             Gdx.app.log("MapGame", "Successfully loaded and added scene: " + modelPath);
 
             styleEdges(scene);
 
-            // Interactive floor isolation / room highlighting.
+            // Интерактивная изоляция этажей и подсветка аудиторий.
             roomMaterials = new RoomMaterialManager(scene.modelInstance, renderSorter);
             sceneManager.setRenderPasses(roomMaterials.renderPasses());
             roomPicker = new RoomPicker(scene.modelInstance.nodes);
@@ -312,7 +311,7 @@ private void logFramebuffer() {
     }
 
     /**
-     * Colors the line primitives of the scene, which carry the edge wireframe.
+     * Окрашивает линейные примитивы сцены, образующие каркас рёбер.
      */
     private void styleEdges(Scene scene) {
         if (scene.modelInstance == null) {
@@ -329,34 +328,34 @@ private void logFramebuffer() {
 
     @Override
     public void render() {
-        // Lay out the docks before deriving projection and input boundaries.
+        // Размещаем закреплённые панели до расчёта проекции и границ ввода.
         hud.act(Gdx.graphics.getDeltaTime());
         updateWorkAreaViewport();
 
-        // Update camera based on input
+        // Обновляем камеру на основе ввода.
         cameraController.update();
         cameraController.updatePointerState();
 
-        // Advance the floor / room opacity and highlight animation
+        // Обновляем анимацию непрозрачности этажей / аудиторий и подсветки.
         if (roomMaterials != null) {
             roomMaterials.update(Gdx.graphics.getDeltaTime());
         }
 
-        // Clear screen (the chrome bands are covered by opaque UI afterwards).
-        // Matches the UI palette backdrop (UiTheme.APP_BG).
+        // Очищаем экран (затем полосы по краям перекрывает непрозрачный интерфейс).
+        // Цвет соответствует фону палитры интерфейса (UiTheme.APP_BG).
         Gdx.gl.glClearColor(0x17 / 255f, 0x1B / 255f, 0x24 / 255f, 1f);
         Gdx.gl.glColorMask(true, true, true, true);
         Gdx.gl.glDepthMask(true);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT | GL20.GL_DEPTH_BUFFER_BIT);
         Gdx.gl.glEnable(GL20.GL_DEPTH_TEST);
 
-        // Update camera
+        // Обновляем камеру.
         camera.update();
 
-        // Update SceneManager (animations, lights, etc.)
+        // Обновляем SceneManager (анимации, свет и т. д.).
         sceneManager.update(Gdx.graphics.getDeltaTime());
 
-        // Render everything (shadows, reflections, colors)
+        // Отрисовываем всё (тени, отражения, цвета).
         Gdx.gl.glEnable(GL20.GL_POLYGON_OFFSET_FILL);
         Gdx.gl.glPolygonOffset(POLYGON_OFFSET_FACTOR, POLYGON_OFFSET_UNITS);
 
@@ -366,7 +365,7 @@ private void logFramebuffer() {
             Gdx.gl.glDisable(GL20.GL_POLYGON_OFFSET_FILL);
         }
 
-        // UI overlay on top of the 3D scene
+        // Наложение интерфейса поверх 3D-сцены.
         if (hud != null) {
             hud.draw();
         }
@@ -374,8 +373,8 @@ private void logFramebuffer() {
 
     @Override
     public void resize(int width, int height) {
-        // The camera and GL viewport geometry is re-derived from the chrome
-        // band heights on every frame in render(); here only the UI re-layout.
+        // Геометрия камеры и области вывода GL пересчитывается по высоте полос интерфейса
+        // каждый кадр в render(); здесь пересчитывается только компоновка интерфейса.
         if (hud != null) {
             hud.resize(width, height);
             if (camera != null) updateWorkAreaViewport();

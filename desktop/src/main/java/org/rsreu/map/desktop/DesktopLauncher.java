@@ -6,12 +6,12 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import org.rsreu.map.MapGame;
 
 /**
- * Desktop launcher for RSREU 3D Map application.
+ * Запуск настольного приложения RSREU 3D Map.
  * <p>
- * This is the only place where the window and framebuffer are configured. An
- * earlier version had a second copy of this setup in {@link MapGame#main(String[])},
- * which was silently ignored because the run configuration starts
- * {@code DesktopLauncher}.
+ * Единственное место настройки окна и буфера кадра. Раньше в
+ * {@link MapGame#main(String[])} была вторая копия этих настроек,
+ * которую молча игнорировали, поскольку конфигурация запуска
+ * использует {@code DesktopLauncher}.
  */
 public class DesktopLauncher {
 
@@ -19,22 +19,23 @@ public class DesktopLauncher {
     private static final int HEIGHT = 900;
 
     /**
-     * Multisample count of the back buffer. libGDX defaults to 0, which means no
-     * anti-aliasing at all: straight lines and jagged silhouettes.
+     * Число выборок мультисэмплинга буфера кадра. По умолчанию в libGDX равно 0,
+     * то есть сглаживания нет: прямые линии и силуэты имеют зубчатые края.
      */
     private static final int SAMPLES = 4;
 
     /**
-     * libGDX defaults to a 16 bit depth buffer, which is far too coarse for the
-     * near and far planes of a 3D scene and makes surfaces shimmer while the
-     * camera moves.
+     * По умолчанию libGDX использует 16-битный буфер глубины, слишком грубый
+     * для ближней и дальней плоскостей 3D-сцены, из-за чего поверхности
+     * мерцают при движении камеры.
      */
     private static final int DEPTH_BITS = 24;
 
     /**
-     * Window / taskbar icon. The LWJGL3 backend reads these through Pixmap, which
-     * has no .ico support, so the frames of {@code assets/RSREU.ico} are shipped
-     * as pre-rendered PNG sizes and GLFW picks the closest match.
+     * Значок окна / панели задач. Реализация LWJGL3 читает его через Pixmap,
+     * который не поддерживает .ico, поэтому кадры {@code assets/RSREU.ico}
+     * поставляются как заранее подготовленные PNG разных размеров,
+     * а GLFW выбирает наиболее подходящий.
      */
     private static final String[] WINDOW_ICONS = {
         "assets/icons/RSREU_16.png",
@@ -53,7 +54,7 @@ public class DesktopLauncher {
         int width = Math.min(WIDTH, display.width - Math.min(80, display.width / 10));
         int height = Math.min(HEIGHT, display.height - Math.min(120, display.height / 10));
         config.setWindowedMode(Math.max(1, width), Math.max(1, height));
-        // red, green, blue, alpha, depth, stencil, samples
+        // красный, зелёный, синий, альфа, глубина, трафарет, число выборок
         config.setBackBufferConfig(8, 8, 8, 8, DEPTH_BITS, 0, SAMPLES);
         config.useVsync(true);
         config.setForegroundFPS(60);

@@ -8,14 +8,14 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import java.util.List;
 
 /**
- * The classic top chrome of the window: a menu bar (Файл / Режим / Вид) with
- * the application caption on the right. The manifest is saved through
- * Файл → «Сохранить манифест», the editor mode is switched only through the
- * Режим menu. The dropdowns are the shared {@link ContextMenu} popup.
+ * Стандартная верхняя панель окна: строка меню (Файл / Режим / Вид)
+ * с названием приложения справа. Манифест сохраняется через
+ * Файл → «Сохранить манифест», режим редактора переключается только
+ * через меню «Режим». Выпадающие меню используют общий {@link ContextMenu}.
  */
 public final class TopBar {
 
-    /** Commands the top bar issues; implemented by the HUD/game wiring. */
+    /** Команды верхней панели; реализуются связующим кодом HUD / игры. */
     public interface Listener {
         void onEditModeChanged(boolean editMode);
 
@@ -48,8 +48,8 @@ public final class TopBar {
         table = new Table();
         table.setBackground(theme.menuBarBackground());
         table.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
-        // Swallow presses on the strips: the classic chrome must not drag the
-        // camera behind it.
+        // Поглощаем нажатия на полосы: панели интерфейса не должны
+        // перетаскивать камеру за ними.
         table.addListener(new ClickListener() {
             @Override
             public boolean touchDown(com.badlogic.gdx.scenes.scene2d.InputEvent event,
@@ -124,7 +124,7 @@ public final class TopBar {
         ));
     }
 
-    /** Shows a dropdown with its top edge just under the given button. */
+    /** Показывает выпадающее меню верхним краем сразу под указанной кнопкой. */
     private void showUnder(Actor button, List<ContextMenu.Item> items) {
         com.badlogic.gdx.scenes.scene2d.Stage stage = button.getStage();
         if (stage == null) {
@@ -157,7 +157,7 @@ public final class TopBar {
         this.listener = listener;
     }
 
-    /** Syncs the Режим menu check marks with the application state. */
+    /** Синхронизирует отметки меню «Режим» с состоянием приложения. */
     public void setEditMode(boolean editMode) {
         this.editMode = editMode;
     }

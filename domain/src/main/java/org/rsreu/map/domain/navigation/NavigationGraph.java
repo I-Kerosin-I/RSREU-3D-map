@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Navigation graph containing nodes and edges for pathfinding.
+ * Навигационный граф с узлами и рёбрами для поиска пути.
  */
 public record NavigationGraph(
     List<NavigationNode> nodes,
@@ -20,7 +20,7 @@ public record NavigationGraph(
     }
 
     /**
-     * Returns all nodes adjacent to the given node.
+     * Возвращает все узлы, смежные с указанным.
      */
     public List<NavigationNode> adjacent(NavigationNode node) {
         List<NavigationNode> result = new ArrayList<>();
@@ -35,7 +35,7 @@ public record NavigationGraph(
     }
 
     /**
-     * Finds a node by its ID.
+     * Находит узел по его идентификатору.
      */
     public Optional<NavigationNode> findNodeById(String nodeId) {
         return nodes.stream()
@@ -44,7 +44,7 @@ public record NavigationGraph(
     }
 
     /**
-     * Returns a map of node ID to adjacent node IDs for efficient lookup.
+     * Возвращает карту идентификаторов узлов в идентификаторы смежных узлов для быстрого поиска.
      */
     public Map<String, List<NavigationNode>> buildAdjacencyMap() {
         Map<String, List<NavigationNode>> map = new HashMap<>();

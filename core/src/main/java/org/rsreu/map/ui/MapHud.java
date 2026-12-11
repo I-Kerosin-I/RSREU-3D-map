@@ -29,18 +29,17 @@ import java.io.IOException;
 import java.util.function.Function;
 
 /**
- * The root UI container: owns the Scene2D {@link Stage}, composes the classic
- * chrome (top menu bar, bottom status bar) and the docked side panels (search
- * + category tree on the left, the room inspector with the schedule on the
- * right), the hover tooltip and the room editor mode pieces, and forwards
- * application state to the components. Widgets communicate only with the
- * {@link MapController}, never with the 3D scene.
+ * Корневой контейнер интерфейса: владеет {@link Stage} Scene2D, собирает стандартные
+ * панели (верхнее меню, нижнюю строку состояния) и закреплённые боковые панели
+ * (поиск и дерево категорий слева, сведения об аудитории с расписанием справа),
+ * подсказку при наведении и элементы редактора аудиторий; передаёт состояние
+ * приложения компонентам. Виджеты взаимодействуют только с {@link MapController},
+ * не обращаясь к 3D-сцене.
  * <p>
- * The chrome occupies dedicated top and bottom bands outside the 3D work area:
- * the game's render loop reads {@link #topChromeHeight()} and
- * {@link #bottomChromeHeight()} to keep the GL viewport and the camera inside
- * the rectangle between the bands. The side panels dock against the edges of
- * that work area and are separated from the 3D scene by a hairline border.
+ * Верхняя и нижняя полосы интерфейса находятся вне области 3D-сцены:
+ * цикл отрисовки игры читает {@link #topChromeHeight()} и {@link #bottomChromeHeight()},
+ * чтобы удерживать область вывода GL и камеру в прямоугольнике между ними.
+ * Боковые панели закреплены у краёв этой области и отделены от 3D-сцены тонкой границей.
  */
 public final class MapHud implements Disposable {
 
@@ -92,7 +91,7 @@ public final class MapHud implements Disposable {
     private final ScrollPane browserScroll;
 
 
-    // Retains the existing launcher signature; the browser uses the campus, not the legacy taxonomy.
+    // Сохраняет существующую сигнатуру запуска; панель использует кампус, а не прежний классификатор.
     public MapHud(UiTheme theme, MapController controller, CategoryTaxonomy taxonomy,
                   ManifestStore manifestStore, Function<String, String> floorIdResolver) {
         this.controller = controller;
@@ -114,8 +113,8 @@ public final class MapHud implements Disposable {
         contextMenu = new ContextMenu(theme);
         editorPanel = new RoomEditorPanel(theme, this::onRoomsSaved);
         editorPanel.setVisible(false);
-        // Right-click on a room row of the hierarchy: the same context menu as
-        // on a 3D room, but only in the editor mode.
+        // Щелчок правой кнопкой по строке аудитории в дереве: то же контекстное меню,
+        // что и у 3D-аудитории, но только в режиме редактирования.
         browserPanel.setRoomContextMenuHandler((space, stageX, stageY) -> {
             if (isEditMode()) {
                 showRoomContextMenu(space, stageX, stageY);
@@ -153,12 +152,12 @@ public final class MapHud implements Disposable {
             }
         });
         statusBar = new StatusBar(theme);
-        // Initialize the mode menu before the first state change.
+        // Инициализируем меню режима до первого изменения состояния.
         topBar.setEditMode(controller.getState().editMode());
 
         root = new Table();
         root.setFillParent(true);
-        // Only the central work region is click-through; docked panels are UI.
+        // Только центральная рабочая область пропускает щелчки; закреплённые панели относятся к интерфейсу.
         root.setTouchable(Touchable.childrenOnly);
         stage.addActor(root);
 
@@ -172,8 +171,8 @@ public final class MapHud implements Disposable {
             () -> setObjectsPanelVisible(!objectsPanel.isVisible()));
         scheduleToggle = new PanelToggleButton(theme, false,
             () -> setSchedulePanelVisible(!rightPanelVisible));
-        // The collapse toggle lives inside the inspector header, next to the
-        // refresh action; collapsing swaps the whole panel for the bare button.
+        // Кнопка сворачивания находится в заголовке сведений рядом с обновлением;
+        // при сворачивании вся панель заменяется отдельной кнопкой.
         schedulePanel.setCollapseButton(scheduleToggle);
 
         searchRow = new Table();
@@ -184,7 +183,7 @@ public final class MapHud implements Disposable {
         objectsPanel.add(searchRow).growX().padBottom(UiTheme.SPACE_S);
         objectsPanel.row();
 
-        // Search results and the tree share the same bounded panel.
+        // Результаты поиска и дерево используют одну панель с ограниченными размерами.
         Stack stack = new Stack();
         browserScroll = browserPanel.getActor();
         resultsScroll = new ContentScrollPane(resultsPanel.getActor(), theme.skin(), false);
@@ -236,9 +235,8 @@ public final class MapHud implements Disposable {
             updateRightPanel();
         });
 
-        // Escape unfocuses text entry; the
-        // camera controller still receives the unconsumed event afterwards and
-        // clears the selection.
+        // Escape снимает фокус с поля ввода; затем контроллер камеры
+        // получает непоглощённое событие и сбрасывает выбор.
         stage.addListener(new InputListener() {
             @Override
             public boolean keyDown(InputEvent event, int keycode) {
@@ -251,9 +249,8 @@ public final class MapHud implements Disposable {
 
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                // Clicking anywhere but the search field leaves it, so WASD
-                // returns to the camera. The event is not consumed: the click
-                // keeps working wherever it landed.
+                // Щелчок вне поля поиска снимает с него фокус, возвращая WASD камере.
+                // Событие не поглощается: щелчок продолжает действовать в месте попадания.
                 if (stage.getKeyboardFocus() instanceof TextField) {
                     Actor hit = stage.hit(x, y, true);
                     if (!(hit instanceof TextField)) {
@@ -268,12 +265,12 @@ public final class MapHud implements Disposable {
         updateSelectionStatus();
     }
 
-    /** Whether the selection-based room editor is active. */
+    /** Активен ли редактор выбранных аудиторий. */
     public boolean isEditMode() {
         return controller.getState().editMode();
     }
 
-    /** Collapsed controls float over the scene without reserving a dock column. */
+    /** Свёрнутые элементы управления находятся поверх сцены, не занимая столбец панели. */
     private void setObjectsPanelVisible(boolean visible) {
         if (visible) {
             objectsCell.setActor(objectsDock).width(displayedObjectsWidth).height(0f).pad(0f);
@@ -331,7 +328,7 @@ public final class MapHud implements Disposable {
         editorSelection = state.selectedRoomIds();
     }
 
-    /** Right-click remains a clipboard action; editing follows the selection. */
+    /** Правая кнопка остаётся действием буфера обмена; редактирование следует за выбором. */
     public void showRoomContextMenu(int screenX, int screenY) {
         String hitbox = controller.hoveredHitbox();
         if (hitbox == null) return;
@@ -365,7 +362,7 @@ public final class MapHud implements Disposable {
         return stage;
     }
 
-    /** Whether a text field currently owns the keyboard (blocks camera WASD). */
+    /** Захватило ли поле ввода клавиатуру (блокирует WASD камеры). */
     public boolean isTextFieldFocused() {
         return stage.getKeyboardFocus() instanceof TextField;
     }
@@ -377,8 +374,8 @@ public final class MapHud implements Disposable {
         float maximum = Math.max(0f, stage.getWidth() - opposite - reservedWorkWidth());
         float minimum = objects ? MIN_OBJECTS_WIDTH : MIN_SCHEDULE_WIDTH;
         float width = Math.max(minimum, Math.min(requestedWidth, maximum));
-        // Start from both currently displayed widths, not the other dock's
-        // unconstrained preference: dragging must follow the pointer on small windows.
+        // Начинаем с текущей отображаемой ширины обеих панелей, а не свободно заданной
+        // желаемой ширины соседней: на маленьких окнах перетаскивание должно следовать за указателем.
         if (objects) {
             objectsWidth = width;
             if (rightPanelVisible) scheduleWidth = displayedScheduleWidth;
@@ -395,12 +392,12 @@ public final class MapHud implements Disposable {
         return Math.min(MIN_WORK_WIDTH, Math.max(MIN_COMPACT_WORK_WIDTH, stage.getWidth() - minimumDocks));
     }
 
-    /** Resolves dock widths before camera projection or input reads the layout. */
+    /** Определяет ширины панелей до чтения компоновки проекцией камеры или обработчиком ввода. */
     public void layoutWorkspace() {
         float width = stage.getWidth();
         boolean objectsOpen = objectsPanel.isVisible();
         boolean scheduleOpen = rightPanelVisible;
-        // A tiny window hides docks rather than crushing their controls or grips.
+        // В очень маленьком окне скрываем панели, чтобы не сжимать их элементы управления и ручки изменения размера.
         if (objectsOpen && scheduleOpen && width < MIN_OBJECTS_WIDTH + MIN_SCHEDULE_WIDTH + MIN_COMPACT_WORK_WIDTH) {
             setSchedulePanelVisible(false);
             return;
@@ -447,7 +444,7 @@ public final class MapHud implements Disposable {
         }
     }
 
-    /** Copies the central rectangle in logical GL coordinates (bottom-left origin). */
+    /** Копирует центральный прямоугольник в логических координатах GL (начало снизу слева). */
     public void updateWorkArea(WorkArea area) {
         layoutWorkspace();
         workRegion.localToStageCoordinates(coordinates.setZero());
@@ -455,20 +452,20 @@ public final class MapHud implements Disposable {
             Math.max(1, Math.round(workRegion.getWidth())), Math.max(1, Math.round(workRegion.getHeight())));
     }
 
-    /** UI overlays and docked regions must not receive 3D pointer interactions. */
+    /** Наложения интерфейса и закреплённые области не должны получать взаимодействия указателя с 3D-сценой. */
     public boolean isPointerOverUi(int screenX, int screenY) {
         stage.screenToStageCoordinates(coordinates.set(screenX, screenY));
         return stage.hit(coordinates.x, coordinates.y, true) != null;
     }
 
-    /** Advances UI once before deriving the scene viewport. */
+    /** Обновляет интерфейс один раз до вычисления области вывода сцены. */
     public void act(float delta) {
         layoutWorkspace();
         stage.act(delta);
         statusBar.act(delta);
     }
 
-    /** Draws over the whole window after the central 3D pass. */
+    /** Рисует поверх всего окна после центрального 3D-прохода. */
     public void draw() {
         updateHoverInfo();
         stage.getViewport().apply();
@@ -476,8 +473,8 @@ public final class MapHud implements Disposable {
     }
 
     /**
-     * Polls the hovered room once per frame: the floating tooltip next to the
-     * cursor describes the hover. The status bar independently retains the selection.
+     * Опрашивает аудиторию под курсором раз за кадр: всплывающая подсказка рядом
+     * с курсором описывает наведение. Строка состояния независимо сохраняет выбор.
      */
     private void updateHoverInfo() {
         String hitbox = controller.hoveredHitbox();
@@ -496,13 +493,15 @@ public final class MapHud implements Disposable {
         statusBar.setHint(floorText + " · " + roomText);
     }
 
-    /** Height of the menu bar + toolbar band at the top of the window; the 3D
-     *  work area starts right under it (read by the game's render loop). */
+    /**
+     * Высота полосы меню и инструментов сверху окна; область 3D-сцены
+     * начинается сразу под ней (читается циклом отрисовки игры).
+     */
     public float topChromeHeight() {
         return topBar.getActor().getHeight();
     }
 
-    /** Height of the status bar band at the bottom of the window. */
+    /** Высота полосы состояния внизу окна. */
     public float bottomChromeHeight() {
         return statusBar.getActor().getHeight();
     }

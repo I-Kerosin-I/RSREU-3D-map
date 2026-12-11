@@ -39,12 +39,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Docked selection editor. Bulk changes apply only explicitly enabled fields and attributes. */
+/** Закреплённый редактор выбора. Массовые изменения затрагивают только явно включённые поля и атрибуты. */
 public final class RoomEditorPanel {
 
     @FunctionalInterface
     public interface SaveHandler {
-        /** Throwing leaves the form and its draft unchanged. */
+        /** Исключение оставляет форму и её черновик без изменений. */
         void onSave(List<Space> spaces) throws Exception;
     }
 
@@ -59,7 +59,7 @@ public final class RoomEditorPanel {
     private static final Choice<String> VALUE_PLACEHOLDER = new Choice<>("Выберите значение", null);
     private static final Choice<String> NEW_OPTION = new Choice<>("Добавить значение…", null);
 
-    // Commands and placeholders are not strings masquerading as catalog values.
+    // Команды и заполнители не маскируются строками под значения каталога.
     private record Choice<T>(String label, T value) {
         @Override public String toString() { return label; }
     }
@@ -231,7 +231,7 @@ public final class RoomEditorPanel {
         panel.setTouchable(visible ? com.badlogic.gdx.scenes.scene2d.Touchable.enabled : com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
     }
 
-    /** Search and unrelated UI updates must not replace a draft in progress. */
+    /** Поиск и несвязанные обновления интерфейса не должны заменять редактируемый черновик. */
     public void showSelection(List<Space> spaces, ObjectCatalog catalog) {
         if (originals.equals(spaces) && this.catalog != null) return;
         loadSelection(spaces, catalog);
@@ -414,7 +414,7 @@ public final class RoomEditorPanel {
         }
     }
 
-    /** Holds the actual controls so switching types preserves even incomplete text and selections. */
+    /** Хранит сами элементы управления, чтобы смена типа сохраняла даже незавершённый текст и выбор. */
     private final class AttributeDraft {
         private final Table table = new Table();
         private final Table rowsTable = new Table();

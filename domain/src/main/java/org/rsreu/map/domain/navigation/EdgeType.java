@@ -1,11 +1,11 @@
 package org.rsreu.map.domain.navigation;
 
 /**
- * Type of navigation edge connecting two nodes.
+ * Тип навигационного ребра, соединяющего два узла.
  */
 public enum EdgeType {
-    DOOR,        // through a door
-    CORRIDOR,    // walking along a corridor
-    STAIRS,      // stairs between floors
-    ELEVATOR     // elevator between floors
+    DOOR,        // через дверь
+    CORRIDOR,    // движение по коридору
+    STAIRS,      // лестница между этажами
+    ELEVATOR     // лифт между этажами
 }

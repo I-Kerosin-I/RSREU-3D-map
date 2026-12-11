@@ -1,10 +1,10 @@
 package org.rsreu.map.input;
 
 /**
- * The 3D work area inside the window, in GL coordinates (origin bottom-left):
- * the window minus the menu/status strips and both docked sidebars. The game
- * re-derives it from the laid-out UI every frame;
- * picking builds its rays against this rectangle, not against the whole window.
+ * Область 3D-сцены внутри окна в координатах GL (начало внизу слева):
+ * окно без полос меню и состояния и обеих закреплённых боковых панелей.
+ * Игра каждый кадр пересчитывает её по компоновке интерфейса;
+ * лучи выбора строятся относительно этого прямоугольника, а не всего окна.
  */
 public final class WorkArea {
 
@@ -13,7 +13,7 @@ public final class WorkArea {
     public int width;
     public int height;
 
-    /** Pointer coordinates use a top-left origin; the rectangle uses bottom-left. */
+    /** Координаты указателя отсчитываются сверху слева, координаты прямоугольника — снизу слева. */
     public boolean containsScreen(float screenX, float screenY, int windowHeight) {
         float top = windowHeight - y - height;
         return width > 0 && height > 0 && screenX >= x && screenX < x + width

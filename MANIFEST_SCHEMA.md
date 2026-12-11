@@ -1,166 +1,122 @@
-# Manifest Schema
+# Формат манифеста
 
-## Purpose
+Актуально на 11 декабря 2026 года. Файл: [assets/manifest.json](assets/manifest.json). Чтение и запись: `ManifestStore`, преобразование JSON в домен: `ManifestParser`.
 
-Room metadata (names, descriptions, categories, types) lives in `assets/manifest.json`, not in Java code. Parsed once at startup by `core/content/ManifestLoader` and `ManifestParser`, then served to the UI through `InMemoryCampusRepository` / `MapController`.
+Это описание используемого формата, а не подключённый JSON Schema-валидатор. Некоторые поля описывают соглашения контента и будущие возможности; ниже отдельно указано, что действительно читает приложение.
 
-**Hitbox geometry is NOT in manifest.json** — it lives in the GLB as invisible `*_hitbox` box meshes. The manifest provides domain metadata only.
+## Что хранится отдельно
 
-## Schema
+GLB хранит геометрию, контейнеры этажей, линии и хитбоксы. JSON хранит паспорт объекта и строку `modelNode`, связывающую запись с узлом GLB.
+
+На дату проверки: один корпус `main`, четыре этажа, 349 записей; 165 записей имеют `edited=true`. В GLB также 349 хитбоксов, все ссылки и этажи совпадают с манифестом.
+
+## Пример текущего формата
 
 ```json
 {
   "schemaVersion": 1,
   "coordinateSystem": { "units": "meters", "upAxis": "Y" },
-  "categories": [
-    {
-      "id": "departments",
-      "name": "Кафедры",
-      "subcategories": [
-        { "id": "evm", "name": "ЭВМ" }
-      ]
-    },
-    { "id": "wc", "name": "WC", "subcategories": [
-        { "id": "m", "name": "М" },
-        { "id": "f", "name": "Ж" }
-      ]
-    },
-    { "id": "canteen", "name": "Столовые" }
-  ],
   "buildings": [
     {
       "id": "main",
       "name": "Главный корпус",
       "model": "models/MainCampus.glb",
       "floors": [
-        { "id": "2", "level": 2, "heightMeters": 0.0 },
         {
-          "id": "3",
-          "level": 3,
+          "id": "2",
+          "level": 2,
           "heightMeters": 0.0,
           "spaces": [
             {
-              "id": "main_room_313",
-              "name": "а.313",
-              "description": "Поточная лекционная аудитория-амфитеатр",
+              "id": "main_room_210",
+              "name": "а.210",
+              "description": "Учебная аудитория",
               "type": "ROOM",
-              "category": "amphitheater",
-              "modelNode": "main_room_313_hitbox"
+              "modelNode": "main_room_210_hitbox",
+              "edited": true,
+              "objectType": { "id": "аудитория", "name": "Аудитория" },
+              "objectAttributes": {
+                "Количество мест": 20,
+                "Проектор": false,
+                "Кафедра": "ЭВМ"
+              }
             }
           ]
         }
-      ],
-      "navigation": {
-        "nodes": [],
-        "edges": []
-      }
+      ]
     }
   ]
 }
 ```
 
-## Field Reference
+Пример сокращён и не заменяет полный файл. Значения редакторских свойств здесь иллюстративные.
 
-### Top level fields
+## Поля и их использование
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| schemaVersion | integer | yes | Currently `1`. Increment on breaking changes. |
-| coordinateSystem | object | yes | Units and axis |
-| categories | array | no | Display taxonomy for the object browser panel |
-| buildings | array | yes | List of buildings |
+| Уровень | Поля | Как используются |
+|---|---|---|
+| Корень | `buildings` | Источник Campus |
+| Корень | `categories` | Старая таксономия: чтение legacy-метаданных |
+| Корень | `schemaVersion`, `coordinateSystem` | Соглашение формата; текущий парсер не проверяет версию и не преобразует координаты |
+| Здание | `id`, `name`, `floors` | Компоненты Building |
+| Здание | `model` | Путь в контенте; MapGame сейчас загружает фиксированный MODEL_PATH |
+| Здание | `navigation` | Зарезервировано; не подключено к Building и поиску пути |
+| Этаж | `id`, `level`, `heightMeters`, `spaces` | Компоненты Floor; список этажей используется FloorSelector |
+| Объект | `id`, `name`, `modelNode` | Идентичность, отображаемое имя, полный ключ GLB-хитбокса |
+| Объект | `description` | Подсказка, карточка и текстовый поиск |
+| Объект | `type` | Legacy SpaceType; при неизвестном значении парсер использует OTHER |
+| Объект | `objectType` | Текущий тип редактора: непустые `id` и `name` |
+| Объект | `objectAttributes` | Текущие назначенные свойства |
+| Объект | `edited` | Включение объекта в дерево; по умолчанию false |
 
-### coordinateSystem
+При отсутствии ID парсер может пропустить запись здания, этажа или объекта. `name` имеет запасное значение; отсутствие `modelNode` у читаемого Space приводит к ошибке проверки непустого значения. Поэтому формальное правило подготовки контента строже отдельных запасных веток парсера: ID, имя и корректная ссылка должны быть заданы явно.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| units | string | yes | Always `"meters"` |
-| upAxis | string | yes | Always `"Y"` |
+Принадлежность этажа определяется вложенностью объекта в `spaces`; отдельного поля `floorId` в записи объекта нет.
 
-### categories (taxonomy)
+## Атрибуты и совместимость
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Stable ASCII identifier (`"departments"`, `"wc"`, `"coffee"`) |
-| name | string | yes | Display name shown in the tree |
-| subcategories | array | no | Optional list of `{ "id", "name" }` |
+В `objectAttributes` допустимы только 32-битные целые, boolean и непустые строки. Вид выводится из JSON-значения: INTEGER, BOOLEAN, ENUM. Дробные числа, null, массивы и вложенные объекты для этих свойств не поддержаны.
 
-Spaces reference a category by `id` (and a subcategory by `id`). The category tree, including which categories exist, is fully data-driven: adding one is a JSON edit, not a code change.
+Каталог типов и свойств строится из назначенных значений через `ObjectCatalog.from(Campus)`. Отсутствие свойства, `0` и `false` — разные состояния.
 
-### building
+Если `objectType` отсутствует, ManifestParser преобразует старые `type/category/subcategory/seats/equipment/attributes` в текущую модель. Если `objectType` присутствует, свойства читаются из `objectAttributes`. При сохранении изменённой записи старые редакторские поля удаляются, а `objectType` и `objectAttributes` записываются в текущем формате. Остальные записи не требуют общей миграции.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Unique ASCII identifier (`"main"`, `"sport"`) |
-| name | string | yes | Display name, any language |
-| model | string | yes | Path relative to `assets/` (e.g. `"models/MainCampus.glb"`) |
-| floors | array | yes | At least one floor |
-| navigation | object | yes | Navigation graph (may be empty for now) |
+`categories` не является источником текущего дерева объектов: ObjectBrowserPanel группирует `edited`-записи по `objectType()` и `objectGroup()`.
 
-### floor
+## Контракт GLB
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Unique within building (`"1"`, `"2"`, `"B1"`); GLB floor container is `"floor" + id` |
-| level | integer | yes | Ordinal for ordering (1 = ground floor) |
-| heightMeters | float | yes | Y coordinate of the floor plane |
-| spaces | array | no | Rooms and other spaces located on this floor |
-
-### space
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | yes | Stable identifier, ASCII only (e.g. `"main_room_210"`) — hitbox name minus `_hitbox` |
-| name | string | yes | Display name (e.g. `"а.210"`, `"WC (Ж, лев.)"`, `"Буфет"`) |
-| description | string | no | Shown in the hover tooltip and searched by the search bar |
-| type | string | yes | Legacy classification: ROOM, CORRIDOR, STAIRS, ELEVATOR, ENTRANCE, RESTROOM, OTHER |
-| category | string | no | Legacy category id from `categories`, converted on read |
-| subcategory | string | no | Legacy subcategory id, converted on read |
-| objectType | object | no | Editor type `{ "id": "аудитория", "name": "Аудитория" }`; derived from legacy fields when absent |
-| objectAttributes | object | no | Assigned properties, e.g. `{ "Количество мест": 20, "Проектор": false, "Кафедра": "ЭВМ" }` |
-| edited | boolean | no | Whether the object is registered in the hierarchy |
-| modelNode | string | yes | **Full hitbox node name in the GLB** including the `_hitbox` suffix (e.g. `"main_room_210_hitbox"`) — the exact join key for ray picking |
-
-The editor derives its catalog from saved objects. A type, property name within a type, or string option disappears when it is no longer assigned. Property kinds are inferred from JSON values: 32-bit integers, booleans, or strings (enum options). Omitting the property is distinct from `0` and `false`. On the first editor save of a legacy entry, the editable metadata is written as `objectType` and `objectAttributes`; other entries remain readable without migration.
-
-Floor membership is expressed by nesting the space in the floor's `spaces` array; there is no separate `floor` field.
-
-## Node Name Conventions
-
-### glTF node hierarchy (in GLB)
-
-```
+```text
 Scene Collection
- └── Main
-      ├── main, main_Edges          ← outer shell mesh + wireframe (NOT for manifest)
-      ├── floor1, floor2, ...       ← floor containers
-      │    ├── floorN, floorN_walls ← floor mesh + walls
-      │    └── main_room_XXX_hitbox ← INVISIBLE ray-pick cube
-      └── ...
+└── Main
+    ├── main / main_Edges        оболочка и линии
+    ├── floor1
+    │   ├── геометрия этажа
+    │   └── main_room_101_hitbox
+    ├── floor2
+    │   └── main_room_210_hitbox
+    ├── floor3
+    └── floor4
 ```
 
-- Floor node: `floor1`, `floor2`, ... — contains all geometry for that floor; its name is `"floor" + <floor id>`
-- Hitbox node: `*_hitbox` (e.g. `main_room_210_hitbox`) — invisible cube, child of the floor node. Ray picking tests against this; `space.modelNode` must name it exactly.
+Этажи ищутся рекурсивно по `floor\d+`. Объект `main_room_210` ссылается на **полное** имя `main_room_210_hitbox`. `FloorId("2")` соответствует имени `floor2`. Идентично названный mesh внутри контейнера не означает ещё один этаж.
 
-### Room ID format
+Хитбоксы могут быть непрозрачными в исходном GLB: код скрывает их через `NodePart.enabled=false`, а при подсветке включает.
 
-`space.id` = hitbox node name minus `_hitbox`: `department_roomNumber`
-- department: `"main"`, `"evm"`, etc.
-- roomNumber: `"210"`, `"201a"`, etc.
-- Separator: `_`
+## Проверки и сохранение
 
-## Content Validation Rules
+`ManifestStore.parse()` проверяет уникальность ID объектов и `modelNode` по Campus, конструкторы проверяют поля, ObjectCatalog проверяет согласованность видов атрибутов.
 
-`ContentValidator` (to be wired) should reject the manifest if:
+`ContentValidator` пока проверяет только существование указанного GLB; в основном старте MapGame он не вызывается. Полной автоматической сверки JSON с узлами и этажами GLB в runtime нет. Совпадение текущих ассетов проверено отдельно при обновлении документации.
 
-- referenced GLB file does not exist in `assets/models/`
-- `space.modelNode` does not exactly match a `*_hitbox` node in the GLB
-- `space.category` / `subcategory` do not reference ids from `categories`
-- duplicate `space.id` or navigation node id
+`upsertAndSaveAll(spaces)`:
 
-## Adding New Objects
+1. Создаёт копию JSON-дерева.
+2. Обновляет или добавляет записи; проверяет конфликт ID, узла и этажа.
+3. Выставляет `edited=true`, разбирает и проверяет новый Snapshot.
+4. Записывает временный файл рядом с целевым.
+5. Заменяет файл через `Files.move(REPLACE_EXISTING, ATOMIC_MOVE)`.
+6. Только после успешной записи публикует новый Snapshot.
 
-1. Ensure the GLB has a `*_hitbox` cube for the object, child of its floor node.
-2. Add a space entry to the floor's `spaces` array with `modelNode` = the full hitbox node name.
-3. To expose it in the browser tree, register it by saving it in the room editor (`edited: true`).
-4. The editor updates the tree and search results immediately after saving.
+Запасного неатомарного способа записи нет. Если файловая система не поддерживает ATOMIC_MOVE или запись завершается ошибкой, активный Snapshot не заменяется. Временный файл удаляется в finally.
+
+Локальный `assets/manifest.json` имеет приоритет; при его отсутствии ManifestLoader читает internal-ресурс. Сохранение выполняется в локальный путь. После успеха MapHud вызывает `controller.replaceCampus()`: индекс, поиск, дерево и выбор обновляются без перезагрузки GLB.

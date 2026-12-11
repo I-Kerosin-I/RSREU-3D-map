@@ -9,11 +9,11 @@ import net.mgsx.gltf.scene3d.scene.Scene;
 import net.mgsx.gltf.scene3d.scene.SceneAsset;
 
 /**
- * Loads GLB/GLTF models using gdx-gltf library (net.mgsx.gltf).
- * Supports both GLB binary and GLTF text formats.
+ * Загружает модели GLB/GLTF библиотекой gdx-gltf (net.mgsx.gltf).
+ * Поддерживает двоичный формат GLB и текстовый GLTF.
  * <p>
- * The loaded Scene can be used directly as a RenderableProvider with ModelBatch,
- * or the underlying Model can be extracted and used as a ModelInstance.
+ * Загруженную Scene можно использовать напрямую как RenderableProvider с ModelBatch
+ * или извлечь Model и создать ModelInstance.
  */
 public class SceneLoader implements Disposable {
 
@@ -24,11 +24,11 @@ public class SceneLoader implements Disposable {
     }
 
     /**
-     * Loads a GLB/GLTF scene from the given path.
-     * Returns a Scene which implements RenderableProvider.
+     * Загружает сцену GLB/GLTF по указанному пути.
+     * Возвращает Scene, реализующую RenderableProvider.
      *
-     * @param path path to the model file (relative to assets, e.g. "models/test.glb")
-     * @return Scene for rendering, or null if loading fails
+     * @param path путь к файлу модели (относительно assets, например "models/test.glb")
+     * @return Scene для отрисовки или null при ошибке загрузки
      */
     public Scene loadScene(String path) {
         try {
@@ -51,7 +51,7 @@ public class SceneLoader implements Disposable {
                 return null;
             }
 
-            // SceneModel is not Scene - construct Scene from SceneModel
+            // SceneModel не является Scene — создаём Scene из SceneModel.
             Scene scene = new Scene(asset.scene);
 
             Gdx.app.log("SceneLoader", "Successfully loaded scene: " + path);
@@ -64,10 +64,10 @@ public class SceneLoader implements Disposable {
     }
 
     /**
-     * Loads a scene and returns it as a ModelInstance for use with ModelBatch.
+     * Загружает сцену и возвращает её как ModelInstance для использования с ModelBatch.
      *
-     * @param path path to the model file (relative to assets)
-     * @return ModelInstance for rendering, or null if loading fails
+     * @param path путь к файлу модели (относительно assets)
+     * @return ModelInstance для отрисовки или null при ошибке загрузки
      */
     public ModelInstance loadSceneAsModelInstance(String path) {
         Scene scene = loadScene(path);
@@ -78,10 +78,10 @@ public class SceneLoader implements Disposable {
     }
 
     /**
-     * Returns the raw libGDX Model from a loaded scene.
+     * Возвращает исходную libGDX Model из загруженной сцены.
      *
-     * @param path path to the model file (relative to assets)
-     * @return Model, or null if loading fails
+     * @param path путь к файлу модели (относительно assets)
+     * @return Model или null при ошибке загрузки
      */
     public Model loadModel(String path) {
         Scene scene = loadScene(path);

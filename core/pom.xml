@@ -46,7 +46,7 @@
             <groupId>com.badlogicgames.gdx</groupId>
             <artifactId>gdx-freetype</artifactId>
         </dependency>
-        <!-- Source: https://mvnrepository.com/artifact/com.github.mgsx-dev.gdx-gltf/gltf -->
+        <!-- Источник: https://mvnrepository.com/artifact/com.github.mgsx-dev.gdx-gltf/gltf -->
         <dependency>
             <groupId>com.github.mgsx-dev.gdx-gltf</groupId>
             <artifactId>gltf</artifactId>

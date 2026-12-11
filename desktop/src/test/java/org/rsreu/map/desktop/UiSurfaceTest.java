@@ -19,7 +19,7 @@ import org.rsreu.map.ui.UiTheme;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Pixel regression checks for the theme's rounded surfaces, hairline borders and tree chevrons. */
+/** Пиксельные регрессионные проверки скруглённых поверхностей темы, тонких границ и стрелок дерева. */
 public final class UiSurfaceTest {
 
     public static void main(String[] args) {
@@ -117,7 +117,7 @@ public final class UiSurfaceTest {
     }
 
     private static void checkTreeChevron(Drawable drawable, boolean expanded, String label) {
-        // Render above the ten-pixel display size so both strokes have measurable coverage.
+        // Рисуем крупнее экранного размера в десять пикселей, чтобы покрытие обоих штрихов можно было измерить.
         int size = 40;
         int alphaTolerance = 4;
         Pixmap pixels = render(drawable, size, size);
@@ -136,7 +136,7 @@ public final class UiSurfaceTest {
                     if (alpha <= alphaTolerance) continue;
                     coveredPixels++;
 
-                    // Compare the tip's alpha-weighted position with both outer arms.
+                    // Сравниваем положение вершины, взвешенное по альфе, с обоими внешними концами.
                     int across = expanded ? x : y;
                     if (across < size / 5 || across >= 4 * size / 5) continue;
                     int band = across < 2 * size / 5 ? 0 : across < 3 * size / 5 ? 1 : 2;
@@ -160,7 +160,7 @@ public final class UiSurfaceTest {
     }
 
     private static int topDownAlpha(Pixmap pixels, int x, int y) {
-        // Framebuffer readback starts at the bottom; texture artwork uses top-down rows.
+        // Чтение буфера кадра начинается снизу, а изображение текстуры использует строки сверху вниз.
         return pixels.getPixel(x, pixels.getHeight() - 1 - y) & 255;
     }
 

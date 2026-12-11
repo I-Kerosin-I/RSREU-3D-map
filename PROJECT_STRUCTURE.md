@@ -1,206 +1,69 @@
-# Project Structure
+# Структура проекта
 
-## Directory Layout
+Актуально на 11 декабря 2026 года. Здесь перечислены существующие подсистемы; полная связь классов описана в [архитектуре приложения](docs/03_Архитектура_приложения.md).
 
-```
-RSREU_3D_Map/
-├── ARCHITECTURE.md
-├── DOMAIN_MODEL.md
-├── PROJECT_STRUCTURE.md
-├── MANIFEST_SCHEMA.md
-├── DEVELOPMENT.md
-├── pom.xml                          # Parent POM
-│
-├── domain/                          # Maven module
-│   ├── pom.xml
-│   └── src/main/java/org/rsreu/map/domain/
-│       ├── campus/
-│       │   ├── Campus.java
-│       │   ├── Building.java
-│       │   ├── Floor.java
-│       │   ├── Space.java
-│       │   └── SpaceType.java
-│       ├── navigation/
-│       │   ├── NavigationNode.java
-│       │   ├── NavigationEdge.java
-│       │   ├── NavigationGraph.java
-│       │   └── Route.java
-│       ├── geometry/
-│       │   ├── Point3.java
-│       │   └── Bounds3.java
-│       └── model/
-│           ├── BuildingId.java
-│           ├── FloorId.java
-│           └── RoomId.java
-│
-├── application/                    # Maven module
-│   ├── pom.xml
-│   └── src/main/java/org/rsreu/map/application/
-│       ├── port/
-│       │   └── CampusRepository.java
-│       ├── usecase/
-│       │   ├── FindRoomsUseCase.java
-│       │   ├── SelectRoomUseCase.java
-│       │   └── FindRouteUseCase.java
-│       └── model/
-│           ├── SearchQuery.java
-│           └── RouteRequest.java
-│
-├── core/                            # Maven module
-│   ├── pom.xml
-│   └── src/main/java/org/rsreu/map/
-│       ├── MapGame.java
-│       ├── controller/
-│       │   ├── MapController.java
-│       │   └── MapUiState.java
-│       ├── content/
-│       │   ├── ManifestLoader.java
-│       │   ├── ManifestParser.java
-│       │   └── ContentValidator.java
-│       ├── render/
-│       │   ├── EdgeHighlighter.java      # colors line primitives with accent
-│       │   ├── RoomMaterialManager.java  # floor dim/highlight/hide materials
-│       │   ├── RoomHighlighter.java      # coordinates: picker + materials + state
-│       │   ├── RouteRenderer.java
-│       │   ├── SceneLoader.java
-│       │   └── BuildingRenderer.java
-│       ├── input/
-│       │   ├── CameraInputController.java
-│       │   └── RoomPicker.java           # ray → hitbox → Space
-│       └── ui/
-│           ├── MapScreen.java
-│           ├── RoomSearchUi.java
-│           └── FloorSelector.java
-│
-├── desktop/                         # Maven module
-│   ├── pom.xml
-│   └── src/main/java/org/rsreu/map/desktop/
-│       └── DesktopLauncher.java
-│
-└── assets/                          # Not a Maven module
-    ├── manifest.json                # Building metadata (names, departments, navigation)
-    └── models/
-        └── MainCampus.glb           # Floor-based hierarchy with *_hitbox nodes
+## Каталоги
+
+```text
+RSREU 3D Map/
+├── pom.xml
+├── domain/src/main/java/org/rsreu/map/domain/
+│   ├── campus/       Campus, Building, Floor, Space, SpaceEdit,
+│   │                 ObjectType, ObjectAttribute, ObjectCatalog, legacy-таксономия
+│   ├── model/        BuildingId, FloorId, RoomId
+│   ├── geometry/     Point3, Bounds3
+│   └── navigation/   NavigationNode, NavigationEdge, NavigationGraph, Route, EdgeType
+├── application/src/main/java/org/rsreu/map/application/
+│   ├── port/         CampusRepository
+│   └── usecase/      FindRoomsUseCase, SelectRoomUseCase, FindRouteUseCase
+├── core/src/main/java/org/rsreu/map/
+│   ├── MapGame.java
+│   ├── controller/   MapController, MapUiState
+│   ├── content/      ManifestLoader, ManifestParser, ManifestStore,
+│   │                 InMemoryCampusRepository, ContentValidator
+│   ├── input/        CameraInputController, WorkArea, Picking, RoomPicker
+│   ├── render/       SceneLoader, RoomHighlighter, RoomMaterialManager,
+│   │                 BuildingRenderPasses, BuildingSceneManager,
+│   │                 BuildingShaderProvider, BuildingRenderableSorter,
+│   │                 EdgeHighlighter, BuildingRenderer, RouteRenderer
+│   ├── ui/           MapHud, панели, дерево, SearchDropdown, UiTheme
+│   └── schedule/     ScheduleSource, RsreuScheduleService, ScheduleRoomResolver,
+│                     модели результата, занятий, вариантов и ссылок на аудитории
+├── core/src/test/java/              Проверки данных, выделения, рендера, расписания
+├── desktop/src/main/java/org/rsreu/map/desktop/
+│   └── DesktopLauncher.java
+├── desktop/src/test/java/           Проверки UI в окне LWJGL3
+├── assets/
+│   ├── manifest.json
+│   ├── models/MainCampus.glb
+│   ├── fonts/                       PT Sans и лицензия OFL
+│   └── icons/                       PNG-иконки окна
+└── docs/
+    ├── 01_История_создания.md
+    ├── 02_Технологический_стек.md
+    ├── 03_Архитектура_приложения.md
+    └── UML/                         8 схем: UML, SVG, PNG и index.html
 ```
 
-## Maven Modules
+## Где искать нужное поведение
 
-Each module is a standard Maven project with `pom.xml`.
+| Задача | Точка входа |
+|---|---|
+| Понять создание зависимостей | `MapGame.create()` |
+| Понять один кадр | `MapGame.render()` |
+| Найти обработку выбора | `MapController.selectObject()`, `RoomHighlighter.onClick()` |
+| Найти изоляцию этажа | `FloorSelector`, `MapController.selectFloor()`, `RoomMaterialManager.selectFloor()` |
+| Изменение метаданных | `RoomEditorPanel`, `SpaceEdit`, `ManifestStore.upsertAndSaveAll()` |
+| Расписание и поисковые списки | `SchedulePanel`, `SearchDropdown`, `RsreuScheduleService` |
+| Переход от занятия к карте | `MapHud`, `ScheduleRoomResolver.find()` |
+| Прозрачность и видимость линий | `BuildingSceneManager`, `BuildingRenderPasses`, `BuildingShaderProvider` |
 
-### Parent pom.xml
+`BuildingRenderer` — прежняя обёртка над ModelBatch, основной путь MapGame её не использует. `RouteRenderer` и `FindRouteUseCase` содержат заготовки. Каталога с реализованным Android-приложением нет.
 
-```xml
-<modules>
-    <module>domain</module>
-    <module>application</module>
-    <module>core</module>
-    <module>desktop</module>
-</modules>
-```
+## Ресурсы и рабочий каталог
 
-Use `dependencyManagement` to pin versions of libGDX and gdx-gltf.
+`core/pom.xml` включает корневой `assets/` в ресурсы под префиксом `assets`. Модель и шрифты читаются через `Gdx.files.internal`; редактируемый манифест сохраняется в локальный `assets/manifest.json`.
 
-### module pom.xml inheritance
+При запуске из IDE рабочим каталогом должен быть корень репозитория. Для упакованного приложения нужно отдельно обеспечить доступный для записи локальный файл; наличие ресурса в JAR не делает JAR редактируемым хранилищем.
 
-Each child module inherits from parent:
-
-```xml
-<parent>
-    <groupId>org.rsreu</groupId>
-    <artifactId>RSREU_3D_Map</artifactId>
-    <version>1.0-SNAPSHOT</version>
-</parent>
-```
-
-## assets/
-
-Contains runtime data — glTF models and manifest.
-
-- `manifest.json` — room metadata (names, departments, types). Hitbox geometry lives in the GLB, not here.
-- `models/*.glb` — one GLB per building. Floor-based node hierarchy with `*_hitbox` nodes for ray picking.
-
-Hitboxes are **not** in `manifest.json`. All ray-picking geometry is embedded in the GLB as invisible box meshes. The manifest provides domain metadata (display names, department assignments) only.
-
-When porting to Android, files under `assets/` are placed in `android/app/src/main/assets/`.
-
-## core vs domain
-
-`core` depends on libGDX. `domain` does not.
-
-```
-core/          →  depends on  →  libGDX, gdx-gltf
-domain/        →  depends on  →  (nothing external)
-application/   →  depends on  →  domain
-desktop/       →  depends on  →  core, LWJGL backend
-```
-
-## Key Classes
-
-### RoomMaterialManager
-
-Manages per-floor and per-hitbox material state:
-
-```java
-public class RoomMaterialManager {
-    // Floor opacity states
-    void setFloorDimmed(String floorNodeName, boolean dimmed);   // hover
-    void setFloorHidden(String floorNodeName, boolean hidden);   // click
-    void setFloorSelected(String floorNodeName, boolean selected);
-    void setMainCampusDimmed(boolean dimmed);
-
-    // Hitbox visibility
-    void setHitboxHighlighted(String hitboxNodeName, boolean highlighted);
-
-    // Reset
-    void resetAll();
-}
-```
-
-Uses `PBRColorAttribute.createBaseColorFactor` and `BlendingAttribute` on `NodePart.material` of floor nodes and hitbox nodes. Materials are private copies per `ModelInstance`.
-
-### RoomPicker
-
-Ray picking against `*_hitbox` nodes:
-
-```java
-public class RoomPicker {
-    Space pick(float screenX, float screenY, PerspectiveCamera camera, ModelInstance instance);
-    // Returns: null (miss) or Space whose modelNodeName = hitbox parent (floor node)
-}
-```
-
-Uses `camera.getPickRay()`, `Intersector.intersectRayBounds()`, and `Node.calculateWorldTransform()` + `Node.calculateBoundingBox(box, true)`.
-
-### RoomHighlighter
-
-Coordinates the interaction loop:
-
-```java
-public class RoomHighlighter {
-    void onMouseMoved(int screenX, int screenY);   // updates floor isolation
-    void onClick(int screenX, int screenY);       // locks floor selection
-    void clearSelection();                         // Escape / click empty space
-}
-```
-
-Maintains `selectionLocked` flag. When locked, `onMouseMoved` only updates hitbox highlight, not floor isolation.
-
-## Android Structure (future)
-
-```
-android/
-├── settings.gradle
-├── build.gradle
-├── gradle/
-├── app/
-│   ├── build.gradle
-│   └── src/main/
-│       ├── java/org/rsreu/map/android/
-│       │   └── AndroidLauncher.java
-│       ├── assets/          ← copy of assets/ from root
-│       └── AndroidManifest.xml
-```
-
-The `MapGame` class from `core` is instantiated by Android launcher, just like desktop launcher.
-All game logic (controllers, render, content loading, navigation) is shared.
-Only platform-specific code differs: input handling, lifecycle, and launcher.
+Как собирать и запускать проверки — в [DEVELOPMENT.md](DEVELOPMENT.md).

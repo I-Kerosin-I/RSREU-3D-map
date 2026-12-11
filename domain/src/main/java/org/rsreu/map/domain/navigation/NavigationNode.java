@@ -4,8 +4,8 @@ import org.rsreu.map.domain.geometry.Point3;
 import org.rsreu.map.domain.model.FloorId;
 
 /**
- * A point in the navigation graph.
- * Usually placed in corridors and transitions, not necessarily inside rooms.
+ * Точка навигационного графа.
+ * Обычно находится в коридорах и переходах, не обязательно внутри аудиторий.
  */
 public record NavigationNode(
     String id,

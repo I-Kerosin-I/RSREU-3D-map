@@ -1,160 +1,73 @@
-# Architecture
+# Архитектура: первое знакомство
 
-## Overview
+Актуально на 11 декабря 2026 года. Подробный разбор — в [архитектуре приложения](docs/03_Архитектура_приложения.md), иллюстрации — в [UML-путеводителе](docs/UML/index.html).
 
-Application for interactive 3D navigation map of RSREU buildings.
+## Пять объектов, с которых стоит начать
 
-Technology stack: Java 17+, libGDX 1.12+, gdx-gltf, Maven.
+| Класс | За что отвечает |
+|---|---|
+| `DesktopLauncher` | Создаёт окно и запускает libGDX |
+| `MapGame` | Собирает приложение, соединяет callback-и и выполняет кадр |
+| `MapController` | Принимает команды UI/сцены и публикует `MapUiState` |
+| `MapHud` | Собирает интерфейс Scene2D и обновляет панели |
+| `RoomHighlighter` | Переводит выбор и наведение в команды материалам |
 
-## Principles
+Для понимания обычного клика сначала достаточно этих классов. Шейдеры и подробности буфера глубины можно открыть после них.
 
-1. **Rendering must not contain university domain logic.**
-   The renderer receives pre-built `RenderBuilding`, `RenderRoom`, and `RenderRoute` objects. It does not decide what a room is or what route is valid.
+## Модули и зависимости
 
-2. **University data must not depend on libGDX classes.**
-   Domain model uses only plain Java. No `com.badlogic.gdx.*` imports in domain or application layers.
-
-3. **Layers flow in one direction:**
-   ```
-   desktop / android
-         ↓
-        core
-         ↓
-    application
-         ↓
-       domain
-   ```
-
-4. **Architecture changes must follow the development process in DEVELOPMENT.md.**
-
-## Layers
-
-### domain
-
-Plain Java. Contains:
-
-- Building, Floor, Space, SpaceType
-- NavigationNode, NavigationEdge, NavigationGraph, Route
-- Point3, Bounds3, BuildingId, RoomId, FloorId
-
-Rules:
-- No imports from `com.badlogic.gdx.*`, `org.lwjgl.*`, `android.*`, `java.awt.*`
-- Coordinates in meters, Y up axis
-- Stable IDs independent of displayed names
-
-### application
-
-Plain Java. Contains:
-
-- Use cases: FindRoomsUseCase, SelectRoomUseCase, FindRouteUseCase
-- Ports: CampusRepository (interface)
-- Request/response models
-
-Rules:
-- Depends only on domain
-- No rendering, no platform input, no file I/O
-- Implements routing algorithm (A* on local graph; no external graph library)
-
-### core
-
-libGDX application code. Contains:
-
-- `MapGame` — main application listener
-- `MapController` — orchestrates input, use cases, rendering, UI state
-- `content/` — manifest loading, parsing, validation
-- `render/` — building/room/route rendering, scene loading
-- `input/` — camera, selection input controllers
-- `ui/` — search UI, floor selector, screen layout
-
-Rules:
-- Receives domain objects, builds render objects, passes to renderer
-- Renderer does not know about room names, building semantics, or route validity
-- Manifest parsed once at startup; domain objects created before rendering starts
-
-### desktop
-
-LWJGL3 launcher only. Creates `Lwjgl3Application` with `MapGame`.
-
-### android (future)
-
-Standard Android application. Creates `AndroidApplication` with the same `MapGame`.
-
-- Shares all code from domain, application, core
-- Different input handling (touch vs mouse)
-- Android lifecycle management
-- Assets packaged in APK instead of filesystem
-
-## Control Flow
-
-### Mouse hover → floor isolation
-
-```
-mouseMoved(screenX, screenY)
-    ↓
-RoomPicker.pick(screenX, screenY, camera, modelInstance)
-    ↓  (ray → hitbox AABB test → closest hit)
-hitbox node name → "main_room_210_hitbox"
-parent floor node → "floor2"
-    ↓
-RoomMaterialManager.applyFloorIsolation(hoveredFloor = "floor2")
-    ↓
-floor "floor2" → opaque
-all other floors → dimmed (α=0.15, darkened)
-main_campus → dimmed (α=0.15)
+```text
+desktop → core → application → domain
+             └──────────────→ domain
 ```
 
-### Mouse click → floor selection (lock)
+| Модуль | Содержимое | Зависимости |
+|---|---|---|
+| `domain` | Campus, Building, Floor, Space, типы и атрибуты, заготовки навигации | JDK |
+| `application` | FindRoomsUseCase, SelectRoomUseCase, FindRouteUseCase, CampusRepository | domain |
+| `core` | Игровой цикл, контроллер, UI, ввод, загрузка, рендеринг, расписание | application, domain, libGDX, gdx-gltf |
+| `desktop` | DesktopLauncher | core, LWJGL3 backend и нативные библиотеки |
 
+В текущем `core/pom.xml` также явно подключены LWJGL3 backend и `gdx-platform:natives-desktop`. Это существующая зависимость сборки, хотя создание окна остаётся в desktop. Android — возможное развитие, а не работающий модуль.
+
+`CampusRepository` объявлен в application и реализован `InMemoryCampusRepository` в core. Поиск использует интерфейс; `MapController` принимает конкретную реализацию, поскольку заменяет Campus после сохранения.
+
+## Два источника данных
+
+- `assets/models/MainCampus.glb`: геометрия, этажи `floorN`, линии и хитбоксы `*_hitbox`.
+- `assets/manifest.json`: названия, описания, типы объектов, атрибуты, ссылка `modelNode`.
+
+Связь: `Space.modelNodeName() == имя узла GLB`. Например, `main_room_210_hitbox`. Доменная модель не хранит libGDX Node; рендеринг не принимает решений о кафедрах и назначении помещений.
+
+При запуске модель загружается раньше манифеста. Ошибка загрузки метаданных в `MapGame.loadCampus()` приводит к пустому Campus; отображение успешно загруженной модели может продолжаться.
+
+## Один выбор комнаты
+
+```text
+CameraInputController.touchUp()
+  → RoomHighlighter.onClick()
+  → RoomPicker.pick(ray, lockedFloor)
+  → callback в MapGame
+  → MapController.findSpaceByHitbox() / selectObject()
+  → новый MapUiState
+  → MapActions.focusRoom(): selectRoom() + flyCameraTo()
+  → notifyListeners(): дерево, инспектор, статус
 ```
-click(screenX, screenY)
-    ↓
-if hit a floor:
-    RoomMaterialManager.setSelectedFloor(floorId)
-    → selected floor opaque
-    → all other floors HIDDEN (α=0, fully transparent)
-    → selectionLocked = true
-    ↓
-    on subsequent mouseMoved:
-        RoomPicker.pick() → room hitbox
-        RoomMaterialManager.setHitboxHighlighted(roomId)
-else (click on empty space):
-    RoomMaterialManager.resetAll()
-    selectionLocked = false
-```
 
-### Escape key → reset to normal
+Выбор из поиска и дерева сходится в том же `selectObject()`. Кнопка этажа вызывает `selectFloor()`. В редакторе Ctrl+клик меняет список выбранных комнат через `focusSelection()` без перелёта камеры.
 
-```
-RoomMaterialManager.resetAll()
-selectionLocked = false
-all floors → opaque
-```
+## Как выбор становится изображением
 
-## Render Pass Order
+`RoomHighlighter` задаёт нужное состояние, `RoomMaterialManager` анимирует прозрачность и цвет. `BuildingRenderPasses` хранит группы NodePart этажей, оболочки и хитбоксов. `BuildingSceneManager.renderColors()` выполняет отдельные проходы глубины, цвета и линий.
 
-1. Opaque pass (building shell, floor geometry, edges) — `depthWrite = true`
-2. Transparent pass (dimmed floors, hitbox highlights) — `depthWrite = false`
+Для прозрачного этажа создаётся собственная временная глубина; перед следующим этажом она стирается, а непрозрачная глубина восстанавливается. Одной сортировки мешей для этой задачи недостаточно. Подробности — в разделе о рендеринге [полного описания](docs/03_Архитектура_приложения.md).
 
-`SceneManager` handles this automatically. `RoomMaterialManager` enables/disables `BlendingAttribute` and adjusts `PBRColorAttribute` per floor node to achieve dim/highlight effects.
+## Редактор и расписание
 
-## Modules and Dependencies
+Редактор — `RoomEditorPanel` в правом доке. Он сохраняет один объект или пакет через `MapHud → ManifestStore.upsertAndSaveAll()`. После атомарной замены файла контроллер получает новый Campus и обновляет UI.
 
-| Module | Depends On | Contains |
-|--------|------------|----------|
-| domain | JDK only | Entities, value objects, IDs |
-| application | domain | Use cases, ports (interfaces) |
-| core | application, domain, libGDX, gdx-gltf | MapGame, controllers, render, content |
-| desktop | core, lwjgl3 | DesktopLauncher |
-| android | core, android backend | AndroidLauncher, MainActivity |
+Расписание — `SchedulePanel → ScheduleSource → RsreuScheduleService`. Сеть работает в daemon-потоках; callback приходит через `Gdx.app.postRunnable()`. Панель проверяет режим и `requestVersion`, чтобы поздний ответ не подменил текущий результат.
 
-## Java Version
+## Что ещё не подключено
 
-Java 17. Not Java 24. Java 17 is required for:
-- Compatibility with Android toolchain (AGP, D8)
-- Stable records, sealed classes, Pattern Matching
-- Availability across all target platforms
-
-Update root pom.xml if Java version differs:
-```xml
-<maven.compiler.release>17</maven.compiler.release>
-```
+`FindRouteUseCase` и `RouteRenderer` — заготовки. `Building` пока не содержит NavigationGraph; парсер не подключает граф к поиску маршрута. Текущий загрузчик использует путь модели из MapGame, а не автоматически загружает все `building.model` из JSON.

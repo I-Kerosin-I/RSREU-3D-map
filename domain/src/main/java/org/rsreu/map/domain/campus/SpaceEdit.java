@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 
-/** An explicit bulk patch: omitted fields and unmentioned attributes keep each room's value. */
+/** Явное массовое изменение: пропущенные поля и неуказанные атрибуты сохраняют значения каждой аудитории. */
 public record SpaceEdit(String name, boolean changeDescription, String description, ObjectType type,
                         List<ObjectAttribute> assigned, Set<String> removedKeys) {
     public SpaceEdit {

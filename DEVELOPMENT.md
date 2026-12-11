@@ -1,103 +1,87 @@
-# Development Process
+# Разработка и проверки
 
-Follow this process before modifying architecture or introducing cross-layer dependencies.
+Актуально на 11 декабря 2026 года. Проект собирается Maven из четырёх модулей; Java release — 17.
 
-## Pre-Change Checklist
+## Перед изменением архитектуры
 
-1. **Inspect existing implementation** — read the current code
-2. **Explain the proposed change** — describe what, why, and what breaks
-3. **Implement the smallest coherent change** — one logical step at a time
-4. **Run relevant build/tests** — verify it compiles and works
-5. **Report what changed and what was verified**
+1. Изучить существующую реализацию.
+2. Объяснить изменение и затронутые связи.
+3. Реализовать минимальное согласованное изменение.
+4. Выполнить подходящую сборку и проверки.
+5. Сообщить, что изменено и что проверено.
 
-## Architectural Constraints
+Для правок только документации достаточно сверить описания с кодом, проверить ссылки и примеры. Такие правки не подтверждают runtime-поведение приложения.
 
-### Do not introduce dependencies without checking the existing stack.
+## Сборка
 
-Before adding any library, verify that:
-- libGDX or gdx-gltf does not already provide the functionality
-- the need cannot be satisfied with plain Java
+Команда по умолчанию из AGENTS.md:
 
-### Layer dependency rules
-
-```
-desktop  →  core  →  application  →  domain
-android  ↗                          ↑
+```powershell
+cd "D:\Projects\RSREU 3D Map"; mvn compile -q 2>&1 | Select-String -Pattern "ERROR|BUILD|SUCCESS"
 ```
 
-- `domain` must not import anything outside JDK
-- `application` must not import libGDX, Android, or rendering
-- `core` must not import LWJGL or Android APIs directly
-- `desktop` and `android` must not contain domain or rendering logic
+При `-q` успешная сборка может не вывести строк: отсутствие текста не заменяет проверку кода завершения Maven. Для полной диагностики выполнить `mvn compile` из корня.
 
-### No embedded room metadata in rendering code
+Компиляция проверок:
 
-Room names, IDs, navigation data, and building structure must come from `manifest.json`, not from Java constants or enums.
-
-## Creating a New Module
-
-1. Create `modules/<name>/pom.xml` inheriting from parent
-2. Add `<module>modules/<name></module>` to root `pom.xml`
-3. Create `src/main/java/...` structure
-4. Add dependencies in `pom.xml`
-5. Verify `mvn compile` succeeds
-
-## Working on core/render
-
-Rules for rendering code:
-- Renderer receives domain-converted `Render*` objects
-- Renderer does not call use cases or repositories
-- Renderer does not parse JSON or load assets
-- All conversions (domain → render model) happen in `core/controller` or dedicated converter classes
-
-## Working on domain
-
-Rules for domain code:
-- Plain Java only (no external imports)
-- No mutable static state
-- Records for immutable value objects
-- Entities are final classes with final fields
-
-## Git Commit Messages
-
-Use conventional format:
-
-```
-<type>(<scope>): <description>
-
-[optional body]
+```powershell
+mvn test-compile -q
 ```
 
-Types: `feat`, `fix`, `refactor`, `docs`, `chore`, `architecture`
+В POM не закреплена отдельная версия Maven или Maven Wrapper. libGDX зафиксирован в корневом POM; gdx-gltf — в core/pom.xml.
 
-Examples:
-```
-architecture(domain): add NavigationGraph entity
-refactor(core): extract RoomHighlighter from BuildingRenderer
-docs: add MANIFEST_SCHEMA.md
-chore: bump libGDX version to 1.12.1
-```
+## Запуск приложения
 
-## First Implementation Priority
+Из IDE запускать `org.rsreu.map.desktop.DesktopLauncher.main()` с runtime-classpath модуля desktop и рабочим каталогом в корне репозитория.
 
-Implement in this order:
+Для запуска нужны нативные зависимости LWJGL3/libGDX/FreeType и доступ к assets. Обычная сборка JAR не настраивает самодостаточный fat JAR; команда `java -jar` без подготовки зависимостей не является документированным способом поставки.
 
-1. **Parent POM** — modules, dependency management, Java 17
-2. **domain** — entities and value objects
-3. **application** — use cases and repository interface
-4. **core** — MapGame, content loader, basic renderer, desktop launcher
-5. **One GLB + manifest** — single building, one floor, few rooms
-6. **Camera + selection** — click to highlight a room
-7. **Navigation** — graph, pathfinding, route rendering
+## Проверки: это main-классы
 
-Steps 1–4 produce a compile-ready skeleton with no game logic. Step 5–7 deliver a working vertical slice.
+В проекте 14 классов проверок с `public static void main`, без JUnit-аннотаций. `mvn test-compile` компилирует их; стандартный `mvn test` не вызывает их main-методы. Их нужно запускать отдельно, например как Java Application из IDE с test-classpath соответствующего модуля.
 
-## Adding Android (when ready)
+| Область | Проверки |
+|---|---|
+| Метаданные и атомарное сохранение | ManifestStoreTest |
+| Выбор редактора и черновые объекты | EditorSelectionTest |
+| Группы рендер-проходов, глубина, переходы, смещение линий | BuildingRenderPassesTest |
+| HTML расписания, справочники и ссылки на комнаты | GroupScheduleTest, LecturerScheduleTest |
+| Геометрия и поверхности UI, дерево, ввод | UiLayoutTest, UiSurfaceTest, UiNavigationTest, WorkAreaInputTest |
+| Форма редактора и правый док | RoomEditorTest, EditorDockTest |
+| Карточки и режимы расписания | SchedulePanelTest, GroupSchedulePanelTest, LecturerSchedulePanelTest |
 
-1. Create `android/` as separate Gradle project (not Maven module)
-2. Add `core` as a dependency via Maven artifact or project reference
-3. Copy `assets/` into `android/app/src/main/assets/`
-4. Implement `AndroidLauncher` and `MainActivity`
-5. Verify touch input and lifecycle on a physical device
+Первые пять классов находятся в `core/src/test/java`, остальные девять — в `desktop/src/test/java`. CPU-проверка рендер-проходов использует libGDX-объекты и нативы, но не заменяет проверку изображения на GPU. UI-проверкам нужен рабочий LWJGL3/GL-контекст.
 
-Do not copy domain or application code to Android — reuse the Maven modules.
+GroupScheduleTest и LecturerScheduleTest по умолчанию проверяют подготовленные данные; аргумент `--live` дополнительно включает запрос к настоящему сайту. Сетевой режим проверяет текущее внешнее состояние и не должен смешиваться с офлайн-регрессией.
+
+## Что проверять при изменениях
+
+- Контент/редактор: ManifestStoreTest, EditorSelectionTest, RoomEditorTest, EditorDockTest; проверить, что пакет сохраняется целиком и не меняет идентичность помещений.
+- Поиск/дерево/этажи: UiNavigationTest и WorkAreaInputTest; проверить общее выделение UI и модели.
+- Расписание/списки: GroupScheduleTest, LecturerScheduleTest и три SchedulePanel-проверки; проверить поздние ответы, вкладки, несколько аудиторий, фокус popup.
+- Раскладка/тема: UiLayoutTest и UiSurfaceTest, затем ручная проверка размеров и прокрутки.
+- Рендеринг: BuildingRenderPassesTest и визуальная проверка модели при hover, выборе, затухании, разных ракурсах и камере внутри здания.
+
+Компиляция и CPU-инварианты не подтверждают визуальную корректность прозрачности, рёбер и MSAA.
+
+## Границы слоёв
+
+Domain использует только JDK; application зависит только от domain. Загрузку JSON, HTTP, libGDX и платформенный ввод держать в core/desktop. Создание окна — в DesktopLauncher.
+
+В core уже есть зависимости backend LWJGL3 и desktop-нативов в POM; это не повод переносить туда платформенную логику. Перед новой библиотекой проверить, хватает ли JDK, libGDX или gdx-gltf.
+
+Рендеринг работает с GLB-узлами, материалами и проходами; он не должен искать кафедры, читать расписание или обращаться к репозиторию Campus. Слой `RenderBuilding/RenderRoom/RenderRoute` в текущем коде не реализован.
+
+## Изменение контента
+
+Соглашение: контейнер `floorN` владеет своим этажом, хитбокс `<space-id>_hitbox` связан с `modelNode` в JSON. Контейнеры ищутся рекурсивно. После замены модели нужно проверить соответствие узлов и этажей манифесту: полной runtime-проверки этих ссылок пока нет.
+
+При изменении геометрии учитывать, что RoomPicker рассчитывает AABB один раз для статической модели. После переноса узлов нельзя считать прежний кеш актуальным.
+
+Подробности: [формат манифеста](MANIFEST_SCHEMA.md), [интерфейс](UI_ARCHITECTURE.md), [архитектура](docs/03_Архитектура_приложения.md).
+
+## Коммиты и будущие платформы
+
+Для новых коммитов использовать `<type>(<scope>): <description>`, например `docs(architecture): update editor and schedule flows`.
+
+Android пока не добавлен: перенос потребует отдельного запуска, упаковки ресурсов, мобильного ввода, хранилища и проверки жизненного цикла. Не считать будущий перенос уже проверенной возможностью.

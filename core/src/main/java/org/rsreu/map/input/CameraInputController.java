@@ -14,73 +14,73 @@ import java.util.function.BooleanSupplier;
 import java.util.function.BiPredicate;
 
 /**
- * Orbit camera controller.
+ * Контроллер орбитальной камеры.
  *
- * <p>Left mouse button pans the camera and the orbit pivot inside the horizontal
- * (XZ) plane. Right mouse button orbits the camera around the pivot point that
- * sits {@link #orbitDistance} units in front of the camera. The mouse wheel moves
- * the camera closer to or further from that pivot.
+ * <p>Левая кнопка мыши перемещает камеру и центр вращения в горизонтальной
+ * плоскости (XZ). Правая кнопка вращает камеру вокруг центра, расположенного
+ * на расстоянии {@link #orbitDistance} перед камерой. Колесо мыши приближает
+ * камеру к этому центру или отдаляет от него.
  *
- * <p>The camera orientation is kept as a single quaternion. Every orbit step
- * composes exactly two rotations: a yaw around the world up vector and a pitch
- * around the camera's own right axis, which is always horizontal. A rotation
- * around the view axis is never applied, so the camera can not accumulate roll
- * and always stays level with the world up vector.
+ * <p>Ориентация камеры хранится в одном кватернионе. Каждый шаг вращения
+ * состоит ровно из двух поворотов: вокруг мировой вертикали и вокруг собственной
+ * правой оси камеры, которая всегда горизонтальна. Поворот вокруг оси взгляда
+ * не применяется, поэтому крен не накапливается и камера всегда сохраняет
+ * выравнивание относительно мировой вертикали.
  *
- * <p>All motion carries a bit of inertia: a released drag keeps orbiting /
- * panning with exponentially decaying velocity, the wheel sets a zoom target the
- * orbit distance approaches smoothly, and WASD movement accelerates and brakes
- * softly. Grabbing the camera with any button stops the glide immediately.
+ * <p>Все движения обладают небольшой инерцией: после отпускания мыши вращение
+ * и перемещение продолжаются с экспоненциально затухающей скоростью, колесо
+ * задаёт целевое расстояние, к которому камера плавно приближается, а движение
+ * WASD мягко ускоряется и тормозит. Нажатие любой кнопки мыши сразу останавливает инерцию.
  */
 public class CameraInputController extends InputAdapter {
 
-    private static final float ROTATION_SPEED = 0.3f;  // degrees per pixel
-    private static final float PAN_SPEED = 0.001f;      // fraction of orbit distance per pixel
-    private static final float KEY_MOVE_SPEED = 5f;    // units per second
-    private static final float ZOOM_STEP = 1.1f;       // orbit distance multiplier per scroll notch
+    private static final float ROTATION_SPEED = 0.3f;  // градусы на пиксель
+    private static final float PAN_SPEED = 0.001f;      // доля расстояния до центра вращения на пиксель
+    private static final float KEY_MOVE_SPEED = 5f;    // единицы в секунду
+    private static final float ZOOM_STEP = 1.1f;       // множитель расстояния до центра вращения на шаг прокрутки
     private static final float MIN_PITCH = -85f;
     private static final float MAX_PITCH = 85f;
 
     private static final float MIN_ORBIT_DISTANCE = 1f;
     private static final float MAX_ORBIT_DISTANCE = 30f;
 
-    /** Upper bound of the frame time used for camera motion, guards against hitches. */
+    /** Верхняя граница времени кадра для движения камеры; защищает от рывков при задержках. */
     private static final float MAX_FRAME_DELTA = 0.05f;
-    /** Longest drag event interval used for the velocity estimate, in seconds. */
+    /** Максимальный интервал между событиями перетаскивания для оценки скорости, в секундах. */
     private static final float MAX_EVENT_DELTA = 0.1f;
-    /** Smoothing of the drag velocity estimate, 1/s. */
+    /** Сглаживание оценки скорости перетаскивания, 1/с. */
     private static final float DRAG_VELOCITY_SMOOTHING = 20f;
-    /** Exponential decay of the orbit and pan inertia after release, 1/s. */
+    /** Экспоненциальное затухание инерции вращения и перемещения после отпускания мыши, 1/с. */
     private static final float ORBIT_DECAY = 4.5f;
     private static final float PAN_DECAY = 4.5f;
-    /** Rate at which the orbit distance approaches the zoom target, 1/s. */
+    /** Скорость приближения расстояния до центра вращения к целевому значению масштаба, 1/с. */
     private static final float ZOOM_RATE = 9f;
-    /** Rate at which the orbit pivot approaches the fly-to target, 1/s. */
+    /** Скорость приближения центра вращения к целевой точке перелёта, 1/с. */
     private static final float FLY_RATE = 5f;
-    /** Rate at which the WASD velocity approaches the pressed-key target, 1/s. */
+    /** Скорость приближения скорости WASD к значению, заданному нажатыми клавишами, 1/с. */
     private static final float KEY_RATE = 9f;
-    /** A release after this much pointer idle does not glide, in seconds. */
+    /** Порог простоя указателя перед отпусканием, после которого инерция не применяется, в секундах. */
     private static final float GLIDE_IDLE_MAX = 0.1f;
-    /** Velocities below these values snap to zero. */
-    private static final float ORBIT_VELOCITY_EPSILON = 1f;   // degrees per second
-    private static final float PAN_VELOCITY_EPSILON = 0.05f;  // world units per second
-    private static final float ZOOM_EPSILON = 0.005f;         // world units
-    private static final float FLY_EPSILON = 0.01f;           // world units
+    /** Скорости ниже этих значений обнуляются. */
+    private static final float ORBIT_VELOCITY_EPSILON = 1f;   // градусы в секунду
+    private static final float PAN_VELOCITY_EPSILON = 0.05f;  // мировые единицы в секунду
+    private static final float ZOOM_EPSILON = 0.005f;         // мировые единицы
+    private static final float FLY_EPSILON = 0.01f;           // мировые единицы
 
     private static final float NANOS_TO_SECONDS = 1e-9f;
 
-    /** Squared drag distance below which a left click is treated as a selection click. */
+    /** Квадрат смещения при перетаскивании, ниже которого левый щелчок считается выбором. */
     private static final float CLICK_DIST_SQ = 9f;
 
-    /** Distance from the camera to the orbit pivot, in world units. */
+    /** Расстояние от камеры до центра вращения в мировых единицах. */
     private float orbitDistance = 5f;
 
-    /** Zoom target the orbit distance smoothly approaches. */
+    /** Целевое расстояние масштаба, к которому плавно приближается камера. */
     private float targetOrbitDistance = 5f;
 
-    /** Whether the pivot is smoothly approaching the fly-to target. */
+    /** Приближается ли центр вращения плавно к целевой точке перелёта. */
     private boolean flying;
-    /** World-space point the pivot approaches while {@link #flying}. */
+    /** Точка в мировых координатах, к которой приближается центр вращения при {@link #flying}. */
     private final Vector3 flyTarget = new Vector3();
 
     private static final Vector3 LOCAL_FORWARD = new Vector3(0f, 0f, -1f);
@@ -89,31 +89,31 @@ public class CameraInputController extends InputAdapter {
 
     private PerspectiveCamera camera;
 
-    /** The 3D work area inside the window; picking rays are built against it. */
+    /** Область 3D-сцены внутри окна; относительно неё строятся лучи выбора. */
     private final WorkArea workArea;
 
-    /** Optional room interaction controller, wired by the game. */
+    /** Необязательный контроллер взаимодействия с аудиториями, подключаемый игрой. */
     private RoomHighlighter roomHighlighter;
 
-    /** Reports whether the UI currently claims the keyboard (text field focus). */
+    /** Сообщает, захватил ли интерфейс клавиатуру (поле ввода в фокусе). */
     private BooleanSupplier keyboardBlocked = () -> false;
     private BiPredicate<Integer, Integer> pointerBlocked = (x, y) -> false;
     private int gesturePointer = -1;
     private int gestureButton = -1;
 
-    /** Reports whether Ctrl clicks may extend the editor selection. */
+    /** Сообщает, могут ли щелчки с Ctrl расширять выбор в редакторе. */
     private BooleanSupplier editModeSupplier = () -> false;
 
     private float dragMovedSq;
 
-    /** Camera orientation, roll free by construction. */
+    /** Ориентация камеры, по построению исключающая крен. */
     private final Quaternion orientation = new Quaternion();
     private final Quaternion yawStep = new Quaternion();
     private final Quaternion pitchStep = new Quaternion();
     private final Quaternion worldPitchStep = new Quaternion();
     private final Quaternion previous = new Quaternion();
 
-    /** Point the camera orbits around, kept in world space. */
+    /** Точка вращения камеры в мировых координатах. */
     private final Vector3 pivot = new Vector3();
 
     private final Vector3 tmpDirection = new Vector3();
@@ -125,14 +125,14 @@ public class CameraInputController extends InputAdapter {
     private int lastX;
     private int lastY;
 
-    /** Orbit inertia: angular velocity in degrees per second. */
+    /** Инерция вращения: угловая скорость в градусах в секунду. */
     private float yawVelocity;
     private float pitchVelocity;
-    /** Pan inertia in the horizontal plane, world units per second. */
+    /** Инерция перемещения в горизонтальной плоскости, мировые единицы в секунду. */
     private final Vector3 panVelocity = new Vector3();
-    /** Current WASD velocity in the horizontal plane, world units per second. */
+    /** Текущая скорость WASD в горизонтальной плоскости, мировые единицы в секунду. */
     private final Vector3 keyVelocity = new Vector3();
-    /** Timestamp of the last drag event, used to estimate the drag velocity. */
+    /** Время последнего события перетаскивания для оценки скорости. */
     private long lastDragNanos;
 
     private boolean keyW;
@@ -141,8 +141,8 @@ public class CameraInputController extends InputAdapter {
     private boolean keyD;
 
     /**
-     * @param workArea the 3D work area rectangle inside the window; the game
-     *                 keeps it in sync with the chrome bands every frame
+     * @param workArea прямоугольная область 3D-сцены внутри окна; игра
+     *                 синхронизирует её с панелями интерфейса каждый кадр
      */
     public CameraInputController(WorkArea workArea) {
         super();
@@ -155,17 +155,17 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Wires the room interaction controller. The camera controller forwards mouse
-     * movement, selection clicks and Escape to it.
+     * Подключает контроллер взаимодействия с аудиториями. Контроллер камеры передаёт ему
+     * движения мыши, щелчки выбора и Escape.
      */
     public void setRoomHighlighter(RoomHighlighter roomHighlighter) {
         this.roomHighlighter = roomHighlighter;
     }
 
     /**
-     * Wires a predicate that reports whether keyboard input is currently claimed
-     * by the UI (e.g. the search text field has focus). While it yields
-     * {@code true}, WASD keys are not forwarded to camera movement.
+     * Подключает предикат, сообщающий, захвачен ли ввод с клавиатуры интерфейсом
+     * (например, поисковое поле в фокусе). Пока он возвращает {@code true},
+     * клавиши WASD не передаются для движения камеры.
      */
     public void setKeyboardBlockedSupplier(BooleanSupplier blocked) {
         this.keyboardBlocked = blocked == null ? () -> false : blocked;
@@ -189,7 +189,7 @@ public class CameraInputController extends InputAdapter {
         panVelocity.setZero();
     }
 
-    /** Reconciles hover even when Scene2D consumed movement or layout moved under the pointer. */
+    /** Уточняет наведение, даже если Scene2D поглотил движение или компоновка сдвинулась под указателем. */
     public void updatePointerState() {
         int x = Gdx.input.getX();
         int y = Gdx.input.getY();
@@ -203,21 +203,19 @@ public class CameraInputController extends InputAdapter {
         if (gesturePointer == 0 && !Gdx.input.isButtonPressed(gestureButton)) cancelGesture();
     }
 
-    /** Wires the mode flag that enables Ctrl multi-selection. */
+    /** Подключает флаг режима, разрешающий множественный выбор с Ctrl. */
     public void setEditModeSupplier(BooleanSupplier editModeSupplier) {
         this.editModeSupplier = editModeSupplier == null ? () -> false : editModeSupplier;
     }
 
 
     /**
-     * Smoothly moves the orbit pivot to the target point, e.g. the center of a
-     * room selected through the UI, and eases the orbit distance to the desired
-     * value. The viewing direction is preserved. Any camera grab (mouse press)
-     * or WASD movement cancels the flight.
+     * Плавно перемещает центр вращения к целевой точке, например к центру аудитории,
+     * выбранной через интерфейс, и приближает расстояние до центра к заданному значению.
+     * Направление взгляда сохраняется. Любое нажатие мыши или движение WASD отменяет перелёт.
      *
-     * @param worldTarget          world-space point the camera should look at
-     * @param desiredOrbitDistance orbit distance to settle at, clamped to the
-     *                             zoom limits
+     * @param worldTarget          точка в мировых координатах, на которую должна смотреть камера
+     * @param desiredOrbitDistance итоговое расстояние до центра вращения, ограниченное пределами масштаба
      */
     public void flyTo(Vector3 worldTarget, float desiredOrbitDistance) {
         if (worldTarget == null) {
@@ -229,8 +227,8 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Rebuilds the orientation quaternion from the current camera direction so the
-     * controller always continues from the actual camera state.
+     * Восстанавливает кватернион ориентации по текущему направлению камеры,
+     * чтобы контроллер всегда продолжал движение из фактического состояния камеры.
      */
     private void readOrientationFromCamera() {
         if (camera == null) {
@@ -254,7 +252,7 @@ public class CameraInputController extends InputAdapter {
         lastY = screenY;
         dragMovedSq = 0f;
         lastDragNanos = TimeUtils.nanoTime();
-        // Grabbing the camera stops any glide that is still running.
+        // Нажатие мыши останавливает оставшееся инерционное движение камеры.
         yawVelocity = 0f;
         pitchVelocity = 0f;
         panVelocity.setZero();
@@ -282,8 +280,8 @@ public class CameraInputController extends InputAdapter {
         gesturePointer = -1;
         gestureButton = -1;
         boolean allowed = acceptsPointer(screenX, screenY);
-        // A pause before the release means the pointer was already still, so the
-        // drag should not glide on.
+        // Пауза перед отпусканием означает, что указатель уже остановился,
+        // поэтому перетаскивание не должно продолжаться по инерции.
         float idleSeconds = (TimeUtils.nanoTime() - lastDragNanos) * NANOS_TO_SECONDS;
 
         if (button == Input.Buttons.LEFT) {
@@ -356,8 +354,8 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Zooms with the mouse wheel. The pivot stays where it is, the camera moves
-     * towards or away from it along the view ray.
+     * Меняет масштаб колесом мыши. Центр вращения остаётся на месте, камера
+     * движется к нему или от него вдоль луча взгляда.
      */
     @Override
     public boolean scrolled(float amountX, float amountY) {
@@ -369,14 +367,14 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Sets the zoom target while keeping the pivot in front of the camera. The
-     * orbit distance itself approaches the target smoothly in {@link #update()}.
+     * Задаёт целевой масштаб, сохраняя центр вращения перед камерой. Расстояние
+     * до центра плавно приближается к цели в {@link #update()}.
      *
-     * @param amount positive values zoom in, negative values zoom out
+     * @param amount положительные значения приближают, отрицательные отдаляют
      */
     private void zoom(float amount) {
-        // The pivot does not move, so it is recomputed from the current orbit
-        // distance before the distance starts changing.
+        // Центр вращения неподвижен, поэтому пересчитываем его по текущему расстоянию
+        // до начала изменения этого расстояния.
         updatePivot();
 
         targetOrbitDistance = clamp(targetOrbitDistance * (float) Math.pow(ZOOM_STEP, amount),
@@ -384,29 +382,28 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Orbits the camera around the pivot point. The camera position is rotated
-     * around the pivot, and the orientation is rotated by the very same amount.
+     * Вращает камеру вокруг центра. Положение и ориентация камеры
+     * поворачиваются на один и тот же угол.
      *
-     * @param yaw   rotation around the world up vector, in degrees
-     * @param pitch rotation around the camera's right axis, in degrees
+     * @param yaw   поворот вокруг мировой вертикали, в градусах
+     * @param pitch поворот вокруг правой оси камеры, в градусах
      */
     private void orbit(float yaw, float pitch) {
 
-        // Keep the camera from tipping over the poles.
+        // Не даём камере перевернуться при переходе через полюса.
         float currentPitch = pitchDegrees();
         pitch = clamp(currentPitch + pitch, MIN_PITCH, MAX_PITCH) - currentPitch;
 
-        // Move the camera around the pivot: first pitch around the camera's own
-        // right axis, then yaw around the world up vector. The order matches the
-        // orientation update below, so the pivot stays exactly in front of the
-        // camera.
+        // Перемещаем камеру вокруг центра: сначала поворот вокруг собственной правой оси,
+        // затем вокруг мировой вертикали. Порядок соответствует обновлению ориентации
+        // ниже, поэтому центр вращения остаётся точно перед камерой.
         tmpRight.set(LOCAL_RIGHT).mul(orientation).nor();
         tmpMove.set(camera.position).sub(pivot);
         tmpMove.mul(worldPitchStep.set(tmpRight, pitch));
         tmpMove.mul(yawStep.set(Vector3.Y, yaw));
         camera.position.set(pivot).add(tmpMove);
 
-        // Yaw is applied in world space, pitch around the camera's right axis.
+        // Поворот по горизонтали применяется в мировых координатах, наклон — вокруг правой оси камеры.
         previous.set(orientation);
         orientation.set(yawStep).mul(previous).mul(pitchStep.set(LOCAL_RIGHT, pitch)).nor();
 
@@ -415,9 +412,9 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Slides the camera and the pivot in the horizontal plane, keeping the viewing
-     * direction and the camera height unchanged. Also tracks the pan velocity for
-     * the inertia after release.
+     * Перемещает камеру и центр вращения в горизонтальной плоскости, сохраняя
+     * направление взгляда и высоту камеры. Также отслеживает скорость перемещения
+     * для инерции после отпускания мыши.
      */
     private void pan(float deltaX, float deltaY, float eventDelta) {
         horizontalForward(tmpDirection);
@@ -438,7 +435,7 @@ public class CameraInputController extends InputAdapter {
         }
     }
 
-    /** Shifts the camera and the pivot by the same offset. */
+    /** Смещает камеру и центр вращения на один и тот же вектор. */
     private void moveCameraAndPivot(Vector3 offset) {
         camera.position.add(offset);
         pivot.add(offset);
@@ -446,31 +443,31 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Places the pivot a fixed distance in front of the camera.
+     * Размещает центр вращения на фиксированном расстоянии перед камерой.
      */
     private void updatePivot() {
         tmpDirection.set(camera.direction).nor();
         pivot.set(camera.position).mulAdd(tmpDirection, orbitDistance);
     }
 
-    /** Writes the orientation quaternion into the camera direction and up vectors. */
+    /** Записывает кватернион ориентации в векторы направления и верха камеры. */
     private void applyOrientation() {
         camera.direction.set(LOCAL_FORWARD).mul(orientation).nor();
         camera.up.set(LOCAL_UP).mul(orientation).nor();
     }
 
-    /** Current pitch of the camera in degrees. */
+    /** Текущий наклон камеры в градусах. */
     private float pitchDegrees() {
         tmpDirection.set(LOCAL_FORWARD).mul(orientation);
         return (float) Math.toDegrees(Math.asin(clamp(tmpDirection.y, -1f, 1f)));
     }
 
-    /** Camera direction projected onto the horizontal plane. */
+    /** Направление камеры, спроецированное на горизонтальную плоскость. */
     private void horizontalForward(Vector3 out) {
         out.set(camera.direction);
         out.y = 0f;
 //        if (out.sqrLen() < 1e-8f) {
-//            // Looking straight up or down: fall back to the current yaw.
+//            // При взгляде строго вверх или вниз используем текущий поворот по горизонтали.
 //            out.set(LOCAL_FORWARD).mul(orientation);
 //            out.y = 0f;
 //        }
@@ -531,8 +528,8 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Per-frame camera motion: WASD movement with soft acceleration, drag inertia
-     * and smooth zooming. Called from the render loop.
+     * Движение камеры за кадр: WASD с плавным ускорением, инерция перетаскивания
+     * и плавное изменение масштаба. Вызывается из цикла отрисовки.
      */
     public void update() {
         if (camera == null) {
@@ -552,8 +549,8 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Moves the camera and the pivot towards the fly-to target, preserving the
-     * viewing direction, until the pivot settles on it.
+     * Перемещает камеру и центр вращения к целевой точке перелёта, сохраняя
+     * направление взгляда, пока центр не достигнет цели.
      */
     private void updateFly(float delta) {
         if (!flying) {
@@ -567,8 +564,8 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Applies WASD movement in the horizontal plane. The velocity approaches the
-     * pressed-key target smoothly, so the camera softly starts and stops.
+     * Применяет движение WASD в горизонтальной плоскости. Скорость плавно
+     * приближается к значению, заданному нажатыми клавишами, обеспечивая мягкий старт и остановку.
      */
     private void updateKeyboardMove(float delta) {
         horizontalForward(tmpDirection);
@@ -580,7 +577,7 @@ public class CameraInputController extends InputAdapter {
         if (keyD) tmpMove.add(tmpRight);
         if (keyA) tmpMove.sub(tmpRight);
 
-        // Only the horizontal part of the movement is applied.
+        // Применяем только горизонтальную составляющую движения.
         tmpMove.y = 0f;
         if (!tmpMove.isZero()) {
             tmpMove.nor().scl(KEY_MOVE_SPEED);
@@ -596,8 +593,8 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Continues orbit and pan motion after the drag is released, with the velocity
-     * decaying exponentially until it becomes negligible.
+     * Продолжает вращение и перемещение после отпускания мыши; скорость
+     * экспоненциально затухает, пока не станет пренебрежимо малой.
      */
     private void updateInertia(float delta) {
         if (!orbiting) {
@@ -608,7 +605,7 @@ public class CameraInputController extends InputAdapter {
                 float currentPitch = pitchDegrees();
                 if ((currentPitch >= MAX_PITCH && pitch > 0f)
                     || (currentPitch <= MIN_PITCH && pitch < 0f)) {
-                    // Pressed against the pitch limit: stop pitching, keep yawing.
+                    // Достигнут предел наклона: останавливаем наклон, сохраняем поворот по горизонтали.
                     pitch = 0f;
                     pitchVelocity = 0f;
                 }
@@ -632,8 +629,8 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Moves the orbit distance exponentially towards the zoom target, keeping the
-     * pivot in place.
+     * Экспоненциально приближает расстояние до центра вращения к целевому масштабу,
+     * сохраняя центр на месте.
      */
     private void updateZoom(float delta) {
         if (orbitDistance == targetOrbitDistance) {
@@ -650,7 +647,7 @@ public class CameraInputController extends InputAdapter {
     }
 
     /**
-     * Gets the ray from the camera through the given screen coordinates.
+     * Возвращает луч из камеры через заданные экранные координаты.
      */
     public Ray getRay(int screenX, int screenY) {
         if (camera == null) {

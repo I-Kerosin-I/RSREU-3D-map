@@ -1,189 +1,97 @@
-# Domain Model
+# Доменная модель
 
-## Coordinate System
+Актуально на 11 декабря 2026 года. Исходники: [domain](domain/src/main/java/org/rsreu/map/domain). Слой использует только JDK и не содержит libGDX, HTTP или файлового ввода-вывода.
 
-- Units: meters
-- Up axis: Y
-- All 3D positions stored as `Point3` (plain Java record)
+## Основная структура
 
-All conversions to libGDX `Vector3` happen at the boundary of the `core` layer.
-
-## Entities
-
-### Campus
-
-Top-level aggregate. Contains all buildings.
-
-```java
-public record Campus(List<Building> buildings) {}
+```text
+Campus → List<Building> → List<Floor> → List<Space>
 ```
 
-### Building
+| Тип | Основные компоненты |
+|---|---|
+| `Campus` | `buildings` |
+| `Building` | `id: BuildingId`, `name`, `floors` |
+| `Floor` | `id: FloorId`, `buildingId`, `level`, `heightMeters`, `spaces` |
+| `Space` | Идентичность помещения, название, этаж, метаданные и свойства объекта |
 
-Represents a single physical building.
+Это Java records с валидацией в конструкторах. Сам по себе record не гарантирует глубокую неизменяемость вложенных коллекций. В Space редакторские списки и map копируются; при редактировании создаётся новый Space.
 
-```java
-public record Building(
-    BuildingId id,
-    String name,
-    List<Floor> floors,
-    NavigationGraph navigation
-) {}
-```
+`Campus.getAllSpaces()` разворачивает иерархию для поиска. Методы `findBuilding`, `findFloor`, `findSpace` и `findSpaceByNodeName` обеспечивают поиск по идентификаторам и имени узла.
 
-### Floor
-
-Represents a single floor within a building.
-
-```java
-public record Floor(
-    FloorId id,
-    BuildingId buildingId,
-    int level,
-    List<Space> spaces,
-    float heightMeters
-) {}
-```
-
-### Space
-
-Any navigable area: room, corridor, stairwell, elevator hall.
+## Space: помещение и его паспорт
 
 ```java
 public record Space(
     RoomId id,
-    String displayName,   // "Аудитория 101"
+    String displayName,
     FloorId floorId,
     SpaceType type,
-    String modelNodeName, // glTF node name, stable identifier
-    Bounds3 bounds
+    String modelNodeName,
+    String description,
+    String category,
+    String subcategory,
+    Integer seats,
+    List<String> equipment,
+    Map<String, String> attributes,
+    boolean edited,
+    ObjectType objectType,
+    List<ObjectAttribute> objectAttributes
 ) {}
 ```
 
-### SpaceType
+- `id`, `floorId` и `modelNodeName` определяют объект и его связь с моделью. Редактор паспорта их не меняет.
+- `displayName` и `description` отображаются в интерфейсе и участвуют в поиске.
+- `objectType` и `objectAttributes` — текущая редакторская модель.
+- `type`, `category`, `subcategory`, `seats`, `equipment`, `attributes` сохранены для чтения старых данных.
+- `edited=true` включает строку объекта в дерево. Импортированные записи с `false` остаются доступны поиску, подсказке и выбору.
 
-```java
-public enum SpaceType {
-    ROOM,
-    CORRIDOR,
-    STAIRS,
-    ELEVATOR,
-    ENTRANCE,
-    RESTROOM,
-    OTHER
-}
-```
+`withObjectDetails()` возвращает новую запись с изменёнными названием, описанием, типом и атрибутами. Геометрия и идентичность сохраняются.
 
-## Value Objects
+В Space нет AABB хитбокса. Мировые границы для picking кеширует `RoomPicker` в core, извлекая их из GLB.
 
-### BuildingId, FloorId, RoomId
+## Типы и атрибуты
 
-```java
-public record BuildingId(String value) {}
-public record FloorId(String value) {}     // e.g. "1", "2", "B1"
-public record RoomId(String value) {}      // e.g. "room_101"
-```
+`SpaceType` — прежний enum: ROOM, CORRIDOR, STAIRS, ELEVATOR, ENTRANCE, RESTROOM, OTHER.
 
-Rules:
-- IDs are stable — they never change when the displayed name changes
-- IDs use ASCII characters only
-- Format convention: `room_<number>`, `nav_floor_<n>_hall`, `nav_stairs_<letter>`
-- Node names in glTF must match `modelNodeName` in manifest exactly
+`ObjectType(id, name)` — расширяемый тип редактора: например «Аудитория», «Аудитория-амфитеатр», «WC». Для нового типа `ObjectType.named()` формирует ID через `ObjectCatalog.key()`. В отличие от ID помещений, ключи типов могут содержать кириллицу.
 
-### Point3, Bounds3
+`ObjectAttribute(name, kind, value)` поддерживает:
 
-```java
-public record Point3(float x, float y, float z) {}
+| Kind | Java-значение | Пример |
+|---|---|---|
+| INTEGER | Integer | Количество мест: 20 |
+| BOOLEAN | Boolean | Проектор: false |
+| ENUM | Непустая String | Кафедра: ЭВМ |
 
-public record Bounds3(Point3 min, Point3 max) {
-    Point3 center() { ... }
-    boolean contains(Point3 p) { ... }
-}
-```
+Отсутствующий атрибут отличается от нуля и `false`. Конструктор проверяет вид значения.
 
-## Navigation
+`ObjectCatalog.from(campus)` собирает используемые типы, имена свойств, их виды и варианты ENUM из присвоенных объектам значений. Отдельного хранилища справочника нет. Если больше ни один объект не использует тип или вариант, он исчезает из каталога. Несовместимые виды одного свойства в одном типе отклоняются.
 
-### NavigationNode
+`Space.objectGroup()` вычисляет подгруппу дерева: кафедра для аудитории/амфитеатра, пол для WC. Остальные типы не получают такую подгруппу.
 
-A point in the navigation graph, usually placed in corridors and transitions, not necessarily inside rooms.
+## Массовое редактирование
 
-```java
-public record NavigationNode(
-    String id,
-    FloorId floorId,
-    Point3 position
-) {}
-```
+`SpaceEdit(name, changeDescription, description, type, assigned, removedKeys)` — описание изменений без зависимости от UI.
 
-### NavigationEdge
+`applyTo(space)` сохраняет неотмеченные поля и индивидуальные атрибуты, удаляет только явно указанные свойства, затем добавляет назначенные. При смене типа прежние атрибуты не переносятся автоматически. Отдельный `changeDescription` позволяет отличить «не менять описание» от «очистить описание».
 
-Connection between two nodes.
+## Идентификаторы и координаты
 
-```java
-public record NavigationEdge(
-    String id,
-    NavigationNode from,
-    NavigationNode to,
-    EdgeType type,
-    boolean bidirectional
-) {}
+`BuildingId`, `FloorId`, `RoomId` — record-обёртки над непустой строкой. В текущих ассетах:
 
-public enum EdgeType {
-    DOOR,        // through a door
-    CORRIDOR,    // walking along a corridor
-    STAIRS,      // stairs between floors
-    ELEVATOR     // elevator between floors
-}
-```
+- здание: `main`;
+- этаж в манифесте: `2`, соответствующий контейнер GLB: `floor2`;
+- помещение: `main_room_210`, соответствующий хитбокс: `main_room_210_hitbox`.
 
-### NavigationGraph
+Идентификаторы помещений стабильны при переименовании. Формат — соглашение контента; конструкторы ID не реализуют полную проверку ASCII-шаблона.
 
-```java
-public record NavigationGraph(
-    List<NavigationNode> nodes,
-    List<NavigationEdge> edges
-) {
-    List<NavigationNode> adjacent(NavigationNode node) { ... }
-}
-```
+`Point3` и `Bounds3` — независимые от движка геометрические типы. Система координат контента: метры, Y вверх. Конвертация в Vector3 выполняется в core.
 
-### Route
+## Навигационная модель: подготовлено, но не подключено
 
-Result of pathfinding. Contains ordered list of nodes and total distance.
+`NavigationNode` содержит ID, FloorId и Point3. `NavigationEdge` связывает два узла, хранит ID, EdgeType и признак двунаправленности. `NavigationGraph` умеет выдавать соседей и строить таблицу смежности. `Route` содержит узлы и длину.
 
-```java
-public record Route(
-    List<NavigationNode> nodes,
-    float totalDistanceMeters
-) {}
-```
+Однако `Building` сейчас не содержит NavigationGraph; ManifestParser не связывает граф из JSON с доменом. `FindRouteUseCase` не выполняет A* и возвращает пустой результат. Эти типы — основа будущей функции, а не работающая навигация.
 
-## Repository Interface
-
-Defined in `application` layer, implemented in `core`:
-
-```java
-public interface CampusRepository {
-    Campus getCampus();
-
-    Optional<Space> findSpaceByNodeName(String modelNodeName);
-
-    Optional<Building> findBuilding(BuildingId id);
-
-    Optional<Floor> findFloor(FloorId id);
-
-    Optional<Space> findSpace(RoomId id);
-}
-```
-
-## Restrictions
-
-Domain layer must not contain:
-- libGDX imports (`com.badlogic.gdx.*`)
-- Android imports (`android.*`)
-- LWJGL imports (`org.lwjgl.*`)
-- Swing/AWT imports (`java.awt.*`, `javax.swing.*`)
-- File I/O
-- Logging frameworks
-
-Use cases in `application` follow the same restrictions.
+Порт доступа к Campus находится в [application/port/CampusRepository.java](application/src/main/java/org/rsreu/map/application/port/CampusRepository.java), его реализация — в core.

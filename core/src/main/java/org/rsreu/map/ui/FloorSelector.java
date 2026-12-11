@@ -14,7 +14,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Floor controls derive their labels from campus data and share the room selection state. */
+/** Подписи переключателей этажей берутся из данных кампуса; используется общее состояние выбора аудиторий. */
 public final class FloorSelector {
     private final Table table = new Table();
     private final UiTheme theme;

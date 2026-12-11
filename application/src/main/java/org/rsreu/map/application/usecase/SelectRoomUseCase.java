@@ -7,7 +7,7 @@ import org.rsreu.map.domain.model.RoomId;
 import java.util.Optional;
 
 /**
- * Use case for selecting a specific room.
+ * Сценарий выбора конкретной аудитории.
  */
 public class SelectRoomUseCase {
 
@@ -18,10 +18,10 @@ public class SelectRoomUseCase {
     }
 
     /**
-     * Selects a room by its ID.
+     * Выбирает аудиторию по её идентификатору.
      *
-     * @param roomId the room ID to select
-     * @return the selected space if found
+     * @param roomId идентификатор выбираемой аудитории
+     * @return выбранное помещение, если оно найдено
      */
     public Optional<Space> execute(RoomId roomId) {
         if (roomId == null) {

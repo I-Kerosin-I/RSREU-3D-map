@@ -1,6 +1,6 @@
 package org.rsreu.map.domain.campus;
 
-/** One assigned value. Absence is represented by omitting the attribute. */
+/** Одно назначенное значение. Отсутствие представляется пропуском атрибута. */
 public record ObjectAttribute(String name, Kind kind, Object value) {
 
     public static final String DEPARTMENT = "Кафедра";

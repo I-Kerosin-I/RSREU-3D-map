@@ -30,12 +30,12 @@ import org.rsreu.map.schedule.ScheduleOption;
 import java.util.List;
 
 /**
- * The right dock shows either the selected room's summary and classroom schedule,
- * or a group/lecturer schedule with classroom navigation. Lessons are grouped by day, each
- * lesson has an external time column and a colored type capsule, the
- * subject as the main text and the details (group, lecturer) as secondary
- * lines. Falls back to an error state and a browser link when the site is
- * unreachable or the room is not found.
+ * Правая панель показывает сведения и расписание выбранной аудитории либо
+ * расписание группы / преподавателя с переходом к аудиториям. Занятия сгруппированы
+ * по дням; у каждого время вынесено в отдельный столбец, вид обозначен цветной
+ * капсулой, дисциплина — основным текстом, а подробности (группа, преподаватель) —
+ * вторичными строками. При недоступности сайта или отсутствии аудитории показывает
+ * ошибку и ссылку для открытия в браузере.
  */
 public final class SchedulePanel {
 
@@ -71,7 +71,7 @@ public final class SchedulePanel {
     private long requestVersion;
     private Cell<Actor> collapseCell;
 
-    /** The room whose schedule was requested; guards stale async results. */
+    /** Аудитория, для которой запрошено расписание; защищает от устаревших асинхронных результатов. */
     private Space requestedRoom;
     private String lastUrl;
 
@@ -152,8 +152,8 @@ public final class SchedulePanel {
         lessonsScroll.setScrollingDisabled(true, false);
         lessonsScroll.setScrollbarsOnTop(false);
 
-        // The docked panel is opaque UI: presses on it must never drag the
-        // camera behind it.
+        // Закреплённая панель — непрозрачный интерфейс: нажатия на неё
+        // не должны перетаскивать камеру за ней.
         table.addListener(new ClickListener() {
             @Override
             public boolean touchDown(com.badlogic.gdx.scenes.scene2d.InputEvent event,
@@ -304,7 +304,7 @@ public final class SchedulePanel {
         });
     }
 
-    /** Places the panel collapse toggle into the header, right of the refresh action. */
+    /** Размещает кнопку сворачивания в заголовке справа от обновления. */
     public void setCollapseButton(Actor button) {
         if (collapseCell == null) {
             collapseCell = header.add(button).size(28f, 36f).fill().padLeft(UiTheme.SPACE_S);
@@ -331,7 +331,7 @@ public final class SchedulePanel {
             : Touchable.disabled);
     }
 
-    /** Tracks the room selection; group mode keeps its current schedule and scroll position. */
+    /** Отслеживает выбор аудитории; режим группы сохраняет текущее расписание и положение прокрутки. */
     public void showForRoom(Space space) {
         if (mode != Mode.CLASSROOM) {
             requestedRoom = space;
@@ -358,7 +358,7 @@ public final class SchedulePanel {
         fillInfoCard(space);
         setStatus("Загрузка…", UiTheme.TEXT_SECONDARY);
         service.fetchAsync(RsreuScheduleService.MAIN_BUILDING, roomNumberOf(space), result -> {
-            // Drop stale results: the user may have selected another room meanwhile.
+            // Отбрасываем устаревшие результаты: пользователь мог уже выбрать другую аудиторию.
             if (mode != Mode.CLASSROOM || requestVersion != version) {
                 return;
             }
@@ -366,13 +366,13 @@ public final class SchedulePanel {
         });
     }
 
-    /** Re-requests the schedule of the active classroom or group view. */
+    /** Повторно запрашивает расписание активного режима аудитории или группы. */
     public void refresh() {
         if (mode != Mode.CLASSROOM) loadCurrent();
         else loadRoom(requestedRoom);
     }
 
-    /** The room summary: description and the compact meta line. */
+    /** Сведения об аудитории: описание и компактная строка метаданных. */
     private void fillInfoCard(Space space) {
         if (space == null) {
             infoCard.setVisible(false);
@@ -444,14 +444,16 @@ public final class SchedulePanel {
         }
     }
 
-    /** «Понедельник · 16.11» — the site provides the weekday and the date,
-     *  sometimes both in one cell. */
+    /**
+     * «Понедельник · 16.11» — сайт предоставляет день недели и дату,
+     * иногда в одной ячейке.
+     */
     private static String dayTitle(ScheduleLesson lesson) {
         String weekday = lesson.weekday() == null ? "" : lesson.weekday().trim();
         String date = lesson.date() == null ? "" : lesson.date().trim();
         if (!date.isEmpty() && weekday.contains(date)) {
-            // The weekday cell carries the date itself: split them apart and
-            // rejoin in a consistent order.
+            // Ячейка дня недели содержит и дату: разделяем их
+            // и соединяем в едином порядке.
             String day = weekday.replace(date, " ").trim();
             return day.isEmpty() ? date : day + " · " + date;
         }
@@ -462,7 +464,7 @@ public final class SchedulePanel {
     }
 
     /**
-     * The time is outside the card, keeping the card's text column aligned and readable.
+     * Время вынесено за карточку, чтобы текстовый столбец оставался выровненным и читаемым.
      */
     private Table lessonRow(ScheduleLesson lesson) {
         Table row = new Table();
@@ -548,7 +550,7 @@ public final class SchedulePanel {
         }
     }
 
-    /** Color families match rasp.rsreu.ru; luminance is adapted to our dark panels. */
+    /** Цветовые группы соответствуют rasp.rsreu.ru; яркость адаптирована к нашим тёмным панелям. */
     private Table typeCapsule(String type) {
         String normalized = type.strip().toLowerCase(java.util.Locale.ROOT);
         Color background, foreground;
@@ -577,7 +579,7 @@ public final class SchedulePanel {
         return capsule;
     }
 
-    /** The room number as rasp.rsreu.ru knows it, e.g. "210" from "а.210". */
+    /** Номер аудитории в формате rasp.rsreu.ru, например "210" из "а.210". */
     private static String roomNumberOf(Space space) {
         String name = space.displayName().trim();
         if (name.startsWith("а.")) {

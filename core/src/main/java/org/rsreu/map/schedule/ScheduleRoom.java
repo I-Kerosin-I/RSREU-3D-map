@@ -2,7 +2,7 @@ package org.rsreu.map.schedule;
 
 import java.util.Locale;
 
-/** A site classroom reference. The building is part of its identity. */
+/** Ссылка на аудиторию сайта. Корпус — часть её идентификатора. */
 public record ScheduleRoom(String number, String building) {
     public ScheduleRoom {
         number = number == null ? "" : number.strip();

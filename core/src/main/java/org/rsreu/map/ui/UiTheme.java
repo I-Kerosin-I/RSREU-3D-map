@@ -25,35 +25,35 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Disposable;
 
 /**
- * Centralized UI design system: the palette, the typography scale, the spacing
- * and radius tokens, the generated Cyrillic-capable fonts (bundled PT Sans),
- * the shared drawables and the widget styles. Every widget takes its look from
- * here, so the visual design can change without touching UI logic.
+ * Единая система оформления интерфейса: палитра, шкала типографики, отступы,
+ * радиусы, генерируемые шрифты с кириллицей (встроенный PT Sans), общие изображения
+ * и стили виджетов. Все виджеты получают оформление отсюда, поэтому визуальный
+ * дизайн можно менять, не затрагивая логику интерфейса.
  * <p>
- * The look follows a "technical minimalism" direction: a calm dark neutral
- * base, one cold blue accent reserved for interactive and selected states,
- * flat surfaces separated by hairline borders instead of shadows.
+ * Оформление следует «техническому минимализму»: спокойная тёмная нейтральная
+ * основа, один холодный синий акцент для интерактивных и выбранных состояний,
+ * плоские поверхности, разделённые тонкими границами вместо теней.
  */
 public final class UiTheme implements Disposable {
 
-    // === Palette. ===
-    /** The 3D viewport backdrop; also the base of tooltips. */
+    // === Палитра. ===
+    /** Фон области 3D-сцены; также основа всплывающих подсказок. */
     public static final Color APP_BG = new Color(0x171B24FF);
-    /** Chrome strips, docked panels and popups. */
+    /** Полосы интерфейса, закреплённые панели и всплывающие элементы. */
     public static final Color PANEL_BG = new Color(0x202633FF);
-    /** Nested surfaces: fields, buttons, cards. */
+    /** Вложенные поверхности: поля, кнопки, карточки. */
     public static final Color SURFACE = new Color(0x282F3DFF);
-    /** Hover highlight of interactive elements. */
+    /** Подсветка интерактивных элементов при наведении. */
     public static final Color SURFACE_HOVER = new Color(0x303949FF);
-    /** Hairline borders and separators. */
+    /** Тонкие границы и разделители. */
     public static final Color BORDER = new Color(0x343D4DFF);
     public static final Color TEXT = new Color(0xE2E8F0FF);
     public static final Color TEXT_SECONDARY = new Color(0x929DB0FF);
     public static final Color TEXT_DISABLED = new Color(0x667286FF);
-    /** The single accent: interactivity, selection, focus. Not decoration. */
+    /** Единый акцент для взаимодействия, выбора и фокуса; не для украшения. */
     public static final Color ACCENT = new Color(0x4EA1FFFF);
     public static final Color ACCENT_HOVER = new Color(0x69B0FFFF);
-    /** Background of selected rows: a muted accent wash, not a bright fill. */
+    /** Фон выбранных строк: приглушённый акцент вместо яркой заливки. */
     public static final Color SELECTED_BG = new Color(0x2D435EFF);
     public static final Color SUCCESS = new Color(0x65C59BFF);
     public static final Color WARNING = new Color(0xE5B567FF);
@@ -61,38 +61,38 @@ public final class UiTheme implements Disposable {
     private static final Color SCROLL_KNOB = new Color(0x46536BFF);
     private static final Color TOOLTIP_BG = new Color(0x1A2029F2);
 
-    // === Spacing tokens (px): 4 minimal, 8 tightly related, 12 compact inner,
-    // 16 main inner, 24 between sections. ===
+    // === Значения отступов (пиксели): 4 — минимальный, 8 — для тесно связанных элементов,
+    // 12 — компактный внутренний, 16 — основной внутренний, 24 — между разделами. ===
     public static final float SPACE_XS = 4f;
     public static final float SPACE_S = 8f;
     public static final float SPACE_M = 12f;
     public static final float SPACE_L = 16f;
     public static final float SPACE_XL = 24f;
 
-    // === Corner radius tokens: 4 small controls, 6 buttons and fields,
-    // 8 cards and panels. ===
+    // === Значения радиусов углов: 4 — мелкие элементы, 6 — кнопки и поля,
+    // 8 — карточки и панели. ===
     public static final int RADIUS_S = 4;
     public static final int RADIUS_M = 6;
     public static final int RADIUS_L = 8;
 
-    /** Common height of single-row controls: fields and buttons. */
+    /** Общая высота однострочных элементов управления: полей и кнопок. */
     public static final float CONTROL_H = 32f;
 
-    /** Preset equipment entries offered by the room editor as checkboxes. */
+    /** Готовые варианты оборудования, предлагаемые редактором аудиторий в виде флажков. */
     public static final java.util.List<String> EQUIPMENT_PRESETS =
         java.util.List.of("Компьютеры", "Проектор", "Интерактивная доска", "Лабораторные стенды");
 
-    /** Default ASCII charset of FreeTypeFontGenerator plus Russian glyphs and marks. */
+    /** Стандартный набор ASCII из FreeTypeFontGenerator с русскими символами и знаками. */
     private static final String CHARACTERS = FreeTypeFontGenerator.DEFAULT_CHARS
         + "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
         + "абвгдеёжзийклмнопрстуфхцчшщъыьэюя«»—–…№✓‹›·×";
 
     private final Skin skin;
-    private final BitmapFont titleFont;      // 16 bold: window / panel headers
-    private final BitmapFont headingFont;    // 14 bold: section captions, tree categories
-    private final BitmapFont defaultFont;    // 14 regular: primary text
-    private final BitmapFont secondaryFont;  // 13 regular: secondary information
-    private final BitmapFont smallFont;      // 12 regular: captions, status, hints
+    private final BitmapFont titleFont;      // 16, жирный: заголовки окон / панелей
+    private final BitmapFont headingFont;    // 14, жирный: заголовки разделов, категории дерева
+    private final BitmapFont defaultFont;    // 14, обычный: основной текст
+    private final BitmapFont secondaryFont;  // 13, обычный: вторичные сведения
+    private final BitmapFont smallFont;      // 12, обычный: подписи, состояние, подсказки
 
     private final Drawable tooltipBackground;
     private final Drawable popupBackground;
@@ -142,8 +142,8 @@ public final class UiTheme implements Disposable {
         fieldBackgroundFocused = roundedBordered(SURFACE_HOVER, ACCENT, RADIUS_M);
         skin.add("field_bg_focused", fieldBackgroundFocused);
 
-        // The chrome strips: opaque dark, square, with a hairline on the side
-        // facing the 3D work area.
+        // Полосы интерфейса: непрозрачные тёмные, с прямыми углами и тонкой границей
+        // со стороны рабочей области 3D-сцены.
         panelBackground = flat(PANEL_BG);
         menuBarBackground = edgePanel(PANEL_BG, false, false, false, true);
         statusBarBackground = edgePanel(PANEL_BG, false, false, true, false);
@@ -157,67 +157,67 @@ public final class UiTheme implements Disposable {
         return skin;
     }
 
-    /** Plain opaque panel fill, no border. */
+    /** Простая непрозрачная заливка панели без границы. */
     public Drawable panelBackground() {
         return panelBackground;
     }
 
-    /** Menu bar strip: panel fill with a hairline at its bottom edge. */
+    /** Полоса меню: заливка панели с тонкой нижней границей. */
     public Drawable menuBarBackground() {
         return menuBarBackground;
     }
 
-    /** Status bar strip: panel fill with a hairline at its top edge. */
+    /** Полоса состояния: заливка панели с тонкой верхней границей. */
     public Drawable statusBarBackground() {
         return statusBarBackground;
     }
 
-    /** Left docked panel: panel fill with a hairline at its right edge. */
+    /** Левая закреплённая панель: заливка с тонкой правой границей. */
     public Drawable leftPanelBackground() {
         return leftPanelBackground;
     }
 
-    /** Right docked panel: panel fill with a hairline at its left edge. */
+    /** Правая закреплённая панель: заливка с тонкой левой границей. */
     public Drawable rightPanelBackground() {
         return rightPanelBackground;
     }
 
-    /** Background of the context menu and the dropdown lists. */
+    /** Фон контекстного меню и выпадающих списков. */
     public Drawable popupBackground() {
         return popupBackground;
     }
 
-    /** Rounded bordered background of the hover tooltip. */
+    /** Скруглённый фон с рамкой для подсказки при наведении. */
     public Drawable tooltipBackground() {
         return tooltipBackground;
     }
 
-    /** Rounded surface of a compact information card (schedule lessons etc.). */
+    /** Скруглённая поверхность компактной информационной карточки (занятия расписания и т. п.). */
     public Drawable cardBackground() {
         return cardBackground;
     }
 
-    /** Cached capsule surfaces, owned and disposed with the rest of the skin. */
+    /** Кешированные поверхности капсул; принадлежат набору оформления и освобождаются вместе с ним. */
     public Drawable capsuleBackground(Color color) {
         return capsuleBackgrounds.computeIfAbsent(color.toIntBits(), key -> rounded(color, 10));
     }
 
-    /** Transparent idle state with the same metrics as hover and selection. */
+    /** Прозрачное исходное состояние с теми же размерами, что при наведении и выборе. */
     public Drawable rowIdle() {
         return rowIdle;
     }
 
-    /** Rounded hover highlight of a tree / list row. */
+    /** Скруглённая подсветка строки дерева / списка при наведении. */
     public Drawable rowHover() {
         return rowHover;
     }
 
-    /** Rounded highlight of the selected row. */
+    /** Скруглённая подсветка выбранной строки. */
     public Drawable rowSelected() {
         return rowSelected;
     }
 
-    /** Bordered rounded field background; the focused variant carries the accent outline. */
+    /** Скруглённый фон поля с рамкой; вариант с фокусом имеет акцентный контур. */
     public Drawable fieldBackground() {
         return fieldBackground;
     }
@@ -226,17 +226,19 @@ public final class UiTheme implements Disposable {
         return fieldBackgroundFocused;
     }
 
-    /** A plain 1x1 drawable tinted with the given color. */
+    /** Простое изображение 1×1, окрашенное указанным цветом. */
     public Drawable flat(Color color) {
         Texture white = skin.get("white", Texture.class);
         return new TextureRegionDrawable(new TextureRegion(white)).tint(color);
     }
 
-    /** A flat square tint whose padding inflates the highlight box past the
-     *  text: the classic look of a menu bar item. The padding lives inside the
-     *  drawable, so adjacent items' highlights sit flush against each other.
-     *  The patch must carry the padding before the drawable copies it: the
-     *  drawable's own padding fields are never re-read from the patch. */
+    /**
+     * Плоская прямоугольная заливка, отступы которой расширяют область подсветки
+     * за пределы текста: стандартный вид пункта строки меню. Отступы находятся
+     * внутри изображения, поэтому подсветки соседних пунктов примыкают друг к другу.
+     * Отступы нужно задать в NinePatch до копирования в изображение:
+     * его собственные поля отступов повторно не читаются из NinePatch.
+     */
     private Drawable flatPadded(Color color, float padX, float padY) {
         Pixmap pixmap = makeFlatPixmap(color);
         Texture texture = new Texture(pixmap);
@@ -248,22 +250,22 @@ public final class UiTheme implements Disposable {
     }
 
     private void addStyles() {
-        // Label levels: title 16 bold → heading 14 bold → default 14 →
-        // secondary 13 → small 12.
+        // Уровни текста: заголовок 16 жирный → подзаголовок 14 жирный → основной 14 →
+        // вторичный 13 → мелкий 12.
         skin.add("default", new Label.LabelStyle(defaultFont, TEXT));
         skin.add("title", new Label.LabelStyle(titleFont, TEXT));
         skin.add("heading", new Label.LabelStyle(headingFont, TEXT));
         skin.add("secondary", new Label.LabelStyle(secondaryFont, TEXT_SECONDARY));
-        // Tree subcategories: the secondary size, but the full text color.
+        // Подкатегории дерева: вторичный размер, но основной цвет текста.
         skin.add("tree-sub", new Label.LabelStyle(secondaryFont, TEXT));
         skin.add("hint", new Label.LabelStyle(smallFont, TEXT_SECONDARY));
         skin.add("caption", new Label.LabelStyle(smallFont, TEXT_DISABLED));
         skin.add("accent", new Label.LabelStyle(defaultFont, ACCENT));
         skin.add("error", new Label.LabelStyle(smallFont, ERROR));
 
-        // Text fields: bordered rounded surface; the focus state swaps the
-        // outline to the accent color. The transparent padded variant backs
-        // the search field, whose outline lives on the surrounding composite.
+        // Поля ввода: скруглённая поверхность с рамкой; при фокусе контур становится
+        // акцентным. Прозрачный вариант с отступами используется полем поиска,
+        // рамка которого принадлежит окружающему составному элементу.
         TextField.TextFieldStyle field = new TextField.TextFieldStyle();
         field.font = defaultFont;
         field.fontColor = TEXT;
@@ -281,10 +283,10 @@ public final class UiTheme implements Disposable {
         bare.focusedBackground = bare.background;
         skin.add("bare", bare);
 
-        // Command buttons: bordered surface, hover lightens, press darkens into
-        // the selected wash. checked stays null: Button toggles its checked
-        // flag on every click, and a checked drawable would make command
-        // buttons stick in the highlight until clicked twice.
+        // Кнопки команд: поверхность с рамкой; наведение осветляет, нажатие затемняет
+        // до фона выбора. checked остаётся null: Button переключает этот флаг
+        // при каждом щелчке, и изображение выбранного состояния оставляло бы
+        // кнопку подсвеченной до повторного щелчка.
         TextButton.TextButtonStyle button = new TextButton.TextButtonStyle();
         button.font = defaultFont;
         button.fontColor = TEXT;
@@ -293,7 +295,7 @@ public final class UiTheme implements Disposable {
         button.down = roundedPadded(SELECTED_BG, RADIUS_M, SPACE_M, SPACE_S);
         skin.add("default", button);
 
-        // Primary action of a dialog (e.g. «Сохранить»): the accent fill.
+        // Основное действие диалога (например, «Сохранить»): акцентная заливка.
         TextButton.TextButtonStyle primary = new TextButton.TextButtonStyle();
         primary.font = defaultFont;
         primary.fontColor = TEXT;
@@ -302,7 +304,7 @@ public final class UiTheme implements Disposable {
         primary.down = roundedPadded(SELECTED_BG, RADIUS_M, SPACE_M, SPACE_S);
         skin.add("primary", primary);
 
-        // Compact in-panel action («Обновить», «+ атрибут»): small text, low key.
+        // Компактное действие внутри панели («Обновить», «+ атрибут»): мелкий, сдержанный текст.
         TextButton.TextButtonStyle compact = new TextButton.TextButtonStyle();
         compact.font = smallFont;
         compact.fontColor = TEXT_SECONDARY;
@@ -311,7 +313,7 @@ public final class UiTheme implements Disposable {
         compact.down = roundedPadded(SELECTED_BG, RADIUS_S, SPACE_S, SPACE_XS);
         skin.add("compact", compact);
 
-        // Quiet footer link («В браузере»): transparent until hovered.
+        // Сдержанная ссылка внизу («В браузере»): прозрачна до наведения.
         TextButton.TextButtonStyle link = new TextButton.TextButtonStyle();
         link.font = smallFont;
         link.fontColor = TEXT_SECONDARY;
@@ -320,11 +322,11 @@ public final class UiTheme implements Disposable {
         link.down = flatPadded(SELECTED_BG, SPACE_S, SPACE_XS);
         skin.add("link", link);
 
-        // Top-bar controls and popup rows: plain text with a flat neutral
-        // highlight that extends past the text by a fixed padding. Every state
-        // carries the same padding, so the metrics never change on hover, and
-        // adjacent highlights sit flush against each other — the classic menu
-        // bar look.
+        // Элементы верхней панели и строки всплывающего меню: простой текст с плоской
+        // нейтральной подсветкой, выходящей за текст на фиксированный отступ.
+        // Все состояния имеют одинаковые отступы, поэтому размеры не меняются
+        // при наведении, а соседние подсветки примыкают друг к другу,
+        // создавая стандартный вид строки меню.
         int menuPadX = 10;
         int menuPadY = 4;
         Drawable menuUp = flatPadded(new Color(0, 0, 0, 0), menuPadX, menuPadY);
@@ -354,8 +356,8 @@ public final class UiTheme implements Disposable {
         checkBox.checkboxOn = checkBoxPixmap(true);
         skin.add("default", checkBox);
 
-        // The scroll style is shared: panes and the select box dropdown use it.
-        // Only a quiet knob is drawn; no track, no arrows.
+        // Общий стиль прокрутки для панелей и выпадающего списка выбора.
+        // Рисуется только сдержанный ползунок, без дорожки и стрелок.
         ScrollPane.ScrollPaneStyle scroll = new ScrollPane.ScrollPaneStyle();
         scroll.vScrollKnob = flatMinSize(SCROLL_KNOB, 6);
         scroll.hScrollKnob = flatMinSize(SCROLL_KNOB, 6);
@@ -380,26 +382,26 @@ public final class UiTheme implements Disposable {
         window.titleFont = titleFont;
         window.titleFontColor = TEXT;
         NinePatch windowPatch = roundedBordered(PANEL_BG, BORDER, RADIUS_L).getPatch();
-        // The title sits in the top padding band of the window background.
+        // Заголовок находится в полосе верхнего отступа фона окна.
         windowPatch.setPadding(SPACE_L, SPACE_L, 32, SPACE_L);
         window.background = new NinePatchDrawable(windowPatch);
         skin.add("default", window);
 
         Tree.TreeStyle tree = new Tree.TreeStyle();
-        // Collapsed / expanded subtrees show a small chevron instead of the
-        // plus / minus squares.
+        // Свёрнутые / развёрнутые поддеревья обозначаются маленькой стрелкой
+        // вместо квадратов с плюсом / минусом.
         tree.plus = arrowChevron(false);
         tree.minus = arrowChevron(true);
-        // Row highlighting is done by the per-row chips; the full-width
-        // selection bar stays off.
+        // Строки подсвечиваются собственными плашками; полоса выбора
+        // на всю ширину отключена.
         tree.selection = null;
         skin.add("tree", tree);
     }
 
     /**
-     * Generates a bitmap font from one of the bundled TTF files. The character
-     * set must be given explicitly: FreeTypeFontGenerator rasterizes ASCII only
-     * by default, which would silently drop every Cyrillic letter.
+     * Генерирует растровый шрифт из встроенного TTF-файла. Набор символов нужно
+     * задавать явно: FreeTypeFontGenerator по умолчанию растеризует только ASCII,
+     * что незаметно исключило бы все кириллические буквы.
      */
     private static BitmapFont createFont(String path, int size) {
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(path));
@@ -422,16 +424,16 @@ public final class UiTheme implements Disposable {
     }
 
     /**
-     * Rounded surfaces share one coverage rasterizer. Each texel averages an
-     * 8×8 sample grid over the exact circular corner, including its alpha;
-     * linear filtering then preserves the smooth edge when the patch is drawn.
-     * The nine patch stretches only the straight middle, never the corners.
+     * Скруглённые поверхности используют единый растеризатор покрытия. Каждый тексель
+     * усредняет сетку 8×8 выборок по точному круглому углу, включая альфу;
+     * линейная фильтрация сохраняет гладкий край при отрисовке NinePatch.
+     * NinePatch растягивает только прямую середину, но не углы.
      */
     private NinePatchDrawable rounded(Color color, int radius) {
         return roundedSurface(color, null, radius);
     }
 
-    /** A rounded surface with a 1px outline: fields, popups, the window. */
+    /** Скруглённая поверхность с контуром 1 пиксель: поля, всплывающие элементы, окно. */
     private NinePatchDrawable roundedBordered(Color fill, Color border, int radius) {
         return roundedSurface(fill, border, radius);
     }
@@ -467,8 +469,8 @@ public final class UiTheme implements Disposable {
                         if (roundedEdgeDistance(px, py, size, size, radius) > 0f) {
                             continue;
                         }
-                        // The inner curve follows the border inset, including
-                        // the matching smaller radius at each corner.
+                        // Внутренняя кривая учитывает отступ рамки и соответствующий
+                        // уменьшенный радиус каждого угла.
                         if (border != null && roundedEdgeDistance(px - borderWidth, py - borderWidth,
                             size - 2f * borderWidth, size - 2f * borderWidth,
                             Math.max(radius - borderWidth, 0f)) > 0f) {
@@ -484,8 +486,8 @@ public final class UiTheme implements Disposable {
                 if (alpha == 0f) {
                     continue;
                 }
-                // Coverage is averaged in premultiplied space, then stored as
-                // straight alpha for Scene2D's standard blending.
+                // Покрытие усредняется с предумноженной альфой, затем сохраняется
+                // с обычной альфой для стандартного смешивания Scene2D.
                 float r = fill.r * fillAlpha + (border == null ? 0f : border.r * borderAlpha);
                 float g = fill.g * fillAlpha + (border == null ? 0f : border.g * borderAlpha);
                 float b = fill.b * fillAlpha + (border == null ? 0f : border.b * borderAlpha);
@@ -496,7 +498,7 @@ public final class UiTheme implements Disposable {
         return pixmap;
     }
 
-    /** A rounded background whose nine patch padding insets the content. */
+    /** Скруглённый фон, отступы NinePatch которого сдвигают содержимое внутрь. */
     private NinePatchDrawable roundedPadded(Color color, int radius, float padX, float padY) {
         NinePatch patch = rounded(color, radius).getPatch();
         patch.setPadding(padX, padX, padY, padY);
@@ -510,9 +512,9 @@ public final class UiTheme implements Disposable {
     }
 
     /**
-     * Opaque panel fill with a hairline drawn along one side. The line lives
-     * in the outermost pixel column / row, so the nine patch keeps it exactly
-     * one pixel wide at any widget size.
+     * Непрозрачная заливка панели с тонкой границей вдоль одной стороны.
+     * Линия находится в крайнем столбце / строке пикселей, поэтому NinePatch
+     * сохраняет толщину ровно один пиксель при любом размере виджета.
      */
     private NinePatchDrawable edgePanel(Color fill, boolean left, boolean right, boolean top, boolean bottom) {
         int size = 8;
@@ -533,7 +535,7 @@ public final class UiTheme implements Disposable {
         return new NinePatchDrawable(new NinePatch(texture, 2, 2, 2, 2));
     }
 
-    /** A flat tint with an explicit minimum size: the scroll knob width. */
+    /** Плоская заливка с явным минимальным размером: шириной ползунка прокрутки. */
     private Drawable flatMinSize(Color color, float min) {
         Pixmap pixmap = new Pixmap(Math.round(min), Math.round(min), Pixmap.Format.RGBA8888);
         pixmap.setBlending(Pixmap.Blending.None);
@@ -549,9 +551,9 @@ public final class UiTheme implements Disposable {
     }
 
     /**
-     * Small triangular expansion marker of the category tree: pointing right
-     * while the subtree is collapsed and down once it is expanded. Drawn
-     * supersampled for a smooth stroke.
+     * Маленький треугольный маркер раскрытия дерева категорий: направлен вправо
+     * при свёрнутом поддереве и вниз при развёрнутом. Рисуется с избыточной
+     * дискретизацией для сглаживания штриха.
      */
     private Drawable arrowChevron(boolean expanded) {
         int scale = 4;
@@ -559,7 +561,7 @@ public final class UiTheme implements Disposable {
         Pixmap pixmap = new Pixmap(size * scale, size * scale, Pixmap.Format.RGBA8888);
         pixmap.setBlending(Pixmap.Blending.None);
         pixmap.setColor(TEXT_SECONDARY);
-        // Two straight strokes meeting at the middle: ">" collapsed, "v" expanded.
+        // Два прямых штриха сходятся посередине: ">" — свёрнуто, "v" — развёрнуто.
         float x1 = expanded ? 2.5f : 3.5f, y1 = 2.5f;
         float x2 = expanded ? 5f : 7.5f, y2 = 5f;
         float x3 = expanded ? 7.5f : 3.5f, y3 = expanded ? 2.5f : 7.5f;
@@ -575,8 +577,9 @@ public final class UiTheme implements Disposable {
         return drawable;
     }
 
-    /** Antialiased chevron of the panel collapse buttons, drawn independently
-     *  of the UI font. */
+    /**
+     * Сглаженная стрелка кнопок сворачивания панели, рисуемая независимо от шрифта интерфейса.
+     */
     private Drawable panelChevron(boolean pointsRight) {
         int scale = 4;
         Pixmap pixmap = new Pixmap(12 * scale, 12 * scale, Pixmap.Format.RGBA8888);
@@ -603,7 +606,7 @@ public final class UiTheme implements Disposable {
         return drawable;
     }
 
-    /** Small magnifier of the search field: a ring plus a diagonal handle. */
+    /** Маленькая лупа поля поиска: кольцо с диагональной ручкой. */
     private Drawable searchIcon() {
         int scale = 4;
         int size = 14;
@@ -635,7 +638,7 @@ public final class UiTheme implements Disposable {
         return drawable;
     }
 
-    /** Draws a straight stroke by walking the pixels near the segment. */
+    /** Рисует прямой штрих, обходя пиксели рядом с отрезком. */
     private static void stroke(Pixmap pixmap, int scale, float x1, float y1, float x2, float y2, float width) {
         for (int y = 0; y < pixmap.getHeight(); y++) {
             for (int x = 0; x < pixmap.getWidth(); x++) {
@@ -648,7 +651,7 @@ public final class UiTheme implements Disposable {
         }
     }
 
-    /** Distance from a point to the segment (x1,y1)-(x2,y2). */
+    /** Расстояние от точки до отрезка (x1,y1)–(x2,y2). */
     private static float strokeDistance(float px, float py, float x1, float y1, float x2, float y2) {
         float dx = x2 - x1, dy = y2 - y1;
         float lengthSq = dx * dx + dy * dy;
@@ -659,7 +662,7 @@ public final class UiTheme implements Disposable {
         return (float) Math.sqrt((px - nearX) * (px - nearX) + (py - nearY) * (py - nearY));
     }
 
-    /** Square checkbox drawable; the checked variant carries a white tick. */
+    /** Квадратное изображение флажка; выбранный вариант содержит белую галочку. */
     private Drawable checkBoxPixmap(boolean checked) {
         int scale = 4;
         int size = 16;
@@ -680,7 +683,7 @@ public final class UiTheme implements Disposable {
         return drawable;
     }
 
-    /** Signed distance to an exact rounded rectangle: negative inside. */
+    /** Знаковое расстояние до точного скруглённого прямоугольника: отрицательное внутри. */
     private static float roundedEdgeDistance(float px, float py, float width, float height, float radius) {
         float qx = Math.abs(px - width / 2f) - (width / 2f - radius);
         float qy = Math.abs(py - height / 2f) - (height / 2f - radius);
@@ -691,7 +694,7 @@ public final class UiTheme implements Disposable {
 
     @Override
     public void dispose() {
-        // Disposes the skin and every font / texture registered in it.
+        // Освобождает набор оформления и все зарегистрированные в нём шрифты / текстуры.
         skin.dispose();
     }
 }

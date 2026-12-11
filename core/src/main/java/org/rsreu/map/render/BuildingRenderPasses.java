@@ -20,10 +20,10 @@ import com.badlogic.gdx.utils.ObjectMap;
 import com.badlogic.gdx.utils.Pool;
 
 /**
- * Stable part groups for floors, shell and room-overlay rendering. Membership
- * follows node parts rather than their changing animated/original materials.
- * Each floor owns its nearest-surface depth pass so one translucent floor does
- * not become an opaque depth occluder for the other translucent floors.
+ * Постоянные группы частей для отрисовки этажей, оболочки и наложений аудиторий.
+ * Принадлежность определяется частями узлов, а не сменяющимися анимированными / исходными материалами.
+ * У каждого этажа свой проход глубины ближайшей поверхности, чтобы полупрозрачный
+ * этаж не перекрывал другие полупрозрачные этажи как непрозрачный объект в буфере глубины.
  */
 public final class BuildingRenderPasses {
 
@@ -44,7 +44,7 @@ public final class BuildingRenderPasses {
             this.part = part;
         }
 
-        /** Matching PBR vertex paths avoid depth differences at GL_EQUAL. */
+        /** Одинаковые PBR-преобразования вершин исключают расхождения глубины при GL_EQUAL. */
         Material surfaceMaterial(boolean depthOnly) {
             Material source = part.material;
             if (source != sourceMaterial || source.getMask() != sourceMask) {
@@ -60,7 +60,7 @@ public final class BuildingRenderPasses {
                 colorMaterial.set(new DepthTestAttribute(GL20.GL_EQUAL, false));
             }
             Material material = depthOnly ? depthMaterial : colorMaterial;
-            // Colors change in place; keep cached pass copies in sync.
+            // Цвета меняются на месте; синхронизируем кешированные копии для проходов.
             for (Attribute attribute : source) {
                 if (attribute instanceof ColorAttribute color) {
                     ((ColorAttribute) material.get(attribute.type)).color.set(color.color);
@@ -72,7 +72,7 @@ public final class BuildingRenderPasses {
         }
     }
 
-    /** One floor container, including any separately modelled walls and slab. */
+    /** Один контейнер этажа, включая отдельно смоделированные стены и плиту перекрытия. */
     public final class FloorPasses {
         private final String name;
         private final int index;
@@ -160,7 +160,7 @@ public final class BuildingRenderPasses {
         this.instance = instance;
     }
 
-    /** Ownership comes from the floor unit, not from a descendant mesh's name. */
+    /** Принадлежность определяется группой этажа, а не именем дочерней сетки. */
     void add(Node node, NodePart part, String unitName, boolean shell, boolean hitbox) {
         Part binding = new Part(node, part);
         if (hitbox) {
@@ -183,7 +183,7 @@ public final class BuildingRenderPasses {
         return floorsByName.get(name);
     }
 
-    /** Current translucent groups, sorted along the camera view, far to near. */
+    /** Текущие полупрозрачные группы, упорядоченные вдоль взгляда камеры от дальних к ближним. */
     public Array<FloorPasses> translucentFloors(Camera camera) {
         translucentFloors.clear();
         for (FloorPasses floor : floors) {

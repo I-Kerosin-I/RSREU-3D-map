@@ -3,7 +3,7 @@ package org.rsreu.map.domain.geometry;
 import java.util.Objects;
 
 /**
- * Represents an axis-aligned bounding box in 3D space.
+ * Представляет ограничивающий параллелепипед, выровненный по осям в 3D-пространстве.
  */
 public record Bounds3(Point3 min, Point3 max) {
 
@@ -13,7 +13,7 @@ public record Bounds3(Point3 min, Point3 max) {
     }
 
     /**
-     * Returns the center point of the bounding box.
+     * Возвращает центральную точку ограничивающего параллелепипеда.
      */
     public Point3 center() {
         return new Point3(
@@ -24,7 +24,7 @@ public record Bounds3(Point3 min, Point3 max) {
     }
 
     /**
-     * Checks if this bounding box contains a point.
+     * Проверяет, содержит ли ограничивающий параллелепипед точку.
      */
     public boolean contains(Point3 p) {
         return p.x() >= min.x() && p.x() <= max.x()
@@ -33,7 +33,7 @@ public record Bounds3(Point3 min, Point3 max) {
     }
 
     /**
-     * Checks if this bounding box intersects another bounding box.
+     * Проверяет пересечение с другим ограничивающим параллелепипедом.
      */
     public boolean intersects(Bounds3 other) {
         return min.x() <= other.max.x() && max.x() >= other.min.x()
@@ -42,21 +42,21 @@ public record Bounds3(Point3 min, Point3 max) {
     }
 
     /**
-     * Returns the width (X dimension) of the bounding box.
+     * Возвращает ширину ограничивающего параллелепипеда (измерение X).
      */
     public float width() {
         return max.x() - min.x();
     }
 
     /**
-     * Returns the height (Y dimension) of the bounding box.
+     * Возвращает высоту ограничивающего параллелепипеда (измерение Y).
      */
     public float height() {
         return max.y() - min.y();
     }
 
     /**
-     * Returns the depth (Z dimension) of the bounding box.
+     * Возвращает глубину ограничивающего параллелепипеда (измерение Z).
      */
     public float depth() {
         return max.z() - min.z();

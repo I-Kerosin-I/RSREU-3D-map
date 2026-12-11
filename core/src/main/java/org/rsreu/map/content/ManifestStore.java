@@ -20,7 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Owns the raw manifest and publishes a new campus only after a successful save. */
+/** Хранит исходный манифест и публикует новый кампус только после успешного сохранения. */
 public final class ManifestStore {
 
     private static final String MANIFEST_PATH = "assets/manifest.json";
@@ -61,7 +61,7 @@ public final class ManifestStore {
         return current == null ? ObjectCatalog.from(campus()) : current.catalog();
     }
 
-    /** Stages changes on a copy so a failed write cannot change the active campus. */
+    /** Подготавливает изменения на копии, чтобы ошибка записи не изменила активный кампус. */
     public String upsertAndSave(Space space, String floorId) throws IOException {
         if (!space.floorId().value().equals(floorId)) {
             throw new IllegalArgumentException("Этаж объекта не совпадает с выбранным этажом");
@@ -69,7 +69,7 @@ public final class ManifestStore {
         return upsertAndSaveAll(List.of(space));
     }
 
-    /** Validates and commits every edited object together, with one atomic file replacement. */
+    /** Проверяет и сохраняет все редактируемые объекты вместе, атомарно заменяя файл один раз. */
     public String upsertAndSaveAll(List<Space> spaces) throws IOException {
         if (spaces.isEmpty()) throw new IllegalArgumentException("Выберите объекты для сохранения");
         JsonValue staged = new JsonReader().parse(json(loadedRoot()));

@@ -12,29 +12,28 @@ import com.badlogic.gdx.utils.Array;
 import java.util.Comparator;
 
 /**
- * Orders body fills, wireframes and legacy shell/overlay materials by render
- * phase. Whole-mesh sorting cannot provide per-triangle shell self-occlusion;
- * {@link BuildingSceneManager} handles that with separate depth/color passes.
- * The material maps remain useful for grouping renderables without relying on
- * hashes of mutable color and opacity attributes.
+ * Упорядочивает заполнения, каркасы и прежние материалы оболочки / наложений
+ * по фазам отрисовки. Сортировка целых сеток не устраняет перекрытие треугольников
+ * оболочки друг другом; {@link BuildingSceneManager} решает это отдельными проходами глубины и цвета.
+ * Карты материалов позволяют группировать отрисовываемые объекты без зависимости
+ * от хешей изменяемых атрибутов цвета и непрозрачности.
  * <p>
- * The phase order:
+ * Порядок фаз:
  * <ol>
- *   <li>opaque fills (front to back, depth written);</li>
- *   <li>opaque wireframes (after their coplanar fills);</li>
- *   <li>blended body fills, then their wireframes (both back to front);</li>
- *   <li>blended outer-shell fills, then their wireframes (both back to front);</li>
- *   <li>the highlighted room hitbox — a depth-test-free x-ray marker.</li>
+ *   <li>непрозрачные заполнения (от ближних к дальним, с записью глубины);</li>
+ *   <li>непрозрачные каркасы (после компланарных им заполнений);</li>
+ *   <li>смешиваемые заполнения корпуса, затем их каркасы (от дальних к ближним);</li>
+ *   <li>смешиваемые заполнения внешней оболочки, затем её каркасы (от дальних к ближним);</li>
+ *   <li>хитбокс выделенной аудитории — сквозной маркер без проверки глубины.</li>
  * </ol>
  * <p>
- * A transparent interior wireframe is therefore composited before the shell
- * fill and is attenuated by it, while the shell's own accent lines remain on
- * top of its surface. This removes reliance on tied mesh centers or a large
- * polygon offset for the line-overlay order.
- * Membership in the shell and overlay layers is decided by material identity:
- * {@link RoomMaterialManager} registers every material it hands out for those
- * units in the maps returned by {@link #shellMaterials()} and
- * {@link #overlayMaterials()}.
+ * Прозрачный внутренний каркас накладывается перед заполнением оболочки
+ * и ослабляется им, а акцентные линии самой оболочки остаются поверх её поверхности.
+ * Так порядок наложения линий не зависит от совпадающих центров сеток
+ * или большого полигонального смещения.
+ * Принадлежность слоям оболочки и наложений определяется идентичностью материалов:
+ * {@link RoomMaterialManager} регистрирует каждый выданный им материал этих групп
+ * в картах, возвращаемых {@link #shellMaterials()} и {@link #overlayMaterials()}.
  */
 public final class BuildingRenderableSorter implements RenderableSorter, Comparator<Renderable> {
 
@@ -47,9 +46,9 @@ public final class BuildingRenderableSorter implements RenderableSorter, Compara
     private static final int HITBOX_OVERLAY = 6;
 
     /**
-     * Layer per working material, keyed by object identity. A {@code Material}'s
-     * own {@code equals} compares attribute values, which the material manager
-     * mutates every frame, so any hash-based set would be unreliable here.
+     * Слой для каждого рабочего материала; ключи сравниваются по идентичности объектов.
+     * Метод {@code equals} у {@code Material} сравнивает значения атрибутов, которые менеджер
+     * материалов меняет каждый кадр, поэтому множество на основе хешей здесь ненадёжно.
      */
     private final java.util.IdentityHashMap<Material, Integer> shellMaterials = new java.util.IdentityHashMap<>();
     private final java.util.IdentityHashMap<Material, Integer> overlayMaterials = new java.util.IdentityHashMap<>();
@@ -57,12 +56,12 @@ public final class BuildingRenderableSorter implements RenderableSorter, Compara
     private Camera camera;
     private final Vector3 tmpPosition = new Vector3();
 
-    /** Materials whose renderables belong to the outer shell (drawn last over the interior). */
+    /** Материалы объектов внешней оболочки (рисуются последними поверх внутренних частей). */
     public java.util.IdentityHashMap<Material, Integer> shellMaterials() {
         return shellMaterials;
     }
 
-    /** Materials whose renderables are x-ray overlays (drawn after everything else). */
+    /** Материалы сквозных наложений (рисуются после всего остального). */
     public java.util.IdentityHashMap<Material, Integer> overlayMaterials() {
         return overlayMaterials;
     }
@@ -81,11 +80,11 @@ public final class BuildingRenderableSorter implements RenderableSorter, Compara
             return Integer.compare(phaseA, phaseB);
         }
         if (phaseA == OPAQUE_FILL) {
-            // Opaque fills write depth, so front-to-back rejects hidden fragments.
+            // Непрозрачные заполнения записывают глубину, поэтому порядок от ближних к дальним отсекает скрытые фрагменты.
             return Float.compare(distance2(a), distance2(b));
         }
-        // Lines do not write depth, and transparent primitives must composite
-        // from far to near within one layer.
+        // Линии не записывают глубину, а прозрачные примитивы внутри слоя
+        // должны накладываться от дальних к ближним.
         return Float.compare(distance2(b), distance2(a));
     }
 
@@ -127,7 +126,7 @@ public final class BuildingRenderableSorter implements RenderableSorter, Compara
         return ((BlendingAttribute) material.get(BlendingAttribute.Type)).blended;
     }
 
-    /** Squared distance from the camera to the world position of the mesh part center. */
+    /** Квадрат расстояния от камеры до центра части сетки в мировых координатах. */
     private float distance2(Renderable renderable) {
         Vector3 center = renderable.meshPart.center;
         if (center.isZero()) {

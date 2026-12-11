@@ -21,41 +21,41 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * Application-level mediator between the UI and the map data / 3D scene.
+ * Посредник уровня приложения между интерфейсом и данными карты / 3D-сценой.
  * <p>
- * UI components issue commands ({@link #search}, {@link #selectObject},
- * {@link #selectCategory}, {@link #setEditMode}) and listen for state changes;
- * they never touch 3D nodes directly. Commands that must affect the 3D scene
- * are forwarded to {@link MapActions}, implemented by the game layer
- * (RoomHighlighter + camera).
+ * Компоненты интерфейса отправляют команды ({@link #search}, {@link #selectObject},
+ * {@link #selectCategory}, {@link #setEditMode}) и отслеживают изменения состояния;
+ * напрямую к 3D-узлам они не обращаются. Команды, влияющие на 3D-сцену,
+ * передаются в {@link MapActions}, реализованный игровым слоем
+ * (RoomHighlighter и камера).
  */
 public class MapController {
 
     /**
-     * 3D-side effects of application commands, implemented by the game.
+     * Воздействия команд приложения на 3D-сцену, реализуемые игрой.
      */
     public interface MapActions {
 
-        /** Locks the room's floor, highlights the room and flies the camera to it. */
+        /** Фиксирует этаж аудитории, выделяет её и перемещает к ней камеру. */
         void focusRoom(String hitboxNodeName);
 
-        /** Highlights every listed room over the dimmed building, across floors. */
+        /** Выделяет все перечисленные аудитории на фоне затемнённого здания, в том числе на разных этажах. */
         void focusCategory(List<String> hitboxNodeNames);
 
-        /** Updates an editing selection without moving the camera. */
+        /** Обновляет выбор в редакторе без перемещения камеры. */
         default void focusSelection(List<String> hitboxNodeNames) {
             focusCategory(hitboxNodeNames);
         }
 
-        /** Isolates a floor without selecting a room or moving the camera. */
+        /** Изолирует этаж без выбора аудитории и перемещения камеры. */
         default void focusFloor(String floorId) { }
 
-        /** Returns the scene to the normal state (no selection, no highlight). */
+        /** Возвращает сцену в обычное состояние (без выбора и подсветки). */
         void clearFocus();
     }
 
     /**
-     * Receives every new application state snapshot.
+     * Получает каждый новый снимок состояния приложения.
      */
     public interface StateListener {
 
@@ -83,7 +83,7 @@ public class MapController {
         this.actions = actions;
     }
 
-    /** Wires the source of the currently picked hitbox (RoomHighlighter getter). */
+    /** Подключает источник текущего выбранного хитбокса (метод получения из RoomHighlighter). */
     public void setHoveredHitboxSupplier(Supplier<String> supplier) {
         this.hoveredHitboxSupplier = supplier == null ? () -> null : supplier;
     }
@@ -98,18 +98,18 @@ public class MapController {
         return state;
     }
 
-    /** The hitbox node name under the cursor, or {@code null}. */
+    /** Имя узла хитбокса под курсором или {@code null}. */
     public String hoveredHitbox() {
         return hoveredHitboxSupplier.get();
     }
 
-    /** The space metadata of the hitbox under the cursor, if the manifest knows it. */
+    /** Метаданные помещения для хитбокса под курсором, если они есть в манифесте. */
     public Optional<Space> findSpaceByHitbox(String hitboxNodeName) {
         return campusRepository.findSpaceByNodeName(hitboxNodeName).or(() -> draftSpaces.values().stream()
             .filter(space -> space.modelNodeName().equals(hitboxNodeName)).findFirst());
     }
 
-    /** Finds a space by its stable room id. */
+    /** Находит помещение по его постоянному идентификатору. */
     public Optional<Space> findSpaceById(String roomId) {
         if (roomId == null || roomId.isBlank()) {
             return Optional.empty();
@@ -121,7 +121,7 @@ public class MapController {
         return state.selectedRoomIds().stream().map(this::findSpaceById).flatMap(Optional::stream).toList();
     }
 
-    /** A hitbox can be registered directly by selecting it in edit mode. */
+    /** Хитбокс можно зарегистрировать напрямую, выбрав его в режиме редактирования. */
     public void selectUnregisteredObject(String hitbox, String floorId, boolean additive) {
         if (!state.editMode() || hitbox == null || floorId == null || !hitbox.endsWith("_hitbox")) return;
         String id = hitbox.substring(0, hitbox.length() - "_hitbox".length());
@@ -131,7 +131,7 @@ public class MapController {
         selectObject(draft, additive);
     }
 
-    /** The current campus snapshot, used by the object browser. */
+    /** Текущий снимок кампуса для панели объектов. */
     public Campus campus() {
         return campusRepository.getCampus();
     }
@@ -160,16 +160,16 @@ public class MapController {
         return floors.size() == 1 ? floors.get(0) : null;
     }
 
-    /** A subgroup's stable key, independent of display spelling. */
+    /** Постоянный ключ подгруппы, не зависящий от написания отображаемого названия. */
     public static String objectGroupId(Space space) {
         String group = space.objectGroup();
         return group == null ? null : ObjectCatalog.key(group);
     }
 
     /**
-     * Runs a search by display name and description and publishes the results.
+     * Выполняет поиск по отображаемому названию и описанию, затем публикует результаты.
      *
-     * @param query search query, blank queries yield no results
+     * @param query поисковый запрос; пустой запрос не даёт результатов
      */
     public void search(String query) {
         searchQuery = query;
@@ -179,9 +179,9 @@ public class MapController {
     }
 
     /**
-     * Selects an object from the UI: publishes the selection and asks the 3D
-     * layer to lock its floor, highlight it and fly the camera to it.
-     * Re-selecting the already selected room re-runs the camera flight.
+     * Выбирает объект из интерфейса: публикует выбор и просит 3D-слой
+     * зафиксировать этаж, выделить объект и переместить к нему камеру.
+     * Повторный выбор уже выбранной аудитории снова запускает перемещение камеры.
      */
     public void selectObject(Space space) {
         selectObject(space, false);
@@ -205,8 +205,8 @@ public class MapController {
     }
 
     /**
-     * Highlights the rooms of an object type, optionally restricted to the
-     * normalized subgroup represented in the tree. Replaces any previous selection.
+     * Выделяет аудитории заданного типа объектов, при необходимости ограничивая выборку
+     * нормализованной подгруппой из дерева. Заменяет предыдущий выбор.
      */
     public void selectCategory(String typeId, String groupId) {
         List<String> hitboxes = groupHitboxes(typeId, groupId);
@@ -234,16 +234,16 @@ public class MapController {
             .filter(space -> groupId == null || Objects.equals(groupId, objectGroupId(space)))
             .sorted(Comparator.comparing(Space::displayName))
             .toList();
-        // Only groups with a tree row are selectable. Include matching imported
-        // rooms in the 3D visualization even though they have no rows of their own.
+        // Выбирать можно только группы со строкой в дереве. В 3D-визуализацию включаем
+        // и подходящие импортированные аудитории, у которых нет собственных строк.
         return spaces.stream().anyMatch(Space::edited)
             ? spaces.stream().map(Space::modelNodeName).toList() : List.of();
     }
 
     /**
-     * The 3D scene discarded the selection on its own (Escape, a click on empty
-     * space or on another room): the UI selection must follow. No-op when the UI
-     * has nothing selected.
+     * 3D-сцена самостоятельно сбросила выбор (Escape, щелчок по пустому месту
+     * или другой аудитории): выбор в интерфейсе должен измениться следом.
+     * Ничего не делает, если в интерфейсе ничего не выбрано.
      */
     public void sceneSelectionCleared() {
         if (state.selectedRoomId() == null && state.selectedCategoryId() == null && state.selectedFloorId() == null) {
@@ -254,8 +254,8 @@ public class MapController {
     }
 
     /**
-     * Clears the selection made through the UI. The 3D scene returns to the
-     * normal state; search results stay until the query changes.
+     * Сбрасывает выбор, сделанный через интерфейс. 3D-сцена возвращается
+     * в обычное состояние; результаты поиска сохраняются до изменения запроса.
      */
     public void clearSelection() {
         if (state.selectedRoomId() == null && state.selectedCategoryId() == null && state.selectedFloorId() == null) {
@@ -269,8 +269,8 @@ public class MapController {
     }
 
     /**
-     * Switches between the normal mode and the room editor mode. The edit mode
-     * enables selection-based editing and Ctrl multi-selection.
+     * Переключает обычный режим и редактор аудиторий. В режиме редактирования
+     * можно редактировать выбранные объекты и выбирать несколько объектов с Ctrl.
      */
     public void setEditMode(boolean editMode) {
         if (state.editMode() == editMode) {
@@ -299,8 +299,8 @@ public class MapController {
     }
 
     /**
-     * Publishes the committed campus and refreshes the active search and group
-     * highlight. Keeping a selected room by ID does not trigger a camera flight.
+     * Публикует сохранённый кампус, обновляет текущий поиск и подсветку группы.
+     * Сохранение выбора аудитории по идентификатору не запускает перемещение камеры.
      */
     public void replaceCampus(Campus campus) {
         campusRepository.replaceCampus(campus);

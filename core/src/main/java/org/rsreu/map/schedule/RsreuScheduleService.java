@@ -14,18 +14,18 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Fetches classroom, group and lecturer schedules and their directories from rasp.rsreu.ru.
+ * Загружает расписания аудиторий, групп и преподавателей и их справочники с rasp.rsreu.ru.
  * <p>
- * The site renders a week grid server-side for
- * {@code /schedule-frame/classroom?building=X&classroom=<value>}, where the
- * classroom is identified by the numeric {@code value} of its entry in the
- * autocomplete list embedded in the building page. The room number is resolved
- * against the option labels; sending the number itself matches by prefix and
- * can silently return a different room ("210" also matches "210 L" in the
- * other campus), so the numeric value is the only unambiguous handle.
+ * Сайт формирует недельную сетку на сервере по адресу
+ * {@code /schedule-frame/classroom?building=X&classroom=<value>}, где аудитория
+ * задаётся числовым {@code value} элемента списка автодополнения, встроенного
+ * в страницу корпуса. Номер аудитории сопоставляется с подписями элементов;
+ * передача самого номера ищет по префиксу и может незаметно вернуть другую
+ * аудиторию ("210" также совпадает с "210 L" в другом корпусе), поэтому
+ * только числовое значение однозначно задаёт аудиторию.
  * <p>
- * Fetches run on a daemon thread; results are delivered on the libGDX render
- * thread through {@link Gdx#app postRunnable}.
+ * Загрузка выполняется в фоновом потоке-демоне; результаты передаются в поток
+ * отрисовки libGDX через {@link Gdx#app postRunnable}.
  */
 public final class RsreuScheduleService implements ScheduleSource {
 
@@ -33,7 +33,7 @@ public final class RsreuScheduleService implements ScheduleSource {
     private static final String GROUP_URL = "https://rasp.rsreu.ru/schedule-frame/group";
     private static final String LECTURER_URL = "https://rasp.rsreu.ru/schedule-frame/lecturer";
     private static final int TIMEOUT_MS = 10000;
-    /** Building letter of the main campus on rasp.rsreu.ru. */
+    /** Буквенное обозначение главного корпуса на rasp.rsreu.ru. */
     public static final String MAIN_BUILDING = "C";
 
     private volatile List<ScheduleOption> groupOptions;
@@ -115,12 +115,12 @@ public final class RsreuScheduleService implements ScheduleSource {
     }
 
     /**
-     * Starts an asynchronous fetch of the classroom schedule and delivers the
-     * result on the render thread.
+     * Запускает асинхронную загрузку расписания аудитории и передаёт
+     * результат в потоке отрисовки.
      *
-     * @param building   the site building letter ("C" for the main campus)
-     * @param roomNumber the room number as it appears on the site ("210", "304a")
-     * @param callback   the consumer of the result, invoked on the render thread
+     * @param building   буква корпуса на сайте ("C" для главного корпуса)
+     * @param roomNumber номер аудитории на сайте ("210", "304a")
+     * @param callback   получатель результата, вызываемый в потоке отрисовки
      */
     public void fetchAsync(String building, String roomNumber, Consumer<ScheduleResult> callback) {
         Thread thread = new Thread(() -> {
@@ -137,7 +137,7 @@ public final class RsreuScheduleService implements ScheduleSource {
         thread.start();
     }
 
-    /** URL the user can open in a system browser to pick the classroom manually. */
+    /** URL для открытия в системном браузере и ручного выбора аудитории. */
     public String browserUrl(String building) {
         return BASE_URL + "?building=" + building;
     }
@@ -176,7 +176,7 @@ public final class RsreuScheduleService implements ScheduleSource {
         return List.copyOf(result);
     }
 
-    /** Selects a named autocomplete, since lecturer pages list departments first. */
+    /** Выбирает именованный список автодополнения: на страницах преподавателей сначала идут кафедры. */
     private JsonValue extractOptionsJson(String html, String field) {
         java.util.regex.Matcher matcher = java.util.regex.Pattern
             .compile("<[^>]*:options=\"([^\"]*)\"[^>]*>").matcher(html);
@@ -197,10 +197,10 @@ public final class RsreuScheduleService implements ScheduleSource {
     }
 
     /**
-     * Matches the room number against the site labels of the given building:
-     * both sides are lowered, stripped of spaces and transliterated from
-     * Cyrillic lookalikes. Labels end with the building letter ("210 C"), which
-     * the match drops together with any surrounding spaces.
+     * Сопоставляет номер аудитории с подписями на сайте для указанного корпуса:
+     * обе строки приводятся к нижнему регистру, очищаются от пробелов, а похожие
+     * кириллические буквы заменяются латинскими. Конечная буква корпуса ("210 C")
+     * и окружающие её пробелы исключаются из сопоставления.
      */
     private ScheduleOption resolveOption(List<ScheduleOption> options, String roomNumber,
                                           String building) {
@@ -271,8 +271,8 @@ public final class RsreuScheduleService implements ScheduleSource {
     }
 
     /**
-     * Parses the week grid: the first table row holds the days, the following
-     * rows hold time slots whose cells carry one or more lesson divs.
+     * Разбирает недельную сетку: первая строка таблицы содержит дни,
+     * остальные — интервалы времени с одним или несколькими div занятий в ячейках.
      */
     List<ScheduleLesson> parseWeekTable(String html) throws IOException {
         String table = findLessonTable(html);
@@ -330,7 +330,7 @@ public final class RsreuScheduleService implements ScheduleSource {
         return lessons;
     }
 
-    /** Finds the schedule table: the first one that carries lesson badges. */
+    /** Находит таблицу расписания: первую, содержащую метки видов занятий. */
     private String findLessonTable(String html) {
         java.util.regex.Matcher tables = java.util.regex.Pattern
             .compile("<table[^>]*>.*?</table>", java.util.regex.Pattern.DOTALL).matcher(html);
@@ -341,14 +341,14 @@ public final class RsreuScheduleService implements ScheduleSource {
             }
         }
         if (html.contains("Выберите аудиторию")) {
-            return null; // the site state: no classroom selected
+            return null; // состояние сайта: аудитория не выбрана
         }
         tables.reset();
         return tables.find() ? tables.group() : null;
     }
 
     /**
-     * Splits a table cell into subgroup lessons, keeping classroom references structured.
+     * Разделяет ячейку таблицы на занятия подгрупп, сохраняя структурированные ссылки на аудитории.
      */
     private record ParsedLesson(String type, String subject, String details, List<ScheduleRoom> rooms) { }
 
@@ -383,7 +383,7 @@ public final class RsreuScheduleService implements ScheduleSource {
             if (!anchors.group(1).contains("schedule-frame/classroom?")) continue;
             String label = cleanText(anchors.group(2));
             var parts = java.util.regex.Pattern.compile("^(.+?)\\s+([CLBF])$", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(label);
-            // A reference without a building must never default to the main campus.
+            // Ссылка без корпуса никогда не должна по умолчанию указывать на главный корпус.
             ScheduleRoom room = parts.matches() ? new ScheduleRoom(parts.group(1), parts.group(2)) : new ScheduleRoom(label, "");
             if (!rooms.contains(room)) rooms.add(room);
         }

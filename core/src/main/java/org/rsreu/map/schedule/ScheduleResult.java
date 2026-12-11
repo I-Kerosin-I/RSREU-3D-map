@@ -3,9 +3,9 @@ package org.rsreu.map.schedule;
 import java.util.List;
 
 /**
- * The outcome of a schedule fetch: the lessons of a classroom for the current
- * week, or an error description (network failure, room not found on the site)
- * together with the browser URL the user can open instead.
+ * Результат загрузки расписания: занятия аудитории на текущую неделю
+ * или описание ошибки (сбой сети, аудитория не найдена на сайте)
+ * вместе с URL для открытия в браузере.
  */
 public record ScheduleResult(
     List<ScheduleLesson> lessons,

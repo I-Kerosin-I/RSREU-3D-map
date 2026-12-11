@@ -5,7 +5,7 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 
 /**
- * Loads manifest.json from assets folder using libGDX JsonReader.
+ * Загружает manifest.json из папки assets с помощью libGDX JsonReader.
  */
 public class ManifestLoader {
 
@@ -18,10 +18,10 @@ public class ManifestLoader {
     }
 
     /**
-     * Loads and returns the raw JsonValue for manifest.json from assets.
+     * Загружает manifest.json из assets и возвращает исходное дерево JsonValue.
      *
-     * @return JsonValue representing the parsed manifest
-     * @throws IllegalStateException if the manifest cannot be loaded or parsed
+     * @return JsonValue с разобранным манифестом
+     * @throws IllegalStateException если манифест не удалось загрузить или разобрать
      */
     public JsonValue load() {
         try {
@@ -35,9 +35,9 @@ public class ManifestLoader {
     }
 
     /**
-     * Checks if the manifest file exists in assets.
+     * Проверяет наличие файла манифеста в assets.
      *
-     * @return true if manifest.json exists
+     * @return true, если manifest.json существует
      */
     public boolean manifestExists() {
         return Gdx.files.internal(MANIFEST_PATH).exists();

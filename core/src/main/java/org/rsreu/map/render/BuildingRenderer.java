@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g3d.ModelBatch;
 import com.badlogic.gdx.graphics.g3d.ModelInstance;
 
 /**
- * Renders building models in the 3D scene.
+ * Отрисовывает модели корпусов в 3D-сцене.
  */
 public class BuildingRenderer {
 
@@ -13,11 +13,11 @@ public class BuildingRenderer {
     }
 
     /**
-     * Renders a model instance in the scene.
+     * Отрисовывает экземпляр модели в сцене.
      *
-     * @param instance the model instance to render
-     * @param batch the model batch to use for rendering
-     * @param environment the rendering environment (lighting, etc.)
+     * @param instance экземпляр модели для отрисовки
+     * @param batch пакет отрисовки моделей
+     * @param environment окружение отрисовки (освещение и т. д.)
      */
     public void renderScene(ModelInstance instance, ModelBatch batch, Environment environment) {
         if (instance == null || batch == null) {

@@ -1,7 +1,7 @@
 package org.rsreu.map.domain.model;
 
 /**
- * Unique identifier for a building.
+ * Уникальный идентификатор корпуса.
  */
 public record BuildingId(String value) {
 
