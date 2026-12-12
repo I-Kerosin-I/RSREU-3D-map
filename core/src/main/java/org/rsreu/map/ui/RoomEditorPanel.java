@@ -391,7 +391,7 @@ public final class RoomEditorPanel {
         try {
             ObjectType type = typeSelect.getSelected().value();
             if ((!bulk || applyType.isChecked()) && type == null) {
-                throw new IllegalArgumentException("Выберите тип объекта или завершите добавление типа.");
+                throw new IllegalArgumentException("Object type must be selected and fully defined.");
             }
             String description = descriptionArea.getText();
             AttributeDraft draft = type == null ? null : drafts.get(type.id());
@@ -402,14 +402,14 @@ public final class RoomEditorPanel {
                 java.util.Set<String> removed = draft == null ? java.util.Set.of() : draft.removedKeys;
                 if (!applyName.isChecked() && !applyDescription.isChecked() && !applyType.isChecked()
                     && assigned.isEmpty() && removed.isEmpty() && !groupingChanged) {
-                    throw new IllegalArgumentException("Отметьте хотя бы одно изменение для выбранных объектов.");
+                    throw new IllegalArgumentException("At least one change is required for the selected objects.");
                 }
-                SpaceEdit edit = new SpaceEdit(applyName.isChecked() ? requiredText(nameField, "Введите название объекта.") : null,
+                SpaceEdit edit = new SpaceEdit(applyName.isChecked() ? requiredText(nameField, "Object name cannot be blank.") : null,
                     applyDescription.isChecked(), description.isBlank() ? null : description,
                     applyType.isChecked() || groupingChanged ? type : null, assigned, removed);
                 saveHandler.onSave(originals.stream().map(edit::applyTo).toList());
             } else {
-                String name = requiredText(nameField, "Введите название объекта.");
+                String name = requiredText(nameField, "Object name cannot be blank.");
                 saveHandler.onSave(List.of(original.withObjectDetails(name, description.isBlank() ? null : description,
                     type, drafts.get(type.id()).buildAttributes())));
             }
@@ -582,7 +582,7 @@ public final class RoomEditorPanel {
             if (addSelect.getSelected() == NEW_ATTRIBUTE
                 && (!customName.getText().isBlank() || customKind.getSelected().value() != null)) {
                 reveal(customForm);
-                throw new IllegalArgumentException("Завершите добавление атрибута или закройте его форму через список.");
+                throw new IllegalArgumentException("Attribute definition is incomplete; complete it or close its form using the list.");
             }
             List<ObjectAttribute> result = new ArrayList<>(rows.size());
             for (AttributeRow row : rows.values()) if (!bulk || row.applyToAll.isChecked()) result.add(row.build());
@@ -688,21 +688,21 @@ public final class RoomEditorPanel {
                         yield Integer.valueOf(textValue.getText().strip());
                     } catch (NumberFormatException ex) {
                         focus(textValue);
-                        throw new IllegalArgumentException("Укажите допустимое целое число для " + attribute + " или уберите атрибут.");
+                        throw new IllegalArgumentException("A valid integer is required for " + attribute + ". Remove the attribute if no value is intended.");
                     }
                 }
                 case BOOLEAN -> {
                     Boolean selected = booleanValue.getSelected().value();
                     if (selected == null) {
                         reveal(table);
-                        throw new IllegalArgumentException("Выберите «Да» или «Нет» для " + attribute + " или уберите атрибут.");
+                        throw new IllegalArgumentException("A boolean value is required for " + attribute + ". Remove the attribute if no value is intended.");
                     }
                     yield selected;
                 }
                 case ENUM -> {
                     Choice<String> selected = enumValue.getSelected();
                     if (selected == NEW_OPTION) {
-                        String entered = requiredText(textValue, "Введите значение для " + attribute + " или уберите атрибут.");
+                        String entered = requiredText(textValue, "A nonblank value is required for " + attribute + ". Remove the attribute if no value is intended.");
                         String key = ObjectCatalog.key(entered);
                         String canonical = entered;
                         for (Choice<String> option : enumValue.getItems()) {
@@ -715,7 +715,7 @@ public final class RoomEditorPanel {
                     }
                     if (selected.value() == null) {
                         reveal(table);
-                        throw new IllegalArgumentException("Выберите значение для " + attribute + " или уберите атрибут.");
+                        throw new IllegalArgumentException("A selected value is required for " + attribute + ". Remove the attribute if no value is intended.");
                     }
                     yield selected.value();
                 }

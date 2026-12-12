@@ -59,25 +59,25 @@ public final class ManifestStore {
     /** Подготавливает изменения на копии, чтобы ошибка записи не изменила активный кампус. */
     public String upsertAndSave(Space space, String floorId) throws IOException {
         if (!space.floorId().value().equals(floorId)) {
-            throw new IllegalArgumentException("Этаж объекта не совпадает с выбранным этажом");
+            throw new IllegalArgumentException("Object floor does not match the selected floor");
         }
         return upsertAndSaveAll(List.of(space));
     }
 
     /** Проверяет и сохраняет все редактируемые объекты вместе, атомарно заменяя файл один раз. */
     public String upsertAndSaveAll(List<Space> spaces) throws IOException {
-        if (spaces.isEmpty()) throw new IllegalArgumentException("Выберите объекты для сохранения");
+        if (spaces.isEmpty()) throw new IllegalArgumentException("Cannot save an empty object selection");
         JsonValue staged = new JsonReader().parse(json(loadedRoot()));
         Set<String> changed = new HashSet<>();
         Map<String, ObjectType> changedTypes = new LinkedHashMap<>();
         for (Space space : spaces) {
             ObjectType type = space.objectType();
-            if (type == null) throw new IllegalArgumentException("Выберите тип объекта");
+            if (type == null) throw new IllegalArgumentException("Object type must be specified");
             ObjectType previous = changedTypes.putIfAbsent(type.id(), type);
             if (previous != null && !previous.equals(type)) {
-                throw new IllegalArgumentException("Разные настройки одного типа в изменениях: " + type.name());
+                throw new IllegalArgumentException("Conflicting object type definitions in the update batch: " + type.name());
             }
-            if (!changed.add(space.id().value())) throw new IllegalArgumentException("Повторяющийся объект в изменениях");
+            if (!changed.add(space.id().value())) throw new IllegalArgumentException("Duplicate object in the update batch");
             JsonValue entry = findEntry(staged, space, space.floorId().value());
             setString(entry, "name", space.displayName());
             setString(entry, "description", space.description() == null ? "" : space.description());
@@ -97,7 +97,7 @@ public final class ManifestStore {
     }
 
     private JsonValue loadedRoot() {
-        if (current == null) throw new IllegalStateException("Манифест не загружен");
+        if (current == null) throw new IllegalStateException("Manifest has not been loaded");
         return current.root();
     }
 
@@ -107,7 +107,7 @@ public final class ManifestStore {
         Set<String> nodes = new HashSet<>();
         for (Space space : campus.getAllSpaces()) {
             if (!ids.add(space.id().value()) || !nodes.add(space.modelNodeName())) {
-                throw new IllegalArgumentException("Повторяющийся ID или хитбокс: " + space.id().value());
+                throw new IllegalArgumentException("Duplicate object ID or hitbox: " + space.id().value());
             }
         }
         return new Snapshot(root, campus, ObjectCatalog.from(campus));
@@ -131,14 +131,14 @@ public final class ManifestStore {
                     boolean sameNode = space.modelNodeName().equals(entry.getString("modelNode"));
                     if (!sameId && !sameNode) continue;
                     if (!sameId || !sameNode || !currentFloor.equals(space.floorId().value())) {
-                        throw new IllegalArgumentException("ID или хитбокс уже используется другим объектом");
+                        throw new IllegalArgumentException("Object ID or hitbox is already used by another object");
                     }
                     return entry;
                 }
             }
         }
         if (destination == null || ambiguousFloor || !space.floorId().value().equals(floorId)) {
-            throw new IllegalArgumentException("Не удалось определить этаж объекта: " + floorId);
+            throw new IllegalArgumentException("Could not determine the object floor: " + floorId);
         }
         JsonValue spaces = destination.get("spaces");
         if (spaces == null) {
@@ -160,7 +160,7 @@ public final class ManifestStore {
         Set<String> used = new HashSet<>();
         for (ObjectAttribute attribute : space.objectAttributes()) {
             if (!used.add(attribute.key())) {
-                throw new IllegalArgumentException("Повторяющийся атрибут: " + attribute.name());
+                throw new IllegalArgumentException("Duplicate attribute: " + attribute.name());
             }
             JsonValue value = switch (attribute.kind()) {
                 case INTEGER -> new JsonValue(((Integer) attribute.value()).longValue());

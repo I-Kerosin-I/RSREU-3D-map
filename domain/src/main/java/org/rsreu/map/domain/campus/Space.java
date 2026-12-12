@@ -35,7 +35,7 @@ public record Space(
         if (modelNodeName == null || modelNodeName.isBlank()) {
             throw new IllegalArgumentException("Space modelNodeName cannot be null or blank");
         }
-        if (edited && objectType == null) throw new IllegalArgumentException("Укажите тип объекта");
+        if (edited && objectType == null) throw new IllegalArgumentException("Edited space must have an objectType");
         objectAttributes = List.copyOf(objectAttributes);
     }
 

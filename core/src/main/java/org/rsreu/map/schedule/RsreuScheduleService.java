@@ -167,7 +167,7 @@ public final class RsreuScheduleService implements ScheduleSource {
     List<ScheduleOption> readOptions(String html, String field) throws IOException {
         JsonValue options = extractOptionsJson(html, field);
         if (options == null) {
-            throw new IOException("Структура страницы расписания изменилась");
+            throw new IOException("Schedule page structure has changed");
         }
         List<ScheduleOption> result = new ArrayList<>();
         for (JsonValue option = options.child(); option != null; option = option.next()) {
@@ -277,7 +277,7 @@ public final class RsreuScheduleService implements ScheduleSource {
     List<ScheduleLesson> parseWeekTable(String html) throws IOException {
         String table = findLessonTable(html);
         if (table == null) {
-            throw new IOException("Структура страницы расписания изменилась");
+            throw new IOException("Schedule page structure has changed");
         }
 
         java.util.regex.Matcher rowMatcher = java.util.regex.Pattern
@@ -287,7 +287,7 @@ public final class RsreuScheduleService implements ScheduleSource {
             rows.add(rowMatcher.group(1));
         }
         if (rows.isEmpty()) {
-            throw new IOException("Не удалось прочитать сетку расписания");
+            throw new IOException("Failed to parse the schedule grid");
         }
 
         List<String> dates = new ArrayList<>();

@@ -88,16 +88,16 @@ public final class RoomEditorTest {
             choose(form, "Проектор");
             press(form, "Сохранить");
             check(saved.get().get(0).objectType().groupBy().equals("Проектор")
-                && saved.get().get(0).objectGroup().equals("Да"), "редактор сохраняет логическую группировку");
+                && saved.get().get(0).objectGroup().equals("Да"), "editor saves boolean attribute grouping");
             choose(form, "Количество мест");
             press(form, "Сохранить");
-            check(saved.get().get(0).objectGroup().equals("20"), "редактор разрешает числовую группировку");
+            check(saved.get().get(0).objectGroup().equals("20"), "editor supports integer attribute grouping");
             choose(form, "Без группировки");
             press(form, "Сохранить");
-            check(saved.get().get(0).objectType().groupBy() == null, "редактор отключает группировку");
+            check(saved.get().get(0).objectType().groupBy() == null, "editor disables grouping");
             press(form, "Сбросить");
             check(((SelectBox<?>) form.findActor("room-type-grouping")).getSelected().toString().equals("Кафедра"),
-                "сброс восстанавливает настройку типа");
+                "reset restores the type grouping setting");
 
             editor.showSelection(List.of(original, second), catalog);
             stage.act();
@@ -123,7 +123,7 @@ public final class RoomEditorTest {
             check(saved.get().stream().allMatch(space -> space.objectType().groupBy().equals("Проектор"))
                 && saved.get().get(0).objectAttributes().equals(original.objectAttributes())
                 && saved.get().get(1).objectAttributes().equals(second.objectAttributes()),
-                "группировка сохраняется при массовом редактировании без замены атрибутов");
+                "bulk edit saves grouping without replacing attributes");
 
             editor.showSelection(batch, catalog);
             stage.act();
@@ -162,15 +162,15 @@ public final class RoomEditorTest {
             choose(form, "Зона");
             press(form, "Сохранить");
             check(saved.get().get(0).objectType().name().equals("Пост охраны")
-                && saved.get().get(0).objectGroup().equals("Вход"), "новый тип и новый атрибут сразу доступны для группировки");
+                && saved.get().get(0).objectGroup().equals("Вход"), "a new type and attribute are immediately available for grouping");
 
-            var failing = new RoomEditorPanel(theme, spaces -> { throw new IOException("Тестовая ошибка"); });
+            var failing = new RoomEditorPanel(theme, spaces -> { throw new IOException("Test failure"); });
             root.clearChildren();
             root.add(failing.getActor()).grow();
             failing.showSelection(List.of(original), catalog);
             stage.act();
             press((Group) failing.getActor(), "Сохранить");
-            find((Group) failing.getActor(), Label.class, label -> label.getText().toString().equals("Тестовая ошибка"));
+            find((Group) failing.getActor(), Label.class, label -> label.getText().toString().equals("Test failure"));
             check(failing.getActor().getStage() == stage, "failed save keeps the draft open");
         } finally {
             stage.dispose();

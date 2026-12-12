@@ -9,7 +9,7 @@ public record ObjectType(String id, String name, String groupBy) {
 
     public ObjectType {
         if (id == null || id.isBlank() || name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Укажите название типа объекта");
+            throw new IllegalArgumentException("Object type id and name cannot be null or blank");
         }
         name = name.strip();
         groupBy = groupBy == null || groupBy.isBlank() ? null : groupBy.strip();

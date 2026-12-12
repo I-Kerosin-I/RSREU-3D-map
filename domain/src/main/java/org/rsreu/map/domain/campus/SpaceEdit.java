@@ -8,7 +8,7 @@ import java.util.Set;
 public record SpaceEdit(String name, boolean changeDescription, String description, ObjectType type,
                         List<ObjectAttribute> assigned, Set<String> removedKeys) {
     public SpaceEdit {
-        if (name != null && name.isBlank()) throw new IllegalArgumentException("Введите название объекта.");
+        if (name != null && name.isBlank()) throw new IllegalArgumentException("Object name cannot be blank.");
         assigned = List.copyOf(assigned);
         removedKeys = Set.copyOf(removedKeys);
     }

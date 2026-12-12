@@ -18,7 +18,7 @@ public record ObjectAttribute(String name, Kind kind, Object value) {
 
     public ObjectAttribute {
         if (name == null || name.isBlank() || kind == null) {
-            throw new IllegalArgumentException("Укажите имя и вид атрибута");
+            throw new IllegalArgumentException("Attribute name and kind must be specified");
         }
         name = name.strip();
         boolean valid = switch (kind) {
@@ -27,7 +27,7 @@ public record ObjectAttribute(String name, Kind kind, Object value) {
             case ENUM -> value instanceof String text && !text.isBlank();
         };
         if (!valid) {
-            throw new IllegalArgumentException("Недопустимое значение атрибута «" + name + "»");
+            throw new IllegalArgumentException("Invalid value for attribute «" + name + "»");
         }
     }
 

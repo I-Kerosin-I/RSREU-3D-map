@@ -22,13 +22,13 @@ import java.util.Set;
 /** Разбирает единственный формат манифеста: справочник типов и ссылки объектов на него. */
 public final class ManifestParser {
     public Campus parse(JsonValue root) {
-        if (root == null || !root.isObject()) throw new IllegalArgumentException("Ожидается объект манифеста");
+        if (root == null || !root.isObject()) throw new IllegalArgumentException("Expected a manifest object");
         Map<String, ObjectType> types = new LinkedHashMap<>();
         Set<String> names = new HashSet<>();
         for (JsonValue entry : array(root, "objectTypes")) {
             ObjectType type = new ObjectType(entry.getString("id"), entry.getString("name"), entry.getString("groupBy", null));
             if (types.putIfAbsent(type.id(), type) != null || !names.add(ObjectCatalog.key(type.name()))) {
-                throw new IllegalArgumentException("Повторяющийся тип объекта: " + type.name());
+                throw new IllegalArgumentException("Duplicate object type: " + type.name());
             }
         }
         List<Building> buildings = new ArrayList<>();
@@ -40,9 +40,9 @@ public final class ManifestParser {
                 List<Space> spaces = new ArrayList<>();
                 for (JsonValue entry : array(floor, "spaces")) {
                     JsonValue reference = entry.require("objectType");
-                    if (!reference.isString()) throw new IllegalArgumentException("objectType должен содержать ID типа");
+                    if (!reference.isString()) throw new IllegalArgumentException("objectType must contain a type ID");
                     ObjectType type = types.get(reference.asString());
-                    if (type == null) throw new IllegalArgumentException("Неизвестный тип объекта: " + reference.asString());
+                    if (type == null) throw new IllegalArgumentException("Unknown object type: " + reference.asString());
                     spaces.add(new Space(new RoomId(entry.getString("id")), entry.getString("name"), floorId,
                         entry.getString("modelNode"), entry.getString("description", null), entry.getBoolean("edited", false),
                         type, readAttributes(entry.get("objectAttributes"))));
@@ -58,13 +58,13 @@ public final class ManifestParser {
 
     private static JsonValue array(JsonValue parent, String name) {
         JsonValue value = parent.require(name);
-        if (!value.isArray()) throw new IllegalArgumentException("Ожидается массив: " + name);
+        if (!value.isArray()) throw new IllegalArgumentException("Expected an array: " + name);
         return value;
     }
 
     private static List<ObjectAttribute> readAttributes(JsonValue values) {
         if (values == null) return List.of();
-        if (!values.isObject()) throw new IllegalArgumentException("Ожидается объект атрибутов");
+        if (!values.isObject()) throw new IllegalArgumentException("Expected an attributes object");
         List<ObjectAttribute> attributes = new ArrayList<>();
         Set<String> keys = new HashSet<>();
         for (JsonValue value : values) {
@@ -72,9 +72,9 @@ public final class ManifestParser {
                 case longValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.INTEGER, Math.toIntExact(value.asLong()));
                 case booleanValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.BOOLEAN, value.asBoolean());
                 case stringValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.ENUM, value.asString());
-                default -> throw new IllegalArgumentException("Недопустимый вид атрибута: " + value.name);
+                default -> throw new IllegalArgumentException("Unsupported attribute value kind: " + value.name);
             };
-            if (!keys.add(attribute.key())) throw new IllegalArgumentException("Повторяющийся атрибут: " + attribute.name());
+            if (!keys.add(attribute.key())) throw new IllegalArgumentException("Duplicate attribute: " + attribute.name());
             attributes.add(attribute);
         }
         return List.copyOf(attributes);

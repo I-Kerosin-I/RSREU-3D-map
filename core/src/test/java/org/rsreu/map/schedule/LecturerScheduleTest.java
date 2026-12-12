@@ -15,7 +15,7 @@ public final class LecturerScheduleTest {
         check(options.get(1).matches("ЕФИ") && options.get(1).matches("алекс иг"), "search supports case-insensitive partial words");
         check(!options.get(1).matches("Петров"), "unrelated names are filtered out");
         check(new ScheduleOption(1, "544М").matches("544m"), "group suffix accepts Latin and Cyrillic letters");
-        check(new ScheduleOption(1, "Семёнов Пётр").matches("семенов петр"), "search treats е and ё consistently");
+        check(new ScheduleOption(1, "Семёнов Пётр").matches("семенов петр"), "search treats Russian letters U+0435 and U+0451 consistently");
         String html = """
             <table><tr><th>Время</th><th><span>9 декабря</span>Среда</th></tr>
             <tr><td><div>08:10</div><div>09:45</div></td><td><div>

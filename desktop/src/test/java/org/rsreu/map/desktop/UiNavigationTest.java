@@ -245,23 +245,23 @@ public final class UiNavigationTest {
         controller.setMapActions(actions);
         controller.replaceCampus(campus(a, b, c));
         var typeBranch = branch(tree.getRootNodes(), type.name());
-        require(branch(typeBranch.getChildren(), "Нет").getChildren().size == 1, "false образует группу");
-        require(branch(typeBranch.getChildren(), "Да").getChildren().size == 1, "true образует группу");
+        require(branch(typeBranch.getChildren(), "Нет").getChildren().size == 1, "false creates a group");
+        require(branch(typeBranch.getChildren(), "Да").getChildren().size == 1, "true creates a group");
         branch(typeBranch.getChildren(), c.displayName());
         controller.selectCategory(type.id(), MapController.objectGroupId(a));
-        require(actions.group.equals(Set.of(a.modelNodeName())), "3D-выбор соответствует выбранному атрибуту");
+        require(actions.group.equals(Set.of(a.modelNodeName())), "3D selection matches the grouping attribute");
         ObjectType channel = type.withGrouping("Канал");
         controller.replaceCampus(campus(a.withObjectDetails(a.displayName(), null, channel, a.objectAttributes()),
             b.withObjectDetails(b.displayName(), null, channel, b.objectAttributes()), object("s3", c.displayName(), channel, true)));
         typeBranch = branch(tree.getRootNodes(), type.name());
         branch(typeBranch.getChildren(), "0");
         branch(typeBranch.getChildren(), "2");
-        require(controller.getState().selectedCategoryId() == null, "смена группировки сбрасывает исчезнувшую выбранную группу");
+        require(controller.getState().selectedCategoryId() == null, "changing grouping clears a selected group that no longer exists");
         ObjectType plain = type.withGrouping(null);
         controller.replaceCampus(campus(a.withObjectDetails(a.displayName(), null, plain, a.objectAttributes()),
             b.withObjectDetails(b.displayName(), null, plain, b.objectAttributes())));
         typeBranch = branch(tree.getRootNodes(), type.name());
-        require(typeBranch.getChildren().size == 2, "без группировки дерево содержит только объекты");
+        require(typeBranch.getChildren().size == 2, "without grouping the tree contains only object rows");
         branch(typeBranch.getChildren(), a.displayName());
         branch(typeBranch.getChildren(), b.displayName());
     }

@@ -53,14 +53,14 @@ public final class ObjectCatalog {
             if (type == null) continue;
             ObjectType existing = types.putIfAbsent(type.id(), type);
             if (existing != null && !existing.equals(type)) {
-                throw new IllegalArgumentException("Противоречивое определение типа: " + type.id());
+                throw new IllegalArgumentException("Conflicting object type definition: " + type.id());
             }
             Map<String, AttributeUsage> forType = usage.computeIfAbsent(type.id(), id -> new LinkedHashMap<>());
             for (ObjectAttribute attribute : space.objectAttributes()) {
                 AttributeUsage assigned = forType.computeIfAbsent(attribute.key(), key -> new AttributeUsage(attribute));
                 if (assigned.first.kind() != attribute.kind()) {
-                    throw new IllegalArgumentException("У атрибута '" + attribute.name()
-                        + "' типа '" + type.name() + "' заданы разные виды значений");
+                    throw new IllegalArgumentException("Attribute '" + attribute.name()
+                        + "' of object type '" + type.name() + "' has inconsistent value kinds");
                 }
                 if (attribute.kind() == ObjectAttribute.Kind.ENUM) {
                     String value = (String) attribute.value();

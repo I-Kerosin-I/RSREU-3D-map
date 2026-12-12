@@ -115,9 +115,9 @@ public final class SchedulePanelTest {
         fillInfoCard.invoke(panel, space);
         Label attributes = ((Group) panel.getActor()).findActor("room-attributes");
         check(attributes.getText().toString().equals("Этаж 2\nКоличество мест: 30\nКомпьютеры: 0\nПроектор: Да\nКондиционер: Нет\nКафедра: ВМ"),
-            "карточка показывает все виды атрибутов, включая ноль и отрицательные логические значения");
+            "room card displays all attribute kinds, including zero and false");
         fillInfoCard.invoke(panel, space.withObjectDetails("210", "", ObjectType.named("Аудитория").withGrouping("Кафедра"), List.of()));
-        check(attributes.getText().toString().equals("Этаж 2"), "после смены аудитории прежние атрибуты не остаются");
+        check(attributes.getText().toString().equals("Этаж 2"), "previous attributes are cleared when the room changes");
         fillInfoCard.invoke(panel, new Object[]{null});
     }
 
