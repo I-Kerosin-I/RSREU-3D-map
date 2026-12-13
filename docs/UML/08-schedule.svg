@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1666.0" height="1716.0" viewBox="-8.0 -18.0 1666.0 1716.0">
+<defs><clipPath id="clip1" clipPathUnits="userSpaceOnUse"><path d="M 30.0 10.0 h 1600.0 v 60.0 h -1600.0 Z "/></clipPath></defs>
+<rect x="-8.0" y="-18.0" width="1666.0" height="1716.0" fill="white"/>
+<g>
+<g transform="matrix(1.0 0.0 -0.0 1.0 0.0 0.0)">
+<g>
+<text xml:space="preserve" x="36.0" y="31.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#1e293b" fill-opacity="1.0" stroke="none" clip-path="url(#clip1)">08. Расписание: сеть в фоне, обновление интерфейса в потоке libGDX</text>
+</g>
+</g>
+</g>
+<g>
+<rect x="20.0" y="110.0" width="280.0" height="50.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="20.0" y="109.25" width="280.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="20.0" y="159.25" width="280.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="19.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="299.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="160.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">SchedulePanel</text>
+<text xml:space="preserve" x="160.0" y="147.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">поток libGDX</text>
+</g>
+<path d="M 160.0 160.0 L 160.0 1160.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="400.0" y="110.0" width="300.0" height="50.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="400.0" y="109.25" width="300.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="400.0" y="159.25" width="300.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="399.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="699.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="550.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">RsreuScheduleService</text>
+<text xml:space="preserve" x="550.0" y="147.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">входной вызов</text>
+</g>
+<path d="M 550.0 160.0 L 550.0 1160.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="800.0" y="110.0" width="300.0" height="50.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="800.0" y="109.25" width="300.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="800.0" y="159.25" width="300.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="799.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1099.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="950.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">RsreuScheduleService</text>
+<text xml:space="preserve" x="950.0" y="147.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">daemon-поток</text>
+</g>
+<path d="M 950.0 160.0 L 950.0 1160.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="1220.0" y="110.0" width="280.0" height="50.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="1220.0" y="109.25" width="280.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1220.0" y="159.25" width="280.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1219.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1499.25" y="110.0" width="1.5" height="50.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1360.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">rasp.rsreu.ru</text>
+<text xml:space="preserve" x="1360.0" y="147.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">внешний HTTP</text>
+</g>
+<path d="M 1360.0 160.0 L 1360.0 1160.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<polygon points="20.0,1220.0 732.0,1220.0 750.0,1238.0 750.0,1420.0 20.0,1420.0" fill="#fff3cd" fill-opacity="1.0" stroke="none"/>
+<polygon points="20.0,1220.0 732.0,1220.0 750.0,1238.0 750.0,1420.0 20.0,1420.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 732.0 1220.0 L 732.0 1238.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 732.0 1238.0 L 750.0 1238.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<g>
+<text xml:space="preserve" x="30.0" y="1247.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">До запроса: ++requestVersion и «Загрузка…».</text>
+<text xml:space="preserve" x="30.0" y="1266.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">В callback: проверить mode и requestVersion.</text>
+<text xml:space="preserve" x="30.0" y="1285.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Устаревший ответ не меняет интерфейс.</text>
+<text xml:space="preserve" x="30.0" y="1304.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Актуальный результат → render(space, result).</text>
+<text xml:space="preserve" x="30.0" y="1323.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Ошибки сети приходят как ScheduleResult.fail().</text>
+</g>
+</g>
+<g>
+<polygon points="820.0,1220.0 1532.0,1220.0 1550.0,1238.0 1550.0,1420.0 820.0,1420.0" fill="#fff3cd" fill-opacity="1.0" stroke="none"/>
+<polygon points="820.0,1220.0 1532.0,1220.0 1550.0,1238.0 1550.0,1420.0 820.0,1420.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1532.0 1220.0 L 1532.0 1238.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1532.0 1238.0 L 1550.0 1238.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<g>
+<text xml:space="preserve" x="830.0" y="1247.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Клик по аудитории в расписании группы/преподавателя:</text>
+<text xml:space="preserve" x="830.0" y="1266.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">ScheduleRoom → обработчик в MapHud</text>
+<text xml:space="preserve" x="830.0" y="1285.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">→ ScheduleRoomResolver.find(Campus, room)</text>
+<text xml:space="preserve" x="830.0" y="1304.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">→ controller.selectObject(space).</text>
+<text xml:space="preserve" x="830.0" y="1323.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Сейчас переход на карту поддержан для C → main.</text>
+</g>
+</g>
+<g>
+<polygon points="20.0,1490.0 1532.0,1490.0 1550.0,1508.0 1550.0,1670.0 20.0,1670.0" fill="#fff3cd" fill-opacity="1.0" stroke="none"/>
+<polygon points="20.0,1490.0 1532.0,1490.0 1550.0,1508.0 1550.0,1670.0 20.0,1670.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1532.0 1490.0 L 1532.0 1508.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1532.0 1508.0 L 1550.0 1508.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<g>
+<text xml:space="preserve" x="30.0" y="1517.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">На сайте аудитория определяется числовым option.id,</text>
+<text xml:space="preserve" x="30.0" y="1536.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">а не номером «210»: номер может быть неоднозначен.</text>
+<text xml:space="preserve" x="30.0" y="1555.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Группы и преподаватели имеют свои справочники;</text>
+<text xml:space="preserve" x="30.0" y="1574.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">они кешируются в RsreuScheduleService.</text>
+<text xml:space="preserve" x="30.0" y="1593.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Связь с UI задана интерфейсом ScheduleSource.</text>
+</g>
+</g>
+<g>
+<rect x="160.0" y="219.25" width="390.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="550.0,220.0 533.0,228.0 533.0,212.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="550.0,220.0 533.0,228.0 533.0,212.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="237.470703125" y="199.9404296875" width="235.05859375" height="16.0595703125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="240.470703125" y="212.9404296875" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">1: fetchAsync(C, roomNumber, callback)</text>
+</g>
+</g>
+<g>
+<rect x="550.0" y="339.25" width="400.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<path d="M 938.0 346.0 L 950.0 340.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 938.0 334.0 L 950.0 340.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="676.094970703125" y="320.9306640625" width="147.81005859375" height="15.0693359375" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="679.094970703125" y="333.9306640625" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">2: start() daemon Thread</text>
+</g>
+</g>
+<g>
+<rect x="950.0" y="449.25" width="410.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1360.0,450.0 1343.0,458.0 1343.0,442.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1360.0,450.0 1343.0,458.0 1343.0,442.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="1052.03857421875" y="429.9404296875" width="205.9228515625" height="16.0595703125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1055.03857421875" y="442.9404296875" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">3: GET список аудиторий корпуса</text>
+</g>
+</g>
+<g>
+<path d="M 1360.0 540.0 L 950.0 540.0 " fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="7.0 5.0"/>
+<path d="M 962.0 534.0 L 950.0 540.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 962.0 546.0 L 950.0 540.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="1046.531982421875" y="520.01025390625" width="216.93603515625" height="15.98974609375" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1049.531982421875" y="533.01025390625" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">4: HTML → ScheduleOption(id, label)</text>
+</g>
+</g>
+<g>
+<rect x="950.0" y="659.25" width="410.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1360.0,660.0 1343.0,668.0 1343.0,652.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1360.0,660.0 1343.0,668.0 1343.0,652.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="1032.70361328125" y="639.9404296875" width="244.5927734375" height="16.0595703125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1035.70361328125" y="652.9404296875" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">5: GET ?building=C&amp;classroom=option.id</text>
+</g>
+</g>
+<g>
+<path d="M 1360.0 750.0000000000001 L 950.0 750.0000000000001 " fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="7.0 5.0"/>
+<path d="M 962.0 744.0000000000001 L 950.0 750.0000000000001" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 962.0 756.0000000000001 L 950.0 750.0000000000001" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="1046.23681640625" y="730.6323242187501" width="217.5263671875" height="15.36767578125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1049.23681640625" y="743.6323242187501" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">6: HTML недели → ScheduleLesson[]</text>
+</g>
+</g>
+<g>
+<rect x="160.0" y="899.25" width="790.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<path d="M 172.0 894.0 L 160.0 900.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 172.0 906.0 L 160.0 900.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="554.76" y="880.01025390625" width="242.77099609375" height="15.98974609375" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="557.76" y="893.01025390625" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">7: Gdx.app.postRunnable(callback(result))</text>
+</g>
+</g>
+</svg>

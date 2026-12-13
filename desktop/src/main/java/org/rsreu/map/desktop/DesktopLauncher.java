@@ -8,10 +8,7 @@ import org.rsreu.map.MapGame;
 /**
  * Запуск настольного приложения RSREU 3D Map.
  * <p>
- * Единственное место настройки окна и буфера кадра. Раньше в
- * {@link MapGame#main(String[])} была вторая копия этих настроек,
- * которую молча игнорировали, поскольку конфигурация запуска
- * использует {@code DesktopLauncher}.
+ * Единственное место настройки окна и буфера кадра.
  */
 public class DesktopLauncher {
 
@@ -57,7 +54,7 @@ public class DesktopLauncher {
         // красный, зелёный, синий, альфа, глубина, трафарет, число выборок
         config.setBackBufferConfig(8, 8, 8, 8, DEPTH_BITS, 0, SAMPLES);
         config.useVsync(true);
-        config.setForegroundFPS(60);
+        config.setForegroundFPS(120);
 
         new Lwjgl3Application(new MapGame(), config);
     }

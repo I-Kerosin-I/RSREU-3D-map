@@ -32,9 +32,7 @@ import java.nio.IntBuffer;
 import java.util.List;
 
 /**
- * Основное приложение libGDX для RSREU 3D Map.
- * <p>
- * Использует SceneManager из gdx-gltf для штатной PBR-отрисовки.
+ * Основное приложение libGDX
  */
 public class MapGame extends ApplicationAdapter {
 

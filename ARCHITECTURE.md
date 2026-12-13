@@ -1,6 +1,6 @@
 # Архитектура: первое знакомство
 
-Актуально на 11 декабря 2026 года. Подробный разбор — в [архитектуре приложения](docs/03_Архитектура_приложения.md), иллюстрации — в [UML-путеводителе](docs/UML/index.html).
+Актуально на 12 декабря 2026 года. Подробный разбор — в [архитектуре приложения](docs/03_Архитектура_приложения.md), иллюстрации — в [UML-путеводителе](docs/UML/index.html).
 
 ## Пять объектов, с которых стоит начать
 
@@ -24,13 +24,15 @@ desktop → core → application → domain
 | Модуль | Содержимое | Зависимости |
 |---|---|---|
 | `domain` | Campus, Building, Floor, Space, типы и атрибуты, заготовки навигации | JDK |
-| `application` | FindRoomsUseCase, SelectRoomUseCase, FindRouteUseCase, CampusRepository | domain |
+| `application` | FindRoomsUseCase, SaveRoomsUseCase, порты CampusRepository и CampusStore | domain |
 | `core` | Игровой цикл, контроллер, UI, ввод, загрузка, рендеринг, расписание | application, domain, libGDX, gdx-gltf |
 | `desktop` | DesktopLauncher | core, LWJGL3 backend и нативные библиотеки |
 
 В текущем `core/pom.xml` также явно подключены LWJGL3 backend и `gdx-platform:natives-desktop`. Это существующая зависимость сборки, хотя создание окна остаётся в desktop. Android — возможное развитие, а не работающий модуль.
 
 `CampusRepository` объявлен в application и реализован `InMemoryCampusRepository` в core. Поиск использует интерфейс; `MapController` принимает конкретную реализацию, поскольку заменяет Campus после сохранения.
+
+`CampusStore` — порт сохранения редактора, реализованный `ManifestStore`. `SaveRoomsUseCase` применяет запрос формы и регистрирует объекты; `Campus.withUpdatedSpaces()` проверяет пакет и распространяет настройки типов. Код application не зависит от JSON или libGDX.
 
 ## Два источника данных
 
@@ -64,10 +66,10 @@ CameraInputController.touchUp()
 
 ## Редактор и расписание
 
-Редактор — `RoomEditorPanel` в правом доке. Он сохраняет один объект или пакет через `MapHud → ManifestStore.upsertAndSaveAll()`. После атомарной замены файла контроллер получает новый Campus и обновляет UI.
+Редактор — `RoomEditorPanel` в правом доке. Форма передаёт запрос через `MapHud → SaveRoomsUseCase → CampusStore`. `ManifestStore` сериализует подготовленный кампус, сохраняя неизвестные поля JSON, и атомарно заменяет файл. Только после успеха контроллер получает новый Campus и обновляет UI; при ошибке форма сохраняет черновик.
 
 Расписание — `SchedulePanel → ScheduleSource → RsreuScheduleService`. Сеть работает в daemon-потоках; callback приходит через `Gdx.app.postRunnable()`. Панель проверяет режим и `requestVersion`, чтобы поздний ответ не подменил текущий результат.
 
 ## Что ещё не подключено
 
-`FindRouteUseCase` и `RouteRenderer` — заготовки. `Building` пока не содержит NavigationGraph; парсер не подключает граф к поиску маршрута. Текущий загрузчик использует путь модели из MapGame, а не автоматически загружает все `building.model` из JSON.
+`RouteRenderer` — заготовка; сценария маршрутизации пока нет. `Building` пока не содержит NavigationGraph; парсер не подключает граф к поиску маршрута. Текущий загрузчик использует путь модели из MapGame, а не автоматически загружает все `building.model` из JSON.

@@ -52,7 +52,7 @@ public final class ManifestParser {
             buildings.add(new Building(buildingId, building.getString("name", buildingId.value()), floors));
         }
         Campus campus = new Campus(buildings);
-        ObjectCatalog.from(campus);
+        campus.validate();
         return campus;
     }
 
@@ -66,7 +66,6 @@ public final class ManifestParser {
         if (values == null) return List.of();
         if (!values.isObject()) throw new IllegalArgumentException("Expected an attributes object");
         List<ObjectAttribute> attributes = new ArrayList<>();
-        Set<String> keys = new HashSet<>();
         for (JsonValue value : values) {
             ObjectAttribute attribute = switch (value.type()) {
                 case longValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.INTEGER, Math.toIntExact(value.asLong()));
@@ -74,7 +73,6 @@ public final class ManifestParser {
                 case stringValue -> new ObjectAttribute(value.name, ObjectAttribute.Kind.ENUM, value.asString());
                 default -> throw new IllegalArgumentException("Unsupported attribute value kind: " + value.name);
             };
-            if (!keys.add(attribute.key())) throw new IllegalArgumentException("Duplicate attribute: " + attribute.name());
             attributes.add(attribute);
         }
         return List.copyOf(attributes);

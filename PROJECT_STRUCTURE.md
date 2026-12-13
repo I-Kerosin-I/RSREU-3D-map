@@ -1,6 +1,6 @@
 # Структура проекта
 
-Актуально на 11 декабря 2026 года. Здесь перечислены существующие подсистемы; полная связь классов описана в [архитектуре приложения](docs/03_Архитектура_приложения.md).
+Актуально на 12 декабря 2026 года. Здесь перечислены существующие подсистемы; полная связь классов описана в [архитектуре приложения](docs/03_Архитектура_приложения.md).
 
 ## Каталоги
 
@@ -14,8 +14,9 @@ RSREU 3D Map/
 │   ├── geometry/     Point3, Bounds3
 │   └── navigation/   NavigationNode, NavigationEdge, NavigationGraph, Route, EdgeType
 ├── application/src/main/java/org/rsreu/map/application/
-│   ├── port/         CampusRepository
-│   └── usecase/      FindRoomsUseCase, SelectRoomUseCase, FindRouteUseCase
+│   ├── port/         CampusRepository, CampusStore
+│   └── usecase/      FindRoomsUseCase, SaveRoomsUseCase
+├── application/src/test/java/       Проверки сценариев без движка и файлов
 ├── core/src/main/java/org/rsreu/map/
 │   ├── MapGame.java
 │   ├── controller/   MapController, MapUiState
@@ -53,12 +54,12 @@ RSREU 3D Map/
 | Понять один кадр | `MapGame.render()` |
 | Найти обработку выбора | `MapController.selectObject()`, `RoomHighlighter.onClick()` |
 | Найти изоляцию этажа | `FloorSelector`, `MapController.selectFloor()`, `RoomMaterialManager.selectFloor()` |
-| Изменение метаданных | `RoomEditorPanel`, `SpaceEdit`, `ManifestStore.upsertAndSaveAll()` |
+| Изменение метаданных | `RoomEditorPanel`, `SaveRoomsUseCase`, `SpaceEdit`, `Campus.withUpdatedSpaces()`, `ManifestStore.save(Campus)` |
 | Расписание и поисковые списки | `SchedulePanel`, `SearchDropdown`, `RsreuScheduleService` |
 | Переход от занятия к карте | `MapHud`, `ScheduleRoomResolver.find()` |
 | Прозрачность и видимость линий | `BuildingSceneManager`, `BuildingRenderPasses`, `BuildingShaderProvider` |
 
-`BuildingRenderer` — прежняя обёртка над ModelBatch, основной путь MapGame её не использует. `RouteRenderer` и `FindRouteUseCase` содержат заготовки. Каталога с реализованным Android-приложением нет.
+`BuildingRenderer` — прежняя обёртка над ModelBatch, основной путь MapGame её не использует. `RouteRenderer` содержит заготовку; сценарий маршрутизации ещё не реализован. Каталога с реализованным Android-приложением нет.
 
 ## Ресурсы и рабочий каталог
 

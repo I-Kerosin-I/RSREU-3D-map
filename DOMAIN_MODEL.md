@@ -1,6 +1,6 @@
 # Доменная модель
 
-Актуально на 11 декабря 2026 года. Исходники: [domain](domain/src/main/java/org/rsreu/map/domain). Слой использует только JDK и не содержит libGDX, HTTP или файлового ввода-вывода.
+Актуально на 12 декабря 2026 года. Исходники: [domain](domain/src/main/java/org/rsreu/map/domain). Слой использует только JDK и не содержит libGDX, HTTP или файлового ввода-вывода.
 
 ## Основная структура
 
@@ -18,6 +18,8 @@ Campus → List<Building> → List<Floor> → List<Space>
 Это Java records с валидацией в конструкторах. Сам по себе record не гарантирует глубокую неизменяемость вложенных коллекций. В Space список атрибутов копируется; при редактировании создаётся новый Space.
 
 `Campus.getAllSpaces()` разворачивает иерархию для поиска. Методы `findBuilding`, `findFloor`, `findSpace` и `findSpaceByNodeName` обеспечивают поиск по идентификаторам и имени узла.
+
+`Campus.withUpdatedSpaces()` создаёт новый кампус с пакетом изменений, сохраняя идентичность помещений и применяя общие настройки типов. `Campus.validate()` проверяет уникальность ID, хитбоксов, атрибутов и согласованность типов. Записью данных управляет `SaveRoomsUseCase` в application через порт `CampusStore`.
 
 ## Space: помещение и его паспорт
 
@@ -84,6 +86,6 @@ public record Space(
 
 `NavigationNode` содержит ID, FloorId и Point3. `NavigationEdge` связывает два узла, хранит ID, EdgeType и признак двунаправленности. `NavigationGraph` умеет выдавать соседей и строить таблицу смежности. `Route` содержит узлы и длину.
 
-Однако `Building` сейчас не содержит NavigationGraph; ManifestParser не связывает граф из JSON с доменом. `FindRouteUseCase` не выполняет A* и возвращает пустой результат. Эти типы — основа будущей функции, а не работающая навигация.
+Однако `Building` сейчас не содержит NavigationGraph; ManifestParser не связывает граф из JSON с доменом. Сценарий поиска маршрута ещё не реализован; прежняя заглушка `FindRouteUseCase` удалена. Эти типы — основа будущей функции, а не работающая навигация.
 
 Порт доступа к Campus находится в [application/port/CampusRepository.java](application/src/main/java/org/rsreu/map/application/port/CampusRepository.java), его реализация — в core.

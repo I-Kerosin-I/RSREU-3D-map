@@ -6,24 +6,28 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 
+import org.rsreu.map.application.port.CampusStore;
+import org.rsreu.map.domain.campus.Building;
 import org.rsreu.map.domain.campus.Campus;
+import org.rsreu.map.domain.campus.Floor;
 import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.ObjectType;
 import org.rsreu.map.domain.campus.Space;
+import org.rsreu.map.domain.model.RoomId;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
 /** Хранит исходный манифест и публикует новый кампус только после успешного сохранения. */
-public final class ManifestStore {
+public final class ManifestStore implements CampusStore {
 
     private static final String MANIFEST_PATH = "assets/manifest.json";
 
@@ -48,6 +52,7 @@ public final class ManifestStore {
         current = parse(root);
     }
 
+    @Override
     public Campus campus() {
         return current == null ? new Campus(java.util.List.of()) : current.campus();
     }
@@ -56,36 +61,12 @@ public final class ManifestStore {
         return current == null ? ObjectCatalog.from(campus()) : current.catalog();
     }
 
-    /** Подготавливает изменения на копии, чтобы ошибка записи не изменила активный кампус. */
-    public String upsertAndSave(Space space, String floorId) throws IOException {
-        if (!space.floorId().value().equals(floorId)) {
-            throw new IllegalArgumentException("Object floor does not match the selected floor");
-        }
-        return upsertAndSaveAll(List.of(space));
-    }
-
-    /** Проверяет и сохраняет все редактируемые объекты вместе, атомарно заменяя файл один раз. */
-    public String upsertAndSaveAll(List<Space> spaces) throws IOException {
-        if (spaces.isEmpty()) throw new IllegalArgumentException("Cannot save an empty object selection");
+    /** Сериализует подготовленный кампус на копии JSON; публикует его после атомарной записи. */
+    @Override
+    public String save(Campus campus) throws IOException {
         JsonValue staged = new JsonReader().parse(json(loadedRoot()));
-        Set<String> changed = new HashSet<>();
-        Map<String, ObjectType> changedTypes = new LinkedHashMap<>();
-        for (Space space : spaces) {
-            ObjectType type = space.objectType();
-            if (type == null) throw new IllegalArgumentException("Object type must be specified");
-            ObjectType previous = changedTypes.putIfAbsent(type.id(), type);
-            if (previous != null && !previous.equals(type)) {
-                throw new IllegalArgumentException("Conflicting object type definitions in the update batch: " + type.name());
-            }
-            if (!changed.add(space.id().value())) throw new IllegalArgumentException("Duplicate object in the update batch");
-            JsonValue entry = findEntry(staged, space, space.floorId().value());
-            setString(entry, "name", space.displayName());
-            setString(entry, "description", space.description() == null ? "" : space.description());
-            setObjectDetails(entry, space);
-            entry.remove("edited");
-            entry.addChild("edited", new JsonValue(true));
-        }
-        updateTypes(staged, changedTypes);
+        writeSpaces(staged, campus);
+        updateTypes(staged, ObjectCatalog.from(campus).types());
         Snapshot next = parse(staged);
         String saved = write(staged);
         current = next;
@@ -103,53 +84,44 @@ public final class ManifestStore {
 
     private Snapshot parse(JsonValue root) {
         Campus campus = parser.parse(root);
-        Set<String> ids = new HashSet<>();
-        Set<String> nodes = new HashSet<>();
-        for (Space space : campus.getAllSpaces()) {
-            if (!ids.add(space.id().value()) || !nodes.add(space.modelNodeName())) {
-                throw new IllegalArgumentException("Duplicate object ID or hitbox: " + space.id().value());
-            }
-        }
         return new Snapshot(root, campus, ObjectCatalog.from(campus));
     }
 
-    private static JsonValue findEntry(JsonValue root, Space space, String floorId) {
-        String id = space.id().value();
-        JsonValue destination = null;
-        boolean ambiguousFloor = false;
-        for (JsonValue building : root.require("buildings")) {
-            for (JsonValue floor : building.require("floors")) {
-                String currentFloor = floor.getString("id");
-                if (currentFloor.equals(floorId)) {
-                    ambiguousFloor = destination != null;
-                    destination = floor;
-                }
-                JsonValue spaces = floor.get("spaces");
-                if (spaces == null) continue;
-                for (JsonValue entry : spaces) {
-                    boolean sameId = id.equals(entry.getString("id"));
-                    boolean sameNode = space.modelNodeName().equals(entry.getString("modelNode"));
-                    if (!sameId && !sameNode) continue;
-                    if (!sameId || !sameNode || !currentFloor.equals(space.floorId().value())) {
-                        throw new IllegalArgumentException("Object ID or hitbox is already used by another object");
+    /** Сохраняет неизвестные поля существующих объектов, обновляя только данные доменной модели. */
+    private void writeSpaces(JsonValue root, Campus campus) {
+        Map<RoomId, Space> originals = new HashMap<>();
+        campus().getAllSpaces().forEach(space -> originals.put(space.id(), space));
+        for (Building building : campus.buildings()) {
+            JsonValue buildingJson = findById(root.require("buildings"), building.id().value());
+            for (Floor floor : building.floors()) {
+                JsonValue floorJson = findById(buildingJson.require("floors"), floor.id().value());
+                Map<String, JsonValue> entries = new HashMap<>();
+                for (JsonValue entry : floorJson.require("spaces")) entries.put(entry.getString("id"), entry);
+                JsonValue spaces = new JsonValue(JsonValue.ValueType.array);
+                for (Space space : floor.spaces()) {
+                    JsonValue entry = entries.get(space.id().value());
+                    if (entry == null) entry = new JsonValue(JsonValue.ValueType.object);
+                    else entry.remove();
+                    if (!space.equals(originals.get(space.id()))) {
+                        setString(entry, "id", space.id().value());
+                        setString(entry, "modelNode", space.modelNodeName());
+                        setString(entry, "name", space.displayName());
+                        setString(entry, "description", space.description() == null ? "" : space.description());
+                        setObjectDetails(entry, space);
+                        entry.remove("edited");
+                        entry.addChild("edited", new JsonValue(space.edited()));
                     }
-                    return entry;
+                    spaces.addChild(entry);
                 }
+                floorJson.remove("spaces");
+                floorJson.addChild("spaces", spaces);
             }
         }
-        if (destination == null || ambiguousFloor || !space.floorId().value().equals(floorId)) {
-            throw new IllegalArgumentException("Could not determine the object floor: " + floorId);
-        }
-        JsonValue spaces = destination.get("spaces");
-        if (spaces == null) {
-            spaces = new JsonValue(JsonValue.ValueType.array);
-            destination.addChild("spaces", spaces);
-        }
-        JsonValue entry = new JsonValue(JsonValue.ValueType.object);
-        entry.addChild("id", new JsonValue(id));
-        entry.addChild("modelNode", new JsonValue(space.modelNodeName()));
-        spaces.addChild(entry);
-        return entry;
+    }
+
+    private static JsonValue findById(JsonValue entries, String id) {
+        for (JsonValue entry : entries) if (entry.getString("id").equals(id)) return entry;
+        throw new IllegalArgumentException("Manifest entry not found: " + id);
     }
 
     private static void setObjectDetails(JsonValue entry, Space space) {
@@ -157,11 +129,7 @@ public final class ManifestStore {
 
         entry.remove("objectAttributes");
         JsonValue values = new JsonValue(JsonValue.ValueType.object);
-        Set<String> used = new HashSet<>();
         for (ObjectAttribute attribute : space.objectAttributes()) {
-            if (!used.add(attribute.key())) {
-                throw new IllegalArgumentException("Duplicate attribute: " + attribute.name());
-            }
             JsonValue value = switch (attribute.kind()) {
                 case INTEGER -> new JsonValue(((Integer) attribute.value()).longValue());
                 case BOOLEAN -> new JsonValue((Boolean) attribute.value());
@@ -173,9 +141,11 @@ public final class ManifestStore {
     }
 
     /** Настройка типа общая для всех его объектов, в том числе не входящих в текущий выбор. */
-    private static void updateTypes(JsonValue root, Map<String, ObjectType> changedTypes) {
+    private static void updateTypes(JsonValue root, List<ObjectType> types) {
         JsonValue definitions = root.require("objectTypes");
-        for (ObjectType type : changedTypes.values()) {
+        Set<String> used = new HashSet<>();
+        for (ObjectType type : types) {
+            used.add(type.id());
             JsonValue definition = null;
             for (JsonValue entry : definitions) {
                 if (entry.getString("id").equals(type.id())) { definition = entry; break; }
@@ -188,12 +158,6 @@ public final class ManifestStore {
             setString(definition, "name", type.name());
             definition.remove("groupBy");
             if (type.groupBy() != null) definition.addChild("groupBy", new JsonValue(type.groupBy()));
-        }
-        Set<String> used = new HashSet<>();
-        for (JsonValue building : root.require("buildings")) {
-            for (JsonValue floor : building.require("floors")) {
-                for (JsonValue space : floor.require("spaces")) used.add(space.getString("objectType"));
-            }
         }
         for (JsonValue entry = definitions.child; entry != null;) {
             JsonValue next = entry.next;

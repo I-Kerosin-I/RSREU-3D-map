@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<uml-diagram name="03 — Запуск и один кадр" version="1">
+    <items>
+        <item attributes="" color="#1e293b" facing="RIGHT" fontSize="15.0" height="60.0" id="title" name="03. Жизненный цикл: собрать приложение → обновлять кадры" operations="" orientation="HORIZONTAL" parentId="" type="TEXT" width="1400.0" x="30.0" y="30.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="25.0" id="start" name="" operations="" orientation="HORIZONTAL" parentId="" type="INITIAL" width="25.0" x="252.5" y="90.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="launch" name="DesktopLauncher.main()&#10;Окно + LWJGL3 → MapGame" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="30.0" y="150.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="create" name="MapGame.create()&#10;Камера, контроллер, SceneManager, свет" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="30.0" y="310.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="scene" name="loadScene() → SceneLoader&#10;GLB → Scene → ModelInstance" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="30.0" y="470.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="interactive" name="RoomMaterialManager → renderPasses&#10;RoomPicker → RoomHighlighter" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="30.0" y="630.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="data" name="loadCampus() → ManifestStore.load()&#10;Repository → FindRoomsUseCase → Controller" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="30.0" y="790.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="hud" name="Связать MapActions и callback-и&#10;Создать MapHud; Stage первым во вводе" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="30.0" y="950.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="frame" name="MapGame.render() — начало кадра&#10;hud.act(dt) → WorkArea → viewport" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="720.0" y="150.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="camera" name="cameraController.update()&#10;updatePointerState() → hover / picking" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="720.0" y="310.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="materials" name="roomMaterials.update(dt)&#10;Анимация alpha / цвета / enabled" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="720.0" y="470.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="clear" name="Очистить цвет и глубину&#10;camera.update(); sceneManager.update(dt)" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="720.0" y="630.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="render" name="Polygon offset (0, 2)&#10;sceneManager.render(); затем hud.draw()" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="470.0" x="720.0" y="790.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="110.0" id="again" name="Продолжить?" operations="" orientation="HORIZONTAL" parentId="" type="DECISION" width="210.0" x="850.0" y="950.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="30.0" id="end" name="" operations="" orientation="HORIZONTAL" parentId="" type="FINAL" width="30.0" x="1720.0" y="990.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="100.0" id="dispose" name="MapGame.dispose()&#10;Освободить UI, тему, SceneManager, loader" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="460.0" x="1160.0" y="955.0"/>
+        <item attributes="" color="#fff3cd" facing="RIGHT" fontSize="15.0" height="185.0" id="input" name="Ввод: InputMultiplexer(Stage, CameraInputController).&#10;UI может поглотить событие первым. Дополнительно&#10;проверяется isPointerOverUi; текстовое поле&#10;блокирует WASD. WorkArea согласует рисование,&#10;проекцию камеры и picking после изменения панелей." operations="" orientation="HORIZONTAL" parentId="" type="NOTE" width="770.0" x="0.0" y="1060.0"/>
+    </items>
+    <links>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s0" label="" messagePosition="0.35" routing="DIRECT" source="start" sourceMultiplicity="" target="launch" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s1" label="" messagePosition="0.35" routing="DIRECT" source="launch" sourceMultiplicity="" target="create" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s2" label="" messagePosition="0.35" routing="DIRECT" source="create" sourceMultiplicity="" target="scene" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s3" label="" messagePosition="0.35" routing="DIRECT" source="scene" sourceMultiplicity="" target="interactive" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s4" label="" messagePosition="0.35" routing="DIRECT" source="interactive" sourceMultiplicity="" target="data" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s5" label="" messagePosition="0.35" routing="DIRECT" source="data" sourceMultiplicity="" target="hud" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s6" label="create() завершён" messagePosition="0.35" routing="CURVED" source="hud" sourceMultiplicity="" target="frame" targetMultiplicity="" type="CONTROL_FLOW">
+            <bend targetWeightX="0.5" targetWeightY="0.0" x="610.0" y="1000.0"/>
+            <bend targetWeightX="0.5" targetWeightY="1.0" x="610.0" y="195.0"/>
+        </link>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="f1" label="" messagePosition="0.35" routing="DIRECT" source="frame" sourceMultiplicity="" target="camera" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="f2" label="" messagePosition="0.35" routing="DIRECT" source="camera" sourceMultiplicity="" target="materials" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="f3" label="" messagePosition="0.35" routing="DIRECT" source="materials" sourceMultiplicity="" target="clear" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="f4" label="" messagePosition="0.35" routing="DIRECT" source="clear" sourceMultiplicity="" target="render" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="f5" label="" messagePosition="0.35" routing="DIRECT" source="render" sourceMultiplicity="" target="again" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="loop" label="следующий кадр" messagePosition="0.35" routing="CURVED" source="again" sourceMultiplicity="" target="frame" targetMultiplicity="" type="CONTROL_FLOW">
+            <bend targetWeightX="0.5" targetWeightY="0.0" x="650.0" y="1005.0"/>
+            <bend targetWeightX="0.5" targetWeightY="1.0" x="650.0" y="195.0"/>
+        </link>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="stop" label="закрытие" messagePosition="0.35" routing="DIRECT" source="again" sourceMultiplicity="" target="dispose" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="e" label="" messagePosition="0.35" routing="DIRECT" source="dispose" sourceMultiplicity="" target="end" targetMultiplicity="" type="CONTROL_FLOW"/>
+    </links>
+</uml-diagram>

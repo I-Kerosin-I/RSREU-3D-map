@@ -15,6 +15,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import org.rsreu.map.application.port.CampusStore;
+import org.rsreu.map.application.usecase.SaveRoomsUseCase;
 import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectCatalog;
@@ -61,7 +63,17 @@ public final class RoomEditorTest {
             var saved = new AtomicReference<List<Space>>();
             var original = object("101", 20, true, "ЭВМ");
             var second = object("102", 30, false, "Математика");
-            var editor = new RoomEditorPanel(theme, saved::set);
+            CampusStore store = new CampusStore() {
+                private Campus current = RoomEditorTest.campus(original, second);
+                @Override public Campus campus() { return current; }
+                @Override public String save(Campus next) { current = next; return "memory"; }
+            };
+            var saveRooms = new SaveRoomsUseCase(store);
+            var editor = new RoomEditorPanel(theme, request -> {
+                var result = saveRooms.execute(request);
+                saved.set(request.originals().stream().map(space -> result.campus().getAllSpaces().stream()
+                    .filter(updated -> updated.id().equals(space.id())).findFirst().orElseThrow()).toList());
+            });
             Table root = new Table();
             root.setFillParent(true);
             root.add().grow();

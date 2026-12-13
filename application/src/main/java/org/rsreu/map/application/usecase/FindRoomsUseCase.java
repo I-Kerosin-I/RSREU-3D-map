@@ -2,10 +2,12 @@ package org.rsreu.map.application.usecase;
 
 import org.rsreu.map.application.port.CampusRepository;
 import org.rsreu.map.domain.campus.Campus;
+import org.rsreu.map.domain.campus.ObjectCatalog;
 import org.rsreu.map.domain.campus.Space;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Сценарий поиска аудиторий и помещений по запросу или категории.
@@ -30,7 +32,7 @@ public class FindRoomsUseCase {
         }
 
         Campus campus = campusRepository.getCampus();
-        String lowerQuery = query.toLowerCase().trim();
+        String lowerQuery = query.toLowerCase(Locale.ROOT).trim();
 
         return campus.getAllSpaces().stream()
             .filter(space -> matchesQuery(space, lowerQuery))
@@ -42,7 +44,7 @@ public class FindRoomsUseCase {
      * Возвращает объекты типа, при необходимости ограничивая выборку значением атрибута группировки.
      *
      * @param typeId идентификатор типа
-     * @param group значение группы или {@code null} для всего типа
+     * @param group значение группы (регистр и лишние пробелы не учитываются) или {@code null} для всего типа
      */
     public List<Space> findByType(String typeId, String group) {
         if (typeId == null) {
@@ -52,16 +54,17 @@ public class FindRoomsUseCase {
         Campus campus = campusRepository.getCampus();
         return campus.getAllSpaces().stream()
             .filter(space -> space.objectType() != null && space.objectType().id().equals(typeId))
-            .filter(space -> group == null || group.equals(space.objectGroup()))
+            .filter(space -> group == null || (space.objectGroup() != null
+                && ObjectCatalog.key(group).equals(ObjectCatalog.key(space.objectGroup()))))
             .sorted(Comparator.comparing(Space::displayName))
             .toList();
     }
 
     private boolean matchesQuery(Space space, String lowerQuery) {
-        if (space.displayName().toLowerCase().contains(lowerQuery)) {
+        if (space.displayName().toLowerCase(Locale.ROOT).contains(lowerQuery)) {
             return true;
         }
         String description = space.description();
-        return description != null && description.toLowerCase().contains(lowerQuery);
+        return description != null && description.toLowerCase(Locale.ROOT).contains(lowerQuery);
     }
 }

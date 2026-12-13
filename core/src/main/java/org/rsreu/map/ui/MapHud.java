@@ -17,6 +17,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
+import org.rsreu.map.application.usecase.SaveRoomsUseCase;
 import org.rsreu.map.controller.MapController;
 import org.rsreu.map.content.ManifestStore;
 import org.rsreu.map.domain.campus.Space;
@@ -62,6 +63,7 @@ public final class MapHud implements Disposable {
     private float displayedScheduleWidth = SCHEDULE_WIDTH;
     private final MapController controller;
     private final ManifestStore manifestStore;
+    private final SaveRoomsUseCase saveRooms;
 
     private final SearchBar searchBar;
     private final SearchResultsPanel resultsPanel;
@@ -94,6 +96,7 @@ public final class MapHud implements Disposable {
                   ManifestStore manifestStore, Function<String, String> floorIdResolver) {
         this.controller = controller;
         this.manifestStore = manifestStore;
+        this.saveRooms = new SaveRoomsUseCase(manifestStore);
 
         stage = new Stage(new ScreenViewport());
 
@@ -340,10 +343,10 @@ public final class MapHud implements Disposable {
             Gdx.app.getClipboard().setContents(space.id().value()))));
     }
 
-    private void onRoomsSaved(java.util.List<Space> spaces) throws IOException {
-        String path = manifestStore.upsertAndSaveAll(spaces);
-        controller.replaceCampus(manifestStore.campus());
-        statusBar.setTransient("Сохранено объектов: " + spaces.size() + " · " + path);
+    private void onRoomsSaved(SaveRoomsUseCase.Request request) throws IOException {
+        var result = saveRooms.execute(request);
+        controller.replaceCampus(result.campus());
+        statusBar.setTransient("Сохранено объектов: " + result.changedCount() + " · " + result.path());
     }
 
     private void saveManifest() {

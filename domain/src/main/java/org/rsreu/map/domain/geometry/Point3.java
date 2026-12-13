@@ -6,9 +6,6 @@ package org.rsreu.map.domain.geometry;
  */
 public record Point3(float x, float y, float z) {
 
-    public Point3 {
-        // Записи record уже неизменяемы; этот блок оставлен для возможной будущей проверки.
-    }
 
     /**
      * Прибавляет другую точку к этой.

@@ -422,7 +422,7 @@ public final class SchedulePanel {
 
         String lastDay = null;
         for (ScheduleLesson lesson : lessonsList) {
-            String day = dayTitle(lesson);
+            String day = lesson.dayTitle();
             if (!day.equals(lastDay)) {
                 Label dayLabel = new Label(day, theme.skin(), "hint");
                 lessons.add(dayLabel).left().growX()
@@ -434,25 +434,6 @@ public final class SchedulePanel {
             lessons.add(lessonRow(lesson)).left().growX().minWidth(0).padBottom(UiTheme.SPACE_S);
             lessons.row();
         }
-    }
-
-    /**
-     * «Понедельник · 16.11» — сайт предоставляет день недели и дату,
-     * иногда в одной ячейке.
-     */
-    private static String dayTitle(ScheduleLesson lesson) {
-        String weekday = lesson.weekday() == null ? "" : lesson.weekday().trim();
-        String date = lesson.date() == null ? "" : lesson.date().trim();
-        if (!date.isEmpty() && weekday.contains(date)) {
-            // Ячейка дня недели содержит и дату: разделяем их
-            // и соединяем в едином порядке.
-            String day = weekday.replace(date, " ").trim();
-            return day.isEmpty() ? date : day + " · " + date;
-        }
-        if (weekday.isEmpty()) {
-            return date;
-        }
-        return date.isEmpty() ? weekday : weekday + " · " + date;
     }
 
     /**

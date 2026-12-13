@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1576.0" height="1376.0" viewBox="-8.0 -18.0 1576.0 1376.0">
+<defs><clipPath id="clip1" clipPathUnits="userSpaceOnUse"><path d="M 30.0 10.0 h 1400.0 v 60.0 h -1400.0 Z "/></clipPath></defs>
+<rect x="-8.0" y="-18.0" width="1576.0" height="1376.0" fill="white"/>
+<g>
+<g transform="matrix(1.0 0.0 -0.0 1.0 0.0 0.0)">
+<g>
+<text xml:space="preserve" x="36.0" y="31.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#1e293b" fill-opacity="1.0" stroke="none" clip-path="url(#clip1)">04. Клик по комнате: от луча до состояния UI</text>
+</g>
+</g>
+</g>
+<g>
+<rect x="20.0" y="110.0" width="260.0" height="32.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="20.0" y="109.25" width="260.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="20.0" y="141.25" width="260.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="19.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="279.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="150.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">CameraInputController</text>
+</g>
+<path d="M 150.0 142.0 L 150.0 1080.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="310.0" y="110.0" width="220.0" height="32.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="310.0" y="109.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="310.0" y="141.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="309.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="529.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="420.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">RoomHighlighter</text>
+</g>
+<path d="M 420.0 142.0 L 420.0 1080.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="550.0" y="110.0" width="220.0" height="32.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="550.0" y="109.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="550.0" y="141.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="549.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="769.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="660.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">RoomPicker</text>
+</g>
+<path d="M 660.0 142.0 L 660.0 1080.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="790.0" y="110.0" width="260.0" height="32.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="790.0" y="109.25" width="260.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="790.0" y="141.25" width="260.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="789.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1049.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="920.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">MapGame / MapActions</text>
+</g>
+<path d="M 920.0 142.0 L 920.0 1080.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="1080.0" y="110.0" width="220.0" height="32.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="1080.0" y="109.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1080.0" y="141.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1079.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1299.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1190.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">MapController</text>
+</g>
+<path d="M 1190.0 142.0 L 1190.0 1080.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<rect x="1320.0" y="110.0" width="220.0" height="32.0" fill="#e8f1ff" fill-opacity="1.0" stroke="none"/>
+<rect x="1320.0" y="109.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1320.0" y="141.25" width="220.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1319.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<rect x="1539.25" y="110.0" width="1.5" height="32.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1430.0" y="128.0" text-anchor="middle" font-family="Segoe UI" font-size="15.0" font-weight="bold" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">MapHud / UI</text>
+</g>
+<path d="M 1430.0 142.0 L 1430.0 1080.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5.0 4.0"/>
+</g>
+<g>
+<polygon points="20.0,1140.0 702.0,1140.0 720.0,1158.0 720.0,1305.0 20.0,1305.0" fill="#fff3cd" fill-opacity="1.0" stroke="none"/>
+<polygon points="20.0,1140.0 702.0,1140.0 720.0,1158.0 720.0,1305.0 20.0,1305.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 702.0 1140.0 L 702.0 1158.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 702.0 1158.0 L 720.0 1158.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<g>
+<text xml:space="preserve" x="30.0" y="1167.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Picking.getPickRay использует WorkArea.</text>
+<text xml:space="preserve" x="30.0" y="1186.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">RoomPicker проверяет кешированные мировые AABB</text>
+<text xml:space="preserve" x="30.0" y="1205.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">и выбирает ближайшее пересечение.</text>
+<text xml:space="preserve" x="30.0" y="1224.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">lockedFloor отсекает хитбоксы скрытых этажей.</text>
+</g>
+</g>
+<g>
+<polygon points="800.0,1140.0 1522.0,1140.0 1540.0,1158.0 1540.0,1330.0 800.0,1330.0" fill="#fff3cd" fill-opacity="1.0" stroke="none"/>
+<polygon points="800.0,1140.0 1522.0,1140.0 1540.0,1158.0 1540.0,1330.0 800.0,1330.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1522.0 1140.0 L 1522.0 1158.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1522.0 1158.0 L 1540.0 1158.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<g>
+<text xml:space="preserve" x="810.0" y="1167.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Шаг 7 меняет цели материалов:</text>
+<text xml:space="preserve" x="810.0" y="1186.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">этаж выбранной комнаты виден, остальные скрыты;</text>
+<text xml:space="preserve" x="810.0" y="1205.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">выбранный хитбокс остаётся подсвеченным.</text>
+<text xml:space="preserve" x="810.0" y="1224.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">В focusRoom() также вызывается flyCameraTo():</text>
+<text xml:space="preserve" x="810.0" y="1243.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">boundsOf(hitbox) → cameraController.flyTo(center, 4).</text>
+</g>
+</g>
+<g>
+<polygon points="440.0,930.0 1182.0,930.0 1200.0,948.0 1200.0,1070.0 440.0,1070.0" fill="#fff3cd" fill-opacity="1.0" stroke="none"/>
+<polygon points="440.0,930.0 1182.0,930.0 1200.0,948.0 1200.0,1070.0 440.0,1070.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1182.0 930.0 L 1182.0 948.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 1182.0 948.0 L 1200.0 948.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<g>
+<text xml:space="preserve" x="450.0" y="957.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Шаг 5 сначала создаёт новый MapUiState,</text>
+<text xml:space="preserve" x="450.0" y="976.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">затем выполняет MapActions и уведомляет UI.</text>
+<text xml:space="preserve" x="450.0" y="995.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">UI не редактирует 3D-узлы напрямую.</text>
+<text xml:space="preserve" x="450.0" y="1014.0" text-anchor="start" font-family="Segoe UI" font-size="15.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">Клик по результату поиска сразу начинает с selectObject().</text>
+</g>
+</g>
+<g>
+<rect x="150.0" y="234.25" width="270.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="420.0,235.0 403.0,243.0 403.0,227.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="420.0,235.0 403.0,243.0 403.0,227.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="214.656005859375" y="214.9404296875" width="140.68798828125" height="16.0595703125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="217.656005859375" y="227.9404296875" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">1: onClick(x, y, additive)</text>
+</g>
+</g>
+<g>
+<rect x="420.0" y="314.25" width="240.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="660.0,315.0 643.0,323.0 643.0,307.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="660.0,315.0 643.0,323.0 643.0,307.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="468.884765625" y="294.9404296875" width="142.23046875" height="16.0595703125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="471.884765625" y="307.9404296875" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">2: pick(ray, lockedFloor)</text>
+</g>
+</g>
+<g>
+<path d="M 660.0 390.0 L 420.0 390.0 " fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="7.0 5.0"/>
+<path d="M 432.0 384.0 L 420.0 390.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M 432.0 396.0 L 420.0 390.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="453.36474609375" y="371.0" width="173.2705078125" height="15.0" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="456.36474609375" y="384.0" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">3: имя ближайшего *_hitbox</text>
+</g>
+</g>
+<g>
+<rect x="420.0" y="469.25" width="500.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="920.0,470.0 903.0,478.0 903.0,462.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="920.0,470.0 903.0,478.0 903.0,462.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="664.76" y="450.9306640625" width="233.94140625" height="15.0693359375" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="667.76" y="463.9306640625" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">4: roomClickedHandler(hitbox, additive)</text>
+</g>
+</g>
+<g>
+<rect x="920.0" y="549.25" width="270.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1190.0,550.0 1173.0,558.0 1173.0,542.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1190.0,550.0 1173.0,558.0 1173.0,542.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="989.359619140625" y="529.9404296875" width="131.28076171875" height="16.0595703125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="992.359619140625" y="542.9404296875" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">5: selectObject(space)</text>
+</g>
+</g>
+<g>
+<rect x="920.0" y="639.25" width="270.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="920.0,640.0 937.0,632.0 937.0,648.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="920.0,640.0 937.0,632.0 937.0,648.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="941.01" y="620.9306640625" width="239.0322265625" height="15.0693359375" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="944.01" y="633.9306640625" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">6: actions.focusRoom(modelNodeName)</text>
+</g>
+</g>
+<g>
+<rect x="420.0" y="719.25" width="500.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="420.0,720.0 437.0,712.0 437.0,728.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="420.0,720.0 437.0,712.0 437.0,728.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="664.76" y="700.9306640625" width="193.69091796875" height="15.0693359375" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="667.76" y="713.9306640625" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">7: selectRoom() → selectRooms()</text>
+</g>
+</g>
+<g>
+<rect x="1190.0" y="874.25" width="240.0" height="1.5" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1430.0,875.0 1413.0,883.0 1413.0,867.0" fill="#334155" fill-opacity="1.0" stroke="none"/>
+<polygon points="1430.0,875.0 1413.0,883.0 1413.0,867.0" fill="none" stroke="#334155" stroke-opacity="1.0" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="1220.78125" y="854.9404296875" width="178.4375" height="16.0595703125" fill="#ffffff" fill-opacity="1.0" stroke="none"/>
+<g>
+<text xml:space="preserve" x="1223.78125" y="867.9404296875" text-anchor="start" font-family="Segoe UI" font-size="13.0" font-weight="normal" font-style="normal" fill="#334155" fill-opacity="1.0" stroke="none">8: notifyListeners(MapUiState)</text>
+</g>
+</g>
+</svg>

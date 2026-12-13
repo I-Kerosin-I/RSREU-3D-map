@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<uml-diagram name="07 — Сохранение метаданных" version="1">
+    <items>
+        <item attributes="" color="#1e293b" facing="RIGHT" fontSize="15.0" height="65.0" id="title" name="07. Редактор: подготовить → проверить → сохранить → опубликовать" operations="" orientation="HORIZONTAL" parentId="" type="TEXT" width="1400.0" x="30.0" y="10.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="25.0" id="start" name="" operations="" orientation="HORIZONTAL" parentId="" type="INITIAL" width="25.0" x="290.0" y="100.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="edit" name="RoomEditorPanel.save()&#10;Один объект / массовое изменение через SpaceEdit" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="30.0" y="160.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="handler" name="MapHud.onRoomsSaved(spaces)&#10;→ ManifestStore.upsertAndSaveAll(spaces)" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="30.0" y="350.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="stage" name="Создать копию JSON дерева&#10;Обновить / добавить записи; edited=true" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="30.0" y="540.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="validate" name="parse(staged) → новый Snapshot&#10;Проверить поля, уникальность ID / modelNode" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="30.0" y="730.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="write" name="Записать временный файл рядом с manifest&#10;Files.move(REPLACE_EXISTING, ATOMIC_MOVE)" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="30.0" y="920.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="120.0" id="ok" name="Запись успешна?" operations="" orientation="HORIZONTAL" parentId="" type="DECISION" width="250.0" x="190.0" y="1130.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="commit" name="current = next&#10;Только теперь новый Campus становится активным" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="780.0" y="1130.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="publish" name="MapHud → controller.replaceCampus(campus)&#10;Repository.replaceCampus() → reindex()" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="780.0" y="920.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="notify" name="Обновить поиск и активный выбор&#10;notifyListeners() → дерево / инспектор / редактор" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="780.0" y="730.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="105.0" id="error" name="Ошибка в RoomEditorPanel&#10;Показать сообщение; сохранить введённые данные" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="560.0" x="30.0" y="1390.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="25.0" id="end" name="" operations="" orientation="HORIZONTAL" parentId="" type="FINAL" width="25.0" x="1030.0" y="550.0"/>
+        <item attributes="" color="#fff3cd" facing="RIGHT" fontSize="15.0" height="200.0" id="transaction" name="Активный Snapshot не меняется до успешной записи.&#10;Ошибка при проверке или замене файла оставляет&#10;предыдущие данные активными. Временный файл&#10;удаляется в finally. Атомарное перемещение&#10;требует поддержки файловой системы." operations="" orientation="HORIZONTAL" parentId="" type="NOTE" width="680.0" x="780.0" y="1400.0"/>
+        <item attributes="" color="#fff3cd" facing="RIGHT" fontSize="15.0" height="200.0" id="draft" name="Незарегистрированный хитбокс можно выбрать&#10;в edit mode: контроллер создаёт draft Space.&#10;При сохранении запись добавляется в нужный этаж.&#10;ID и modelNode остаются ключами связи с GLB.&#10;Сохранённые edited=true объекты видны в дереве." operations="" orientation="HORIZONTAL" parentId="" type="NOTE" width="680.0" x="780.0" y="160.0"/>
+    </items>
+    <links>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="s" label="" messagePosition="0.35" routing="DIRECT" source="start" sourceMultiplicity="" target="edit" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="a" label="" messagePosition="0.35" routing="DIRECT" source="edit" sourceMultiplicity="" target="handler" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="b" label="" messagePosition="0.35" routing="DIRECT" source="handler" sourceMultiplicity="" target="stage" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="c" label="" messagePosition="0.35" routing="DIRECT" source="stage" sourceMultiplicity="" target="validate" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="d" label="" messagePosition="0.35" routing="DIRECT" source="validate" sourceMultiplicity="" target="write" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="e" label="" messagePosition="0.35" routing="DIRECT" source="write" sourceMultiplicity="" target="ok" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="yes" label="да" messagePosition="0.35" routing="DIRECT" source="ok" sourceMultiplicity="" target="commit" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="no" label="нет" messagePosition="0.35" routing="DIRECT" source="ok" sourceMultiplicity="" target="error" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="p" label="" messagePosition="0.35" routing="DIRECT" source="commit" sourceMultiplicity="" target="publish" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="q" label="" messagePosition="0.35" routing="DIRECT" source="publish" sourceMultiplicity="" target="notify" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="z" label="" messagePosition="0.35" routing="DIRECT" source="notify" sourceMultiplicity="" target="end" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="validationerr" label="ошибка проверки" messagePosition="0.35" routing="CURVED" source="validate" sourceMultiplicity="" target="error" targetMultiplicity="" type="CONTROL_FLOW">
+            <bend targetWeightX="0.5" targetWeightY="0.0" x="-90.0" y="780.0"/>
+            <bend targetWeightX="0.5" targetWeightY="0.9962121212121212" x="-90.0" y="1440.0"/>
+        </link>
+    </links>
+</uml-diagram>

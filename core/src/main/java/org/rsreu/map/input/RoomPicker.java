@@ -64,9 +64,8 @@ public final class RoomPicker {
      * @param allowedFloor этаж, хитбоксы которого участвуют в проверке, или {@code null} для всех этажей
      */
     public String pick(Ray ray, String allowedFloor) {
-        if (ray == null) {
-            return null;
-        }
+        if (ray == null) return null;
+
         String best = null;
         float bestDistance = Float.MAX_VALUE;
         for (Node hitbox : hitboxes) {

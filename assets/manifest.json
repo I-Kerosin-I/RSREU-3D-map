@@ -34,33 +34,36 @@
 					},
 					{
 						"id": "main_room_102k",
-						"name": "а.102k",
 						"modelNode": "main_room_102k_hitbox",
+						"name": "а.102к",
 						"description": "Лаборатория кафедры ИИБМТ",
-						"edited": true,
 						"objectType": "аудитория",
 						"objectAttributes": {
 							"Кафедра": "ИИБМТ"
-						}
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_102l",
 						"modelNode": "main_room_102l_hitbox",
-						"name": "а.102l",
+						"name": "а.102л",
 						"description": "Лаборатория кафедры ИИБМТ",
-						"edited": true,
 						"objectType": "аудитория",
 						"objectAttributes": {
 							"Кафедра": "ИИБМТ"
-						}
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_102m",
-						"name": "а.102m",
 						"modelNode": "main_room_102m_hitbox",
+						"name": "а.102м",
 						"description": "Отдел метрологии и стандартизации",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "аудитория",
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_103",
@@ -75,11 +78,11 @@
 					},
 					{
 						"id": "main_room_104",
-						"name": "а.104",
 						"modelNode": "main_room_104_hitbox",
+						"name": "Управление непрерывного образования",
 						"description": "Директор ИДПО",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_105",
@@ -288,10 +291,10 @@
 					{
 						"id": "main_room_124",
 						"modelNode": "main_room_124_hitbox",
-						"name": "а.124",
-						"description": "ЦДО",
-						"edited": true,
-						"objectType": "аудитория"
+						"name": "ЦДО",
+						"description": "Цент дистанционного образования (а.124)",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_125",
@@ -416,11 +419,11 @@
 					},
 					{
 						"id": "main_room_133",
-						"name": "а.133",
 						"modelNode": "main_room_133_hitbox",
-						"description": "Начальник охраны",
-						"edited": true,
-						"objectType": "аудитория"
+						"name": "Начальник охраны",
+						"description": "а.133",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_134",
@@ -445,11 +448,11 @@
 					},
 					{
 						"id": "main_room_135a",
-						"name": "а.135a",
 						"modelNode": "main_room_135a_hitbox",
+						"name": "а.135a",
 						"description": "АХО",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_136",
@@ -464,35 +467,35 @@
 					},
 					{
 						"id": "main_room_139",
-						"name": "а.139",
 						"modelNode": "main_room_139_hitbox",
-						"description": "Военно-учётный стол",
-						"edited": true,
-						"objectType": "аудитория"
+						"name": "Военно-учётный стол",
+						"description": "а.139",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_139a",
-						"name": "а.139a",
 						"modelNode": "main_room_139a_hitbox",
-						"description": "Начальник 2-го отдела",
-						"edited": true,
-						"objectType": "аудитория"
+						"name": "Начальник 2-го отдела",
+						"description": "а.139a",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_145",
-						"name": "а.145",
 						"modelNode": "main_room_145_hitbox",
+						"name": "а.145",
 						"description": "ОКИС ОИР",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_147",
-						"name": "а.147",
 						"modelNode": "main_room_147_hitbox",
+						"name": "а.147",
 						"description": "Начальник управления телеком. и инфо. ресурсов",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_149",
@@ -523,11 +526,11 @@
 					},
 					{
 						"id": "main_room_153",
-						"name": "а.153",
 						"modelNode": "main_room_153_hitbox",
+						"name": "а.153",
 						"description": "Гл. инженер, гл. энергетик, гл. механик",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_153a",
@@ -542,11 +545,11 @@
 					},
 					{
 						"id": "main_room_153b",
-						"name": "а.153b",
 						"modelNode": "main_room_153b_hitbox",
+						"name": "а.153b",
 						"description": "ЦМТСО",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_155",
@@ -589,15 +592,19 @@
 					},
 					{
 						"id": "main_room_1Archive1",
-						"name": "Архив (2)",
 						"modelNode": "main_room_1Archive1_hitbox",
-						"objectType": "другое"
+						"name": "Архив (2)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1Archive",
-						"name": "Архив",
 						"modelNode": "main_room_1Archive_hitbox",
-						"objectType": "другое"
+						"name": "Архив",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1buffet_1L",
@@ -620,62 +627,80 @@
 						"modelNode": "main_room_1copy_center_hitbox",
 						"name": "Копи-центр",
 						"description": "Подготовительные курсы и копировальный центр.",
-						"edited": true,
-						"objectType": "другое"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1estimate",
-						"name": "Сметный отдел",
 						"modelNode": "main_room_1estimate_hitbox",
-						"objectType": "другое"
+						"name": "Сметный отдел",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1gym",
-						"name": "Спортивный зал",
 						"modelNode": "main_room_1gym_hitbox",
-						"objectType": "другое"
+						"name": "Спортивный зал",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1head_of_department",
-						"name": "Кабинет руководителя подразделения",
 						"modelNode": "main_room_1head_of_department_hitbox",
-						"objectType": "другое"
+						"name": "Кабинет руководителя подразделения",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1head_of_security_department",
-						"name": "Кабинет начальника отдела охраны",
 						"modelNode": "main_room_1head_of_security_department_hitbox",
-						"objectType": "другое"
+						"name": "Кабинет начальника отдела охраны",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1kassa",
-						"name": "Касса",
 						"modelNode": "main_room_1kassa_hitbox",
-						"objectType": "другое"
+						"name": "Касса",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1Locker_F1",
-						"name": "Женская раздевалка (2)",
 						"modelNode": "main_room_1Locker_F1_hitbox",
-						"objectType": "другое"
+						"name": "Женская раздевалка (2)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1Locker_F",
-						"name": "Женская раздевалка",
 						"modelNode": "main_room_1Locker_F_hitbox",
-						"objectType": "другое"
+						"name": "Женская раздевалка",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1Locker_M",
-						"name": "Мужская раздевалка",
 						"modelNode": "main_room_1Locker_M_hitbox",
-						"objectType": "другое"
+						"name": "Мужская раздевалка",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1medical",
-						"name": "Медпункт",
 						"modelNode": "main_room_1medical_hitbox",
-						"objectType": "другое"
+						"name": "Медпункт",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1pomeshenie_SAPR_VS",
@@ -701,59 +726,75 @@
 					},
 					{
 						"id": "main_room_1secretary_of_the_rectors_council",
-						"name": "Секретарь совета ректора",
 						"modelNode": "main_room_1secretary_of_the_rectors_council_hitbox",
+						"name": "Секретарь совета ректора",
 						"description": "Секретарь совета ректоров",
-						"edited": true,
-						"objectType": "другое"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1security",
-						"name": "Охрана",
 						"modelNode": "main_room_1security_hitbox",
-						"objectType": "другое"
+						"name": "Охрана",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1Shower_F1",
-						"name": "Женская душевая (2)",
 						"modelNode": "main_room_1Shower_F1_hitbox",
-						"objectType": "другое"
+						"name": "Женская душевая (2)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1Shower_F",
-						"name": "Женская душевая",
 						"modelNode": "main_room_1Shower_F_hitbox",
-						"objectType": "другое"
+						"name": "Женская душевая",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1Shower_M",
-						"name": "Мужская душевая",
 						"modelNode": "main_room_1Shower_M_hitbox",
-						"objectType": "другое"
+						"name": "Мужская душевая",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1telecom_department",
-						"name": "Отдел связи",
 						"modelNode": "main_room_1telecom_department_hitbox",
-						"objectType": "другое"
+						"name": "Отдел связи",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1telecommunications_department",
-						"name": "Отдел телекоммуникаций",
 						"modelNode": "main_room_1telecommunications_department_hitbox",
-						"objectType": "другое"
+						"name": "Отдел телекоммуникаций",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1wardrobe_l",
-						"name": "Гардероб (левый)",
 						"modelNode": "main_room_1wardrobe_l_hitbox",
-						"objectType": "другое"
+						"name": "Гардероб (левый)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1wardrobe_r",
-						"name": "Гардероб (правый)",
 						"modelNode": "main_room_1wardrobe_r_hitbox",
-						"objectType": "другое"
+						"name": "Гардероб (правый)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_1WC_F0",
@@ -831,9 +872,11 @@
 					},
 					{
 						"id": "main_room_boiler",
-						"name": "Котельная",
 						"modelNode": "main_room_boiler_hitbox",
-						"objectType": "другое"
+						"name": "Котельная",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					}
 				]
 			},
@@ -867,9 +910,14 @@
 					},
 					{
 						"id": "main_room_202",
-						"name": "а.202",
 						"modelNode": "main_room_202_hitbox",
-						"objectType": "аудитория"
+						"name": "а.202",
+						"description": "",
+						"objectType": "аудитория",
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_203a",
@@ -892,15 +940,22 @@
 					},
 					{
 						"id": "main_room_204",
-						"name": "а.204",
 						"modelNode": "main_room_204_hitbox",
-						"objectType": "аудитория"
+						"name": "а.204",
+						"description": "",
+						"objectType": "аудитория",
+						"objectAttributes": {
+							"Кафедра": "ИИБМТ"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_204a",
-						"name": "а.204a",
 						"modelNode": "main_room_204a_hitbox",
-						"objectType": "аудитория"
+						"name": "а.204a",
+						"description": "Лаборатория нейросетевых технологий",
+						"objectType": "аудитория",
+						"edited": true
 					},
 					{
 						"id": "main_room_206-1",
@@ -970,11 +1025,11 @@
 					},
 					{
 						"id": "main_room_207a",
-						"name": "а.207a",
 						"modelNode": "main_room_207a_hitbox",
+						"name": "а.207a",
 						"description": "Кладовая ЭВМ",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_208",
@@ -1093,10 +1148,11 @@
 					},
 					{
 						"id": "main_room_217",
-						"name": "а.217",
 						"modelNode": "main_room_217_hitbox",
+						"name": "а.217",
 						"description": "Бухгалтерия",
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_218",
@@ -1107,19 +1163,19 @@
 					},
 					{
 						"id": "main_room_219",
-						"name": "а.219",
 						"modelNode": "main_room_219_hitbox",
+						"name": "а.219",
 						"description": "Бухгалтерия",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_219a",
-						"name": "а.219a",
 						"modelNode": "main_room_219a_hitbox",
+						"name": "а.219a",
 						"description": "Бухгалтерия",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_220",
@@ -1129,11 +1185,11 @@
 					},
 					{
 						"id": "main_room_221",
-						"name": "а.221",
 						"modelNode": "main_room_221_hitbox",
+						"name": "а.221",
 						"description": "Кабинет магистров",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_224",
@@ -1145,27 +1201,27 @@
 					},
 					{
 						"id": "main_room_225a",
-						"name": "а.225a",
 						"modelNode": "main_room_225a_hitbox",
+						"name": "а.225a",
 						"description": "Бухгалтерия",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_225b",
-						"name": "а.225b",
 						"modelNode": "main_room_225b_hitbox",
+						"name": "а.225b",
 						"description": "Бухгалтерия",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_225v",
-						"name": "а.225v",
 						"modelNode": "main_room_225v_hitbox",
+						"name": "а.225v",
 						"description": "Бухгалтерия",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_226",
@@ -1177,58 +1233,59 @@
 					},
 					{
 						"id": "main_room_228",
-						"name": "а.228",
 						"modelNode": "main_room_228_hitbox",
+						"name": "а.228",
 						"description": "Профком сотрудников",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_228a",
-						"name": "а.228a",
 						"modelNode": "main_room_228a_hitbox",
+						"name": "а.228a",
 						"description": "Институт магистратуры и аспирантуры",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_228b",
-						"name": "а.228b",
 						"modelNode": "main_room_228b_hitbox",
+						"name": "а.228b",
 						"description": "Учебный отдел",
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_229",
-						"name": "а.229",
 						"modelNode": "main_room_229_hitbox",
+						"name": "а.229",
 						"description": "Начальник учебного отдела",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_229a",
-						"name": "а.229a",
 						"modelNode": "main_room_229a_hitbox",
+						"name": "а.229a",
 						"description": "Диспетчерская",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_230",
-						"name": "а.230",
 						"modelNode": "main_room_230_hitbox",
+						"name": "а.230",
 						"description": "Отдел информационного обеспечения",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_231",
-						"name": "а.231",
 						"modelNode": "main_room_231_hitbox",
+						"name": "а.231",
 						"description": "Учебный отдел",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_232",
@@ -1238,9 +1295,11 @@
 					},
 					{
 						"id": "main_room_233",
-						"name": "а.233",
 						"modelNode": "main_room_233_hitbox",
-						"objectType": "аудитория"
+						"name": "а.233",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_234",
@@ -1255,8 +1314,8 @@
 						"modelNode": "main_room_235_hitbox",
 						"name": "а.235",
 						"description": "Зал учёного совета",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_236",
@@ -1266,43 +1325,43 @@
 					},
 					{
 						"id": "main_room_237",
-						"name": "а.237",
 						"modelNode": "main_room_237_hitbox",
+						"name": "а.237",
 						"description": "Секретариат учёного совета",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_238",
-						"name": "а.238",
 						"modelNode": "main_room_238_hitbox",
+						"name": "а.238",
 						"description": "Проректор по инфраструктуре",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_240",
-						"name": "а.240",
 						"modelNode": "main_room_240_hitbox",
+						"name": "а.240",
 						"description": "Проректор по научной работе и инновациям",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_241",
-						"name": "а.241",
 						"modelNode": "main_room_241_hitbox",
+						"name": "а.241",
 						"description": "Проректор по образовательной деятельности и проректор по молодёжной политике и социальным вопросам",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_243",
-						"name": "а.243",
 						"modelNode": "main_room_243_hitbox",
+						"name": "а.243",
 						"description": "Приёмная и кабинет ректора РГРТУ",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_244",
@@ -1314,10 +1373,11 @@
 					},
 					{
 						"id": "main_room_245",
-						"name": "а.245",
 						"modelNode": "main_room_245_hitbox",
+						"name": "а.245",
 						"description": "Отдел документационного обеспечения",
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_246",
@@ -1328,10 +1388,11 @@
 					},
 					{
 						"id": "main_room_247",
-						"name": "а.247",
 						"modelNode": "main_room_247_hitbox",
+						"name": "а.247",
 						"description": "ФЭУ",
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_248",
@@ -1349,10 +1410,11 @@
 					},
 					{
 						"id": "main_room_249a",
-						"name": "а.249a",
 						"modelNode": "main_room_249a_hitbox",
+						"name": "а.249a",
 						"description": "Правовое управление",
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_250",
@@ -1429,11 +1491,11 @@
 					},
 					{
 						"id": "main_room_261",
-						"name": "а.261",
 						"modelNode": "main_room_261_hitbox",
+						"name": "а.261",
 						"description": "ЭТО",
-						"edited": true,
-						"objectType": "аудитория"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_261a",
@@ -1512,47 +1574,59 @@
 					},
 					{
 						"id": "main_room_2Director_Postgraduate_Master",
-						"name": "Кабинет директора аспирантуры и магистратуры",
 						"modelNode": "main_room_2Director_Postgraduate_Master_hitbox",
+						"name": "Кабинет директора аспирантуры и магистратуры",
 						"description": "Директор института аспирантуры и магистратуры",
-						"edited": true,
-						"objectType": "другое"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2electric_2",
-						"name": "Электрощитовая (2)",
 						"modelNode": "main_room_2electric_2_hitbox",
-						"objectType": "другое"
+						"name": "Электрощитовая (2)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2electric",
-						"name": "Электрощитовая",
 						"modelNode": "main_room_2electric_hitbox",
-						"objectType": "другое"
+						"name": "Электрощитовая",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2kladovaya_0",
-						"name": "Кладовая (2)",
 						"modelNode": "main_room_2kladovaya_0_hitbox",
-						"objectType": "другое"
+						"name": "Кладовая (2)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2kladovaya",
-						"name": "Кладовая",
 						"modelNode": "main_room_2kladovaya_hitbox",
-						"objectType": "другое"
+						"name": "Кладовая",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2podsobka",
-						"name": "Подсобное помещение",
 						"modelNode": "main_room_2podsobka_hitbox",
-						"objectType": "другое"
+						"name": "Подсобное помещение",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2Prepod_Vpm_0",
-						"name": "Преподавательская кафедры ВПМ (2)",
 						"modelNode": "main_room_2Prepod_Vpm_0_hitbox",
-						"objectType": "другое"
+						"name": "Преподавательская кафедры ВПМ (2)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2Prepod_VPM",
@@ -1567,44 +1641,44 @@
 					},
 					{
 						"id": "main_room_2secretar_vpm",
-						"name": "Секретарь кафедры ВПМ",
 						"modelNode": "main_room_2secretar_vpm_hitbox",
+						"name": "Секретарь кафедры ВПМ",
 						"description": "Секретарь кафедры ВПМ",
-						"edited": true,
 						"objectType": "другое",
 						"objectAttributes": {
 							"Кафедра": "ВПМ"
-						}
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_2sluzhebnoe_vpm",
-						"name": "Служебное помещение кафедры ВПМ",
 						"modelNode": "main_room_2sluzhebnoe_vpm_hitbox",
+						"name": "Служебное помещение кафедры ВПМ",
 						"description": "Служебное помещение кафедры ВПМ",
-						"edited": true,
 						"objectType": "другое",
 						"objectAttributes": {
 							"Кафедра": "ВПМ"
-						}
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_2TCO",
-						"name": "Помещение ТСО",
 						"modelNode": "main_room_2TCO_hitbox",
+						"name": "Помещение ТСО",
 						"description": "ТСО (2 этаж, правое крыло)",
-						"edited": true,
-						"objectType": "другое"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_2VPM_SVC",
 						"modelNode": "main_room_2VPM_SVC_hitbox",
 						"name": "Помещение ВПМ / СВЦ",
 						"description": "СВЦ кафедры ВПМ",
-						"edited": true,
 						"objectType": "другое",
 						"objectAttributes": {
 							"Кафедра": "ВПМ"
-						}
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_2WC_F3_0",
@@ -1652,9 +1726,11 @@
 					},
 					{
 						"id": "main_room_Body406",
-						"name": "Помещение 406 (2-й этаж)",
 						"modelNode": "main_room_Body406_hitbox",
-						"objectType": "другое"
+						"name": "а.254",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					}
 				]
 			},
@@ -2202,23 +2278,27 @@
 					},
 					{
 						"id": "main_room_3Electric",
-						"name": "Электрощитовая",
 						"modelNode": "main_room_3Electric_hitbox",
-						"objectType": "другое"
+						"name": "Электрощитовая",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_3kladovaya",
-						"name": "Кладовая",
 						"modelNode": "main_room_3kladovaya_hitbox",
-						"objectType": "другое"
+						"name": "Кладовая",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_3musem",
 						"modelNode": "main_room_3musem_hitbox",
 						"name": "Музей",
 						"description": "Музей истории РГРТУ.",
-						"edited": true,
-						"objectType": "другое"
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_3Buffet",
@@ -2317,21 +2397,27 @@
 					},
 					{
 						"id": "main_room_3Foye_act",
-						"name": "Фойе актового зала",
 						"modelNode": "main_room_3Foye_act_hitbox",
-						"objectType": "другое"
+						"name": "Фойе актового зала",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_3GMKU",
-						"name": "Кафедра ГМКУ",
 						"modelNode": "main_room_3GMKU_hitbox",
-						"objectType": "другое"
+						"name": "Кафедра ГМКУ",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_3TOP",
-						"name": "Кафедра ТОР",
 						"modelNode": "main_room_3TOP_hitbox",
-						"objectType": "другое"
+						"name": "Кафедра ТОР",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_3WC_F1",
@@ -2476,14 +2562,14 @@
 					},
 					{
 						"id": "main_room_413a",
-						"name": "а.413a",
 						"modelNode": "main_room_413a_hitbox",
-						"description": "Кафедра ХТ",
-						"edited": true,
+						"name": "а.413a",
+						"description": "Мастерская",
 						"objectType": "аудитория",
 						"objectAttributes": {
 							"Кафедра": "ХТ"
-						}
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_414",
@@ -2593,17 +2679,19 @@
 					},
 					{
 						"id": "main_room_427",
-						"name": "а.427",
 						"modelNode": "main_room_427_hitbox",
-						"description": "Преподавательская",
-						"edited": true,
-						"objectType": "аудитория"
+						"name": "а.427",
+						"description": "Мастерская",
+						"objectType": "аудитория",
+						"edited": true
 					},
 					{
 						"id": "main_room_428",
-						"name": "а.428",
 						"modelNode": "main_room_428_hitbox",
-						"objectType": "аудитория"
+						"name": "а.428",
+						"description": "Преподавательская",
+						"objectType": "аудитория",
+						"edited": true
 					},
 					{
 						"id": "main_room_429",
@@ -2630,9 +2718,11 @@
 					},
 					{
 						"id": "main_room_432",
-						"name": "а.432",
 						"modelNode": "main_room_432_hitbox",
-						"objectType": "аудитория"
+						"name": "а.432",
+						"description": "Мастерская",
+						"objectType": "аудитория",
+						"edited": true
 					},
 					{
 						"id": "main_room_434",
@@ -2859,61 +2949,78 @@
 					},
 					{
 						"id": "main_room_4electric",
-						"name": "Электрощитовая",
 						"modelNode": "main_room_4electric_hitbox",
-						"objectType": "другое"
+						"name": "Электрощитовая",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_4Gumanitary",
 						"modelNode": "main_room_4Gumanitary_hitbox",
 						"name": "Гуманитарные кафедры",
 						"description": "",
-						"edited": true,
 						"objectType": "другое",
 						"objectAttributes": {
 							"Кафедра": "ИФП"
-						}
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_4podsobka",
-						"name": "Подсобное помещение",
 						"modelNode": "main_room_4podsobka_hitbox",
-						"objectType": "другое"
+						"name": "Подсобное помещение",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_4sluzhebnoe_1",
-						"name": "Служебное помещение (1)",
 						"modelNode": "main_room_4sluzhebnoe_1_hitbox",
-						"objectType": "другое"
+						"name": "Служебное помещение (1)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_4sluzhebnoe_2",
-						"name": "Служебное помещение (2)",
 						"modelNode": "main_room_4sluzhebnoe_2_hitbox",
-						"objectType": "другое"
+						"name": "Служебное помещение (2)",
+						"description": "",
+						"objectType": "другое",
+						"edited": true
 					},
 					{
 						"id": "main_room_4WC_X1",
 						"modelNode": "main_room_4WC_X1_hitbox",
-						"name": "WC",
+						"name": "WC (Ж)",
 						"description": "",
-						"edited": true,
-						"objectType": "wc"
+						"objectType": "wc",
+						"objectAttributes": {
+							"Пол": "Ж"
+						},
+						"edited": true
 					},
 					{
 						"id": "main_room_4WC_X2",
 						"modelNode": "main_room_4WC_X2_hitbox",
-						"name": "WC",
+						"name": "WC (М)",
 						"description": "",
 						"objectType": "wc",
+						"objectAttributes": {
+							"Пол": "М"
+						},
 						"edited": true
 					},
 					{
 						"id": "main_room_4WC_X3",
 						"modelNode": "main_room_4WC_X3_hitbox",
-						"name": "WC",
+						"name": "WC (Ж)",
 						"description": "",
 						"objectType": "wc",
+						"objectAttributes": {
+							"Пол": "Ж"
+						},
 						"edited": true
 					}
 				]
@@ -2941,8 +3048,7 @@
 	},
 	{
 		"id": "другое",
-		"name": "Другое",
-		"groupBy": "Кафедра"
+		"name": "Другое"
 	},
 	{
 		"id": "wc",

@@ -1,6 +1,6 @@
 # Разработка и проверки
 
-Актуально на 11 декабря 2026 года. Проект собирается Maven из четырёх модулей; Java release — 17.
+Актуально на 12 декабря 2026 года. Проект собирается Maven из четырёх модулей; Java release — 17.
 
 ## Перед изменением архитектуры
 
@@ -38,10 +38,11 @@ mvn test-compile -q
 
 ## Проверки: это main-классы
 
-В проекте 14 классов проверок с `public static void main`, без JUnit-аннотаций. `mvn test-compile` компилирует их; стандартный `mvn test` не вызывает их main-методы. Их нужно запускать отдельно, например как Java Application из IDE с test-classpath соответствующего модуля.
+Проверки — классы с `public static void main`, без JUnit-аннотаций. `mvn test-compile` компилирует их; стандартный `mvn test` не вызывает их main-методы. Их нужно запускать отдельно, например как Java Application из IDE с test-classpath соответствующего модуля.
 
 | Область | Проверки |
 |---|---|
+| Сценарии редактора и поиска без движка | ApplicationUseCasesTest (application) |
 | Метаданные и атомарное сохранение | ManifestStoreTest |
 | Выбор редактора и черновые объекты | EditorSelectionTest |
 | Группы рендер-проходов, глубина, переходы, смещение линий | BuildingRenderPassesTest |
@@ -50,13 +51,13 @@ mvn test-compile -q
 | Форма редактора и правый док | RoomEditorTest, EditorDockTest |
 | Карточки и режимы расписания | SchedulePanelTest, GroupSchedulePanelTest, LecturerSchedulePanelTest |
 
-Первые пять классов находятся в `core/src/test/java`, остальные девять — в `desktop/src/test/java`. CPU-проверка рендер-проходов использует libGDX-объекты и нативы, но не заменяет проверку изображения на GPU. UI-проверкам нужен рабочий LWJGL3/GL-контекст.
+ApplicationUseCasesTest находится в `application/src/test/java` и требует только классы domain/application. Проверки данных, контроллера, расписания и рендер-проходов находятся в `core/src/test/java`, проверки UI — в `desktop/src/test/java`. CPU-проверка рендер-проходов использует libGDX-объекты и нативы, но не заменяет проверку изображения на GPU. UI-проверкам нужен рабочий LWJGL3/GL-контекст.
 
 GroupScheduleTest и LecturerScheduleTest по умолчанию проверяют подготовленные данные; аргумент `--live` дополнительно включает запрос к настоящему сайту. Сетевой режим проверяет текущее внешнее состояние и не должен смешиваться с офлайн-регрессией.
 
 ## Что проверять при изменениях
 
-- Контент/редактор: ManifestStoreTest, EditorSelectionTest, RoomEditorTest, EditorDockTest; проверить, что пакет сохраняется целиком и не меняет идентичность помещений.
+- Контент/редактор: ApplicationUseCasesTest, ManifestStoreTest, EditorSelectionTest, RoomEditorTest, EditorDockTest; проверить, что пакет сохраняется целиком и не меняет идентичность помещений.
 - Поиск/дерево/этажи: UiNavigationTest и WorkAreaInputTest; проверить общее выделение UI и модели.
 - Расписание/списки: GroupScheduleTest, LecturerScheduleTest и три SchedulePanel-проверки; проверить поздние ответы, вкладки, несколько аудиторий, фокус popup.
 - Раскладка/тема: UiLayoutTest и UiSurfaceTest, затем ручная проверка размеров и прокрутки.

@@ -21,4 +21,12 @@ public record ScheduleLesson(
     public ScheduleLesson {
         rooms = rooms == null ? java.util.List.of() : java.util.List.copyOf(rooms);
     }
+
+    /** Сайт иногда включает дату и в название дня недели. */
+    public String dayTitle() {
+        String day = weekday == null ? "" : weekday.trim();
+        if (date == null || date.isBlank()) return day;
+        day = day.replace(date.trim(), " ").trim();
+        return day.isEmpty() ? date.trim() : day + " · " + date.trim();
+    }
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<uml-diagram name="06 — Проходы рендеринга" version="1">
+    <items>
+        <item attributes="" color="#1e293b" facing="RIGHT" fontSize="15.0" height="65.0" id="title" name="06. Рендеринг: отдельная глубина для каждого прозрачного этажа" operations="" orientation="HORIZONTAL" parentId="" type="TEXT" width="1400.0" x="30.0" y="10.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="25.0" id="start" name="" operations="" orientation="HORIZONTAL" parentId="" type="INITIAL" width="25.0" x="310.0" y="95.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="opaque" name="1. Непрозрачные этажи: opaqueDepth()&#10;Только глубина, GL_LEQUAL, depth write=on" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="30.0" y="160.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="color" name="2. opaqueColor() → opaqueLines()&#10;Заливки: GL_EQUAL; линии: GL_LEQUAL" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="30.0" y="330.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="sort" name="3. translucentFloors(camera)&#10;Дальние → ближние; стабильный порядок при равенстве" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="30.0" y="500.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="130.0" id="next" name="Есть следующий&#10;прозрачный этаж?" operations="" orientation="HORIZONTAL" parentId="" type="DECISION" width="270.0" x="180.0" y="700.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="restore" name="4. restoreOpaqueDepth()&#10;Очистить только depth; повторить opaqueDepth()" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="760.0" y="180.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="depth" name="5. floor.depth()&#10;Записать ближайшую поверхность этого этажа" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="760.0" y="350.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="floorcolor" name="6. floor.color() → floor.lines()&#10;Цвет смешивается; depth write=off" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="760.0" y="520.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="clean" name="7. Если был прозрачный этаж:&#10;restoreOpaqueDepth() ещё раз" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="30.0" y="920.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="shell" name="8. shellDepth() → shellColor() → shellLines()&#10;Сохранить глубину непрозрачных этажей" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="30.0" y="1090.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="95.0" id="overlay" name="9. overlays(): подсвеченные хитбоксы&#10;GL_ALWAYS; depth write=off" operations="" orientation="HORIZONTAL" parentId="" type="ACTION" width="570.0" x="30.0" y="1260.0"/>
+        <item attributes="" color="#e8f1ff" facing="RIGHT" fontSize="15.0" height="30.0" id="end" name="" operations="" orientation="HORIZONTAL" parentId="" type="FINAL" width="30.0" x="300.0" y="1430.0"/>
+        <item attributes="" color="#fff3cd" facing="RIGHT" fontSize="15.0" height="190.0" id="why" name="Почему нельзя общий depth для прозрачных этажей:&#10;ближний этаж перекрыл бы дальний полностью,&#10;хотя его цвет смешивается с alpha=0.15.&#10;Поэтому временную глубину каждого этажа стирают,&#10;а уже нарисованный цвет сохраняют." operations="" orientation="HORIZONTAL" parentId="" type="NOTE" width="700.0" x="760.0" y="970.0"/>
+        <item attributes="" color="#fff3cd" facing="RIGHT" fontSize="15.0" height="190.0" id="groups" name="BuildingRenderPasses хранит NodePart по владельцу:&#10;floorN → заливки и линии; shell → прочее;&#10;*_hitbox → overlays. Замена Material не меняет группы.&#10;Нулевая alpha и disabled части не пишут depth.&#10;Baseline использует ТЕКУЩУЮ alpha == 1." operations="" orientation="HORIZONTAL" parentId="" type="NOTE" width="700.0" x="760.0" y="1220.0"/>
+        <item attributes="" color="#fff3cd" facing="RIGHT" fontSize="15.0" height="165.0" id="raster" name="Тот же PBR vertex path в depth и color.&#10;MSAA сохраняется; fill offset=(0, 2).&#10;BuildingShaderProvider слегка приближает только линии.&#10;Shell проходит одинаковую последовательность&#10;при alpha=1 и во время анимации." operations="" orientation="HORIZONTAL" parentId="" type="NOTE" width="1430.0" x="30.0" y="1530.0"/>
+    </items>
+    <links>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="0" label="" messagePosition="0.35" routing="DIRECT" source="start" sourceMultiplicity="" target="opaque" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="1" label="" messagePosition="0.35" routing="DIRECT" source="opaque" sourceMultiplicity="" target="color" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="2" label="" messagePosition="0.35" routing="DIRECT" source="color" sourceMultiplicity="" target="sort" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="3" label="" messagePosition="0.35" routing="DIRECT" source="sort" sourceMultiplicity="" target="next" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="yes" label="да" messagePosition="0.35" routing="CURVED" source="next" sourceMultiplicity="" target="restore" targetMultiplicity="" type="CONTROL_FLOW">
+            <bend targetWeightX="0.4726027397260274" targetWeightY="0.0" x="660.0" y="765.0"/>
+            <bend targetWeightX="0.4726027397260274" targetWeightY="1.0" x="660.0" y="227.0"/>
+        </link>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="4" label="" messagePosition="0.35" routing="DIRECT" source="restore" sourceMultiplicity="" target="depth" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="5" label="" messagePosition="0.35" routing="DIRECT" source="depth" sourceMultiplicity="" target="floorcolor" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="loop" label="следующий" messagePosition="0.35" routing="CURVED" source="floorcolor" sourceMultiplicity="" target="next" targetMultiplicity="" type="CONTROL_FLOW">
+            <bend targetWeightX="0.0" targetWeightY="0.0" x="1450.0" y="567.0"/>
+            <bend targetWeightX="0.0" targetWeightY="1.0" x="1450.0" y="860.0"/>
+            <bend targetWeightX="0.773972602739726" targetWeightY="1.0" x="480.0" y="860.0"/>
+        </link>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="no" label="нет" messagePosition="0.35" routing="DIRECT" source="next" sourceMultiplicity="" target="clean" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="6" label="" messagePosition="0.35" routing="DIRECT" source="clean" sourceMultiplicity="" target="shell" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="7" label="" messagePosition="0.35" routing="DIRECT" source="shell" sourceMultiplicity="" target="overlay" targetMultiplicity="" type="CONTROL_FLOW"/>
+        <link cornerStyle="ROUNDED" fontSize="13.0" id="8" label="" messagePosition="0.35" routing="DIRECT" source="overlay" sourceMultiplicity="" target="end" targetMultiplicity="" type="CONTROL_FLOW"/>
+    </links>
+</uml-diagram>

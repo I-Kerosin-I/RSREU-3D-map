@@ -26,6 +26,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 
+import org.rsreu.map.application.usecase.SaveRoomsUseCase.Request;
 import org.rsreu.map.domain.campus.ObjectAttribute;
 import org.rsreu.map.domain.campus.ObjectAttribute.Kind;
 import org.rsreu.map.domain.campus.ObjectCatalog;
@@ -45,7 +46,7 @@ public final class RoomEditorPanel {
     @FunctionalInterface
     public interface SaveHandler {
         /** Исключение оставляет форму и её черновик без изменений. */
-        void onSave(List<Space> spaces) throws Exception;
+        void onSave(Request request) throws Exception;
     }
 
     private static final float GAP = UiTheme.SPACE_S;
@@ -407,11 +408,11 @@ public final class RoomEditorPanel {
                 SpaceEdit edit = new SpaceEdit(applyName.isChecked() ? requiredText(nameField, "Object name cannot be blank.") : null,
                     applyDescription.isChecked(), description.isBlank() ? null : description,
                     applyType.isChecked() || groupingChanged ? type : null, assigned, removed);
-                saveHandler.onSave(originals.stream().map(edit::applyTo).toList());
+                saveHandler.onSave(Request.bulk(originals, edit));
             } else {
                 String name = requiredText(nameField, "Object name cannot be blank.");
-                saveHandler.onSave(List.of(original.withObjectDetails(name, description.isBlank() ? null : description,
-                    type, drafts.get(type.id()).buildAttributes())));
+                saveHandler.onSave(Request.single(original, name, description.isBlank() ? null : description,
+                    type, drafts.get(type.id()).buildAttributes()));
             }
             dirty = false;
             setError("");

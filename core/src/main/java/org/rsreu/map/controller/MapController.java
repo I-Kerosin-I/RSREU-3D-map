@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -228,11 +227,7 @@ public class MapController {
     }
 
     private List<String> groupHitboxes(String typeId, String groupId) {
-        List<Space> spaces = campus().getAllSpaces().stream()
-            .filter(space -> space.objectType() != null && space.objectType().id().equals(typeId))
-            .filter(space -> groupId == null || Objects.equals(groupId, objectGroupId(space)))
-            .sorted(Comparator.comparing(Space::displayName))
-            .toList();
+        List<Space> spaces = findRooms.findByType(typeId, groupId);
         // Выбирать можно только группы со строкой в дереве. В 3D-визуализацию включаем
         // и подходящие импортированные аудитории, у которых нет собственных строк.
         return spaces.stream().anyMatch(Space::edited)

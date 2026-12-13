@@ -35,7 +35,7 @@ import java.util.function.BiPredicate;
 public class CameraInputController extends InputAdapter {
 
     private static final float ROTATION_SPEED = 0.3f;  // градусы на пиксель
-    private static final float PAN_SPEED = 0.001f;      // доля расстояния до центра вращения на пиксель
+    private static final float PAN_SPEED = 0.001f;     // доля расстояния до центра вращения на пиксель
     private static final float KEY_MOVE_SPEED = 5f;    // единицы в секунду
     private static final float ZOOM_STEP = 1.1f;       // множитель расстояния до центра вращения на шаг прокрутки
     private static final float MIN_PITCH = -85f;
@@ -92,7 +92,7 @@ public class CameraInputController extends InputAdapter {
     /** Область 3D-сцены внутри окна; относительно неё строятся лучи выбора. */
     private final WorkArea workArea;
 
-    /** Необязательный контроллер взаимодействия с аудиториями, подключаемый игрой. */
+    /** Контроллер взаимодействия с аудиториями, подключаемый игрой. */
     private RoomHighlighter roomHighlighter;
 
     /** Сообщает, захватил ли интерфейс клавиатуру (поле ввода в фокусе). */
@@ -466,45 +466,34 @@ public class CameraInputController extends InputAdapter {
     private void horizontalForward(Vector3 out) {
         out.set(camera.direction);
         out.y = 0f;
-//        if (out.sqrLen() < 1e-8f) {
-//            // При взгляде строго вверх или вниз используем текущий поворот по горизонтали.
-//            out.set(LOCAL_FORWARD).mul(orientation);
-//            out.y = 0f;
-//        }
         out.nor();
     }
 
     @Override
     public boolean keyDown(int keycode) {
-        return switch (keycode) {
-            case Input.Keys.ESCAPE -> {
-                if (roomHighlighter != null) {
-                    roomHighlighter.clearSelection();
-                }
-                yield true;
-            }
-            case Input.Keys.W -> {
-                if (keyboardBlocked.getAsBoolean()) yield true;
+        switch (keycode) {
+            case Input.Keys.ESCAPE:
+                if (roomHighlighter != null) roomHighlighter.clearSelection();
+                return true;
+            case Input.Keys.W:
+                if (keyboardBlocked.getAsBoolean()) return true;
                 keyW = true;
-                yield true;
-            }
-            case Input.Keys.A -> {
-                if (keyboardBlocked.getAsBoolean()) yield true;
+                return true;
+            case Input.Keys.A:
+                if (keyboardBlocked.getAsBoolean()) return true;
                 keyA = true;
-                yield true;
-            }
-            case Input.Keys.S -> {
-                if (keyboardBlocked.getAsBoolean()) yield true;
+                return true;
+            case Input.Keys.S:
+                if (keyboardBlocked.getAsBoolean()) return true;
                 keyS = true;
-                yield true;
-            }
-            case Input.Keys.D -> {
-                if (keyboardBlocked.getAsBoolean()) yield true;
+                return true;
+            case Input.Keys.D:
+                if (keyboardBlocked.getAsBoolean()) return true;
                 keyD = true;
-                yield true;
-            }
-            default -> false;
-        };
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override
@@ -532,16 +521,10 @@ public class CameraInputController extends InputAdapter {
      * и плавное изменение масштаба. Вызывается из цикла отрисовки.
      */
     public void update() {
-        if (camera == null) {
-            return;
-        }
+        if (camera == null) return;
         float delta = clamp(Gdx.graphics.getDeltaTime(), 0f, MAX_FRAME_DELTA);
-        if (delta <= 0f) {
-            return;
-        }
-        if (keyW || keyA || keyS || keyD) {
-            flying = false;
-        }
+        if (delta <= 0f) return;
+        if (keyW || keyA || keyS || keyD) flying = false;
         updateKeyboardMove(delta);
         updateInertia(delta);
         updateZoom(delta);
@@ -556,11 +539,13 @@ public class CameraInputController extends InputAdapter {
         if (!flying) {
             return;
         }
-        tmpMove.set(flyTarget).sub(pivot).scl(1f - (float) Math.exp(-FLY_RATE * delta));
-        moveCameraAndPivot(tmpMove);
-        if (tmpMove.len() < FLY_EPSILON) {
+        tmpMove.set(flyTarget).sub(pivot);
+        if (tmpMove.len2() <= FLY_EPSILON * FLY_EPSILON) {
             flying = false;
+        } else {
+            tmpMove.scl(1f - (float) Math.exp(-FLY_RATE * delta));
         }
+        moveCameraAndPivot(tmpMove);
     }
 
     /**
@@ -598,18 +583,12 @@ public class CameraInputController extends InputAdapter {
      */
     private void updateInertia(float delta) {
         if (!orbiting) {
-            boolean moving = Math.abs(yawVelocity) > ORBIT_VELOCITY_EPSILON
-                || Math.abs(pitchVelocity) > ORBIT_VELOCITY_EPSILON;
-            if (moving) {
-                float pitch = pitchVelocity;
+            if (Math.abs(yawVelocity) > ORBIT_VELOCITY_EPSILON || Math.abs(pitchVelocity) > ORBIT_VELOCITY_EPSILON) {
                 float currentPitch = pitchDegrees();
-                if ((currentPitch >= MAX_PITCH && pitch > 0f)
-                    || (currentPitch <= MIN_PITCH && pitch < 0f)) {
-                    // Достигнут предел наклона: останавливаем наклон, сохраняем поворот по горизонтали.
-                    pitch = 0f;
+                // Достигнут предел наклона: останавливаем наклон, сохраняем поворот по горизонтали.
+                if ((currentPitch >= MAX_PITCH && pitchVelocity > 0f) || (currentPitch <= MIN_PITCH && pitchVelocity < 0f))
                     pitchVelocity = 0f;
-                }
-                orbit(yawVelocity * delta, pitch * delta);
+                orbit(yawVelocity * delta, pitchVelocity * delta);
                 float decay = (float) Math.exp(-ORBIT_DECAY * delta);
                 yawVelocity *= decay;
                 pitchVelocity *= decay;
@@ -622,9 +601,7 @@ public class CameraInputController extends InputAdapter {
             if (panVelocity.len2() > PAN_VELOCITY_EPSILON * PAN_VELOCITY_EPSILON) {
                 moveCameraAndPivot(tmpMove.set(panVelocity).scl(delta));
                 panVelocity.scl((float) Math.exp(-PAN_DECAY * delta));
-            } else {
-                panVelocity.setZero();
-            }
+            } else panVelocity.setZero();
         }
     }
 
@@ -633,26 +610,18 @@ public class CameraInputController extends InputAdapter {
      * сохраняя центр на месте.
      */
     private void updateZoom(float delta) {
-        if (orbitDistance == targetOrbitDistance) {
-            return;
-        }
-        orbitDistance += (targetOrbitDistance - orbitDistance)
-            * (1f - (float) Math.exp(-ZOOM_RATE * delta));
-        if (Math.abs(targetOrbitDistance - orbitDistance) < ZOOM_EPSILON) {
-            orbitDistance = targetOrbitDistance;
-        }
+        if (orbitDistance == targetOrbitDistance) return;
+
+        orbitDistance += (targetOrbitDistance - orbitDistance) * (1f - (float) Math.exp(-ZOOM_RATE * delta));
+
+        if (Math.abs(targetOrbitDistance - orbitDistance) < ZOOM_EPSILON) orbitDistance = targetOrbitDistance;
         tmpDirection.set(camera.direction).nor();
         camera.position.set(pivot).mulAdd(tmpDirection, -orbitDistance);
         camera.update();
     }
 
-    /**
-     * Возвращает луч из камеры через заданные экранные координаты.
-     */
     public Ray getRay(int screenX, int screenY) {
-        if (camera == null) {
-            return null;
-        }
+        if (camera == null) return null;
         return Picking.getPickRay(camera, workArea, screenX, screenY);
     }
 
