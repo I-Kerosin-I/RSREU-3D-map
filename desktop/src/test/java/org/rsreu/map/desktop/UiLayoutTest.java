@@ -58,7 +58,7 @@ public final class UiLayoutTest {
         UiTheme theme = new UiTheme();
         InMemoryCampusRepository repository = new InMemoryCampusRepository(new Campus(List.of()));
         MapController controller = new MapController(new FindRoomsUseCase(repository), repository);
-        MapHud hud = new MapHud(theme, controller, new ManifestStore(), name -> "1");
+        MapHud hud = new MapHud(theme, controller, new ManifestStore(), (operation, selected) -> {});
         try {
             Stage stage = hud.getStage();
             layout(stage);

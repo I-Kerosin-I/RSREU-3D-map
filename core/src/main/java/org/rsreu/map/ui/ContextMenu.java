@@ -3,9 +3,10 @@ package org.rsreu.map.ui;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 
 /**
  * Всплывающий список действий рядом с курсором или под кнопкой меню:
@@ -15,12 +16,14 @@ import com.badlogic.gdx.utils.Array;
 public final class ContextMenu {
 
     /** Одна выбираемая строка меню. */
-    public record Item(String text, Runnable action) {
+    public record Item(String text, Drawable icon, Runnable action) {
+        public Item(String text, Runnable action) {
+            this(text, null, action);
+        }
     }
 
     private final UiTheme theme;
     private final Table table;
-    private final Array<TextButton> buttons = new Array<>();
     /** Устанавливается, пока указатель внутри меню, чтобы щелчок снаружи мог его закрыть. */
     private boolean pointerInside;
 
@@ -46,11 +49,15 @@ public final class ContextMenu {
      */
     public void show(Stage stage, float x, float y, Iterable<Item> items) {
         table.clearChildren();
-        buttons.clear();
 
         boolean any = false;
         for (Item item : items) {
             TextButton button = new TextButton(item.text(), theme.skin(), "menu-item");
+            button.clearChildren();
+            if (item.icon() != null) {
+                button.add(new Image(item.icon())).padRight(UiTheme.SPACE_S);
+            }
+            button.add(button.getLabel()).expandX().left();
             button.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float cx, float cy) {
@@ -72,11 +79,9 @@ public final class ContextMenu {
                     return super.mouseMoved(event, cx, cy);
                 }
             });
-            // Подсветка строки задаётся отступами изображения пункта меню:
-            // fillX растягивает её на всю строку, соседние строки остаются без зазоров.
-            table.add(button).left().growX().fillX();
+            // Подсветка и область нажатия занимают всю строку.
+            table.add(button).growX().minHeight(UiTheme.CONTROL_H);
             table.row();
-            buttons.add(button);
             any = true;
         }
 

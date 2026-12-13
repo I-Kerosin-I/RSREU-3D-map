@@ -56,6 +56,6 @@ public class DesktopLauncher {
         config.useVsync(true);
         config.setForegroundFPS(120);
 
-        new Lwjgl3Application(new MapGame(), config);
+        new Lwjgl3Application(new MapGame(new DesktopManifestFileDialog()), config);
     }
 }

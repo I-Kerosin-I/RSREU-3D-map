@@ -68,13 +68,25 @@ public final class ManifestStore implements CampusStore {
         writeSpaces(staged, campus);
         updateTypes(staged, ObjectCatalog.from(campus).types());
         Snapshot next = parse(staged);
-        String saved = write(staged);
+        String saved = write(staged, path());
         current = next;
         return saved;
     }
 
     public String save() throws IOException {
-        return write(loadedRoot());
+        return write(loadedRoot(), path());
+    }
+
+    /** Экспортирует копию со всеми исходными полями, сохраняя путь рабочего манифеста. */
+    public void exportTo(Path target) throws IOException {
+        write(loadedRoot(), target.toAbsolutePath());
+    }
+
+    /** Заменяет рабочий манифест только после проверки всего файла, включая справочник типов. */
+    public void importFrom(Path source) throws IOException {
+        Snapshot next = parse(new JsonReader().parse(Files.readString(source)));
+        write(next.root(), path());
+        current = next;
     }
 
     private JsonValue loadedRoot() {
@@ -175,8 +187,7 @@ public final class ManifestStore implements CampusStore {
         return (localPath == null ? Gdx.files.local(MANIFEST_PATH).file().toPath() : localPath).toAbsolutePath();
     }
 
-    private String write(JsonValue root) throws IOException {
-        Path target = path();
+    private static String write(JsonValue root, Path target) throws IOException {
         Files.createDirectories(target.getParent());
         Path pending = Files.createTempFile(target.getParent(), "manifest-", ".tmp");
         try {

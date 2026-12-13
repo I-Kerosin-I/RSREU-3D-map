@@ -29,6 +29,7 @@ public final class ManifestStoreTest {
             checkRoundTrip(path);
             checkBulk(path);
             checkRegistration(path);
+            checkFileTransfer(path);
             checkInvalidFormats();
         } finally {
             Files.deleteIfExists(path);
@@ -129,6 +130,55 @@ public final class ManifestStoreTest {
             check(Files.isDirectory(path) && store.campus() == snapshot, "write failure preserves the current campus");
         } finally {
             Files.delete(path);
+        }
+    }
+
+    private static void checkFileTransfer(Path path) throws IOException {
+        Path copy = path.resolveSibling("Копия карты.json");
+        try {
+            fixture(path);
+            var store = new ManifestStore(path);
+            store.load();
+            var original = store.campus();
+            byte[] before = Files.readAllBytes(path);
+            store.exportTo(copy);
+            check(store.campus() == original && Arrays.equals(before, Files.readAllBytes(path)),
+                "export leaves the working manifest untouched");
+            String exported = Files.readString(copy);
+            check(exported.contains("sourceTag"), "export retains unknown metadata");
+            String changed = exported.replace("А.1", "Мастерская 1");
+            Files.writeString(copy, changed);
+            store.importFrom(copy);
+            check(space(store, 0).displayName().equals("Мастерская 1"), "import publishes new data");
+            store.load();
+            check(space(store, 0).displayName().equals("Мастерская 1") && Files.readString(path).contains("sourceTag"),
+                "import persists the full manifest at the working path");
+            store.save();
+            check(Files.readString(copy).equals(changed), "subsequent saves leave the import source intact");
+
+            var imported = store.campus();
+            byte[] saved = Files.readAllBytes(path);
+            for (String invalid : List.of("{", "{\"buildings\":[]}")) {
+                Files.writeString(copy, invalid);
+                try {
+                    store.importFrom(copy);
+                    throw new AssertionError("Invalid import was accepted");
+                } catch (RuntimeException expected) {
+                    check(store.campus() == imported && Arrays.equals(saved, Files.readAllBytes(path)),
+                        "invalid import preserves the file and live state");
+                }
+            }
+            Files.writeString(copy, exported);
+            Files.delete(path);
+            Files.createDirectory(path);
+            try {
+                store.importFrom(copy);
+                throw new AssertionError("Import to an unavailable working path succeeded");
+            } catch (IOException expected) {
+                check(store.campus() == imported, "failed import write preserves the current campus");
+            }
+        } finally {
+            Files.deleteIfExists(copy);
         }
     }
 

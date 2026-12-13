@@ -294,6 +294,15 @@ public class MapController {
         notifyListeners();
     }
 
+    /** После импорта старые черновики и привязки выделения к узлам модели больше не действуют. */
+    public void importCampus(Campus campus) {
+        campusRepository.replaceCampus(campus);
+        draftSpaces.clear();
+        state = new MapUiState(findRooms.findByQuery(searchQuery), null, null, null, state.editMode());
+        if (actions != null) actions.clearFocus();
+        notifyListeners();
+    }
+
     /**
      * Публикует сохранённый кампус, обновляет текущий поиск и подсветку группы.
      * Сохранение выбора аудитории по идентификатору не запускает перемещение камеры.

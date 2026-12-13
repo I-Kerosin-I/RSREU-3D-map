@@ -85,7 +85,7 @@ public final class UiTheme implements Disposable {
     /** Стандартный набор ASCII из FreeTypeFontGenerator с русскими символами и знаками. */
     private static final String CHARACTERS = FreeTypeFontGenerator.DEFAULT_CHARS
         + "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
-        + "абвгдеёжзийклмнопрстуфхцчшщъыьэюя«»—–…№✓‹›·×";
+        + "абвгдеёжзийклмнопрстуфхцчшщъыьэюя«»—–…№‹›·×";
 
     private final Skin skin;
     private final BitmapFont titleFont;      // 16, жирный: заголовки окон / панелей
@@ -185,6 +185,17 @@ public final class UiTheme implements Disposable {
     /** Фон контекстного меню и выпадающих списков. */
     public Drawable popupBackground() {
         return popupBackground;
+    }
+
+    /** Круглый индикатор взаимоисключающих режимов. */
+    public Drawable menuRadio(boolean selected) {
+        return skin.getDrawable(selected ? "radio-on" : "radio-off");
+    }
+
+    /** Флажок видимости панели совпадает с флажками редактора. */
+    public Drawable menuCheck(boolean checked) {
+        var style = skin.get(CheckBox.CheckBoxStyle.class);
+        return checked ? style.checkboxOn : style.checkboxOff;
     }
 
     /** Скруглённый фон с рамкой для подсказки при наведении. */
@@ -348,6 +359,8 @@ public final class UiTheme implements Disposable {
         skin.add("panel-chevron-left", panelChevron(false), Drawable.class);
         skin.add("panel-chevron-right", panelChevron(true), Drawable.class);
         skin.add("icon-search", searchIcon(), Drawable.class);
+        skin.add("radio-on", radioPixmap(true), Drawable.class);
+        skin.add("radio-off", radioPixmap(false), Drawable.class);
 
         CheckBox.CheckBoxStyle checkBox = new CheckBox.CheckBoxStyle();
         checkBox.font = defaultFont;
@@ -662,6 +675,18 @@ public final class UiTheme implements Disposable {
         return (float) Math.sqrt((px - nearX) * (px - nearX) + (py - nearY) * (py - nearY));
     }
 
+    private Drawable radioPixmap(boolean selected) {
+        int scale = 4;
+        int size = 16;
+        Pixmap pixmap = roundedPixmap(SURFACE, selected ? ACCENT : TEXT_DISABLED,
+            size * scale, size * scale / 2, 1.5f * scale);
+        if (selected) {
+            pixmap.setColor(ACCENT);
+            pixmap.fillCircle(8 * scale, 8 * scale, 4 * scale);
+        }
+        return indicator("radio_" + selected, pixmap, size);
+    }
+
     /** Квадратное изображение флажка; выбранный вариант содержит белую галочку. */
     private Drawable checkBoxPixmap(boolean checked) {
         int scale = 4;
@@ -673,10 +698,14 @@ public final class UiTheme implements Disposable {
             stroke(pixmap, scale, 4, 8.2f, 6.8f, 11f, 0.9f);
             stroke(pixmap, scale, 6.8f, 11f, 11.6f, 5f, 0.9f);
         }
+        return indicator("checkbox_" + (checked ? "on" : "off"), pixmap, size);
+    }
+
+    private Drawable indicator(String name, Pixmap pixmap, int size) {
         Texture texture = new Texture(pixmap);
         pixmap.dispose();
         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        skin.add("checkbox_" + (checked ? "on" : "off"), texture);
+        skin.add(name, texture);
         TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(texture));
         drawable.setMinWidth(size);
         drawable.setMinHeight(size);

@@ -26,6 +26,7 @@ import org.rsreu.map.render.EdgeHighlighter;
 import org.rsreu.map.render.RoomHighlighter;
 import org.rsreu.map.render.RoomMaterialManager;
 import org.rsreu.map.render.SceneLoader;
+import org.rsreu.map.ui.ManifestFileDialog;
 import org.rsreu.map.ui.MapHud;
 import org.rsreu.map.ui.UiTheme;
 
@@ -43,15 +44,18 @@ public class MapGame extends ApplicationAdapter {
     }
 
     private final TouchUi touchUi;
+    private final ManifestFileDialog manifestFiles;
     private TouchMapInput touchInput;
     private final BoundingBox sceneBounds = new BoundingBox();
 
-    public MapGame() {
-        this(null);
+    public MapGame(ManifestFileDialog manifestFiles) {
+        this.manifestFiles = manifestFiles;
+        this.touchUi = null;
     }
 
     public MapGame(TouchUi touchUi) {
         this.touchUi = touchUi;
+        this.manifestFiles = null;
     }
 
     private static final String MODEL_PATH = "models/MainCampus.glb";
@@ -235,13 +239,8 @@ public class MapGame extends ApplicationAdapter {
 
     private void createDesktopHud() {
         // Наложение интерфейса; сцена Scene2D обрабатывает ввод раньше контроллера камеры.
-        // Преобразователь идентификаторов этажей переводит имя узла хитбокса ("floor2")
-        // в идентификатор этажа из манифеста ("2") для заполнения редактора аудиторий.
         uiTheme = new UiTheme();
-        hud = new MapHud(uiTheme, mapController, manifestStore, hitboxNodeName -> {
-            String floorNodeName = roomPicker == null ? null : roomPicker.floorOf(hitboxNodeName);
-            return floorNodeName == null ? null : floorNodeName.replaceFirst("floor", "");
-        });
+        hud = new MapHud(uiTheme, mapController, manifestStore, manifestFiles);
         cameraController.setKeyboardBlockedSupplier(hud::isTextFieldFocused);
         cameraController.setEditModeSupplier(hud::isEditMode);
         cameraController.setPointerBlockedPredicate(hud::isPointerOverUi);
