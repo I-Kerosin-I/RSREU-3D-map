@@ -1,5 +1,7 @@
 package org.rsreu.map.render;
 
+import static java.util.stream.Collectors.toUnmodifiableList;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.PerspectiveCamera;
 import com.badlogic.gdx.math.collision.Ray;
@@ -223,7 +225,7 @@ public final class RoomHighlighter {
 
     /** Сохраняет подсветку всех выбранных аудиторий; по возможности изолирует общий этаж. */
     public void selectRooms(List<String> hitboxNodeNames) {
-        List<String> valid = hitboxNodeNames.stream().filter(name -> picker.floorOf(name) != null).distinct().toList();
+        List<String> valid = hitboxNodeNames.stream().filter(name -> picker.floorOf(name) != null).distinct().collect(toUnmodifiableList());
         if (valid.isEmpty()) {
             clearSelection();
             return;

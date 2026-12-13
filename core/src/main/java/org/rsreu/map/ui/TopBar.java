@@ -9,9 +9,7 @@ import java.util.List;
 
 /**
  * Стандартная верхняя панель окна: строка меню (Файл / Режим / Вид)
- * с названием приложения справа. Манифест сохраняется через
- * Файл → «Сохранить манифест», режим редактора переключается только
- * через меню «Режим». Выпадающие меню используют общий {@link ContextMenu}.
+ * с названием приложения справа. Выпадающие меню используют общий {@link ContextMenu}.
  */
 public final class TopBar {
 
@@ -24,6 +22,8 @@ public final class TopBar {
         void onSchedulePanelToggled(boolean visible);
 
         void onSaveManifest();
+
+        void onChooseManifest(ManifestFileDialog.Operation operation);
 
         void onExit();
     }
@@ -98,6 +98,12 @@ public final class TopBar {
                     listener.onSaveManifest();
                 }
             }),
+            new ContextMenu.Item("Импортировать манифест…", () -> {
+                if (listener != null) listener.onChooseManifest(ManifestFileDialog.Operation.IMPORT);
+            }),
+            new ContextMenu.Item("Экспортировать манифест…", () -> {
+                if (listener != null) listener.onChooseManifest(ManifestFileDialog.Operation.EXPORT);
+            }),
             new ContextMenu.Item("Выход", () -> {
                 if (listener != null) {
                     listener.onExit();
@@ -108,19 +114,16 @@ public final class TopBar {
 
     private void showModeMenu() {
         showUnder(modeButton, List.of(
-            new ContextMenu.Item(editMode ? "  Обычный режим" : "✓ Обычный режим",
-                () -> notifyEditMode(false)),
-            new ContextMenu.Item(editMode ? "✓ Режим редактора" : "  Режим редактора",
-                () -> notifyEditMode(true))
+            new ContextMenu.Item("Обычный режим", theme.menuRadio(!editMode), () -> notifyEditMode(false)),
+            new ContextMenu.Item("Режим редактора", theme.menuRadio(editMode), () -> notifyEditMode(true))
         ));
     }
 
     private void showViewMenu() {
         showUnder(viewButton, List.of(
-            new ContextMenu.Item((objectsVisible ? "✓ " : "  ") + "Панель объектов",
-                this::notifyObjectsToggled),
-            new ContextMenu.Item((scheduleVisible ? "✓ " : "  ") + (editMode ? "Панель редактора" : "Панель расписания"),
-                this::notifyScheduleToggled)
+            new ContextMenu.Item("Панель объектов", theme.menuCheck(objectsVisible), this::notifyObjectsToggled),
+            new ContextMenu.Item(editMode ? "Панель редактора" : "Панель расписания",
+                theme.menuCheck(scheduleVisible), this::notifyScheduleToggled)
         ));
     }
 
@@ -130,8 +133,7 @@ public final class TopBar {
         if (stage == null) {
             return;
         }
-        com.badlogic.gdx.math.Vector2 top = button.localToStageCoordinates(
-            new com.badlogic.gdx.math.Vector2(0, button.getHeight()));
+        com.badlogic.gdx.math.Vector2 top = button.localToStageCoordinates(new com.badlogic.gdx.math.Vector2());
         menu.show(stage, top.x, top.y, items);
     }
 

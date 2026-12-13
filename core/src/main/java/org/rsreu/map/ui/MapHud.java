@@ -26,7 +26,7 @@ import org.rsreu.map.schedule.RsreuScheduleService;
 import org.rsreu.map.schedule.ScheduleRoomResolver;
 
 import java.io.IOException;
-import java.util.function.Function;
+import java.nio.file.Path;
 
 /**
  * Корневой контейнер интерфейса: владеет {@link Stage} Scene2D, собирает стандартные
@@ -93,7 +93,7 @@ public final class MapHud implements Disposable {
 
 
     public MapHud(UiTheme theme, MapController controller,
-                  ManifestStore manifestStore, Function<String, String> floorIdResolver) {
+                  ManifestStore manifestStore, ManifestFileDialog manifestFiles) {
         this.controller = controller;
         this.manifestStore = manifestStore;
         this.saveRooms = new SaveRoomsUseCase(manifestStore);
@@ -145,6 +145,11 @@ public final class MapHud implements Disposable {
             @Override
             public void onSaveManifest() {
                 saveManifest();
+            }
+
+            @Override
+            public void onChooseManifest(ManifestFileDialog.Operation operation) {
+                manifestFiles.choose(operation, file -> transferManifest(operation, file));
             }
 
             @Override
@@ -357,6 +362,22 @@ public final class MapHud implements Disposable {
             Gdx.app.error("MapHud", "Failed to save manifest: " + e.getMessage(), e);
             statusBar.setTransient("Ошибка сохранения: " + e.getMessage());
         }
+    }
+
+    private void transferManifest(ManifestFileDialog.Operation operation, Path file) {
+        boolean importing = operation == ManifestFileDialog.Operation.IMPORT;
+        try {
+            if (importing) manifestStore.importFrom(file);
+            else manifestStore.exportTo(file);
+        } catch (IOException | RuntimeException e) {
+            Gdx.app.error("MapHud", "Manifest " + operation + " failed: " + file, e);
+            statusBar.setTransient(importing
+                ? "Не удалось импортировать манифест. Проверьте формат файла и права доступа."
+                : "Не удалось экспортировать манифест. Проверьте права на запись.");
+            return;
+        }
+        if (importing) controller.importCampus(manifestStore.campus());
+        statusBar.setTransient((importing ? "Манифест импортирован: " : "Манифест экспортирован: ") + file.getFileName());
     }
 
     public Stage getStage() {

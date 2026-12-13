@@ -1,5 +1,7 @@
 package org.rsreu.map.controller;
 
+import static java.util.stream.Collectors.toUnmodifiableList;
+
 import org.rsreu.map.application.usecase.FindRoomsUseCase;
 import org.rsreu.map.content.InMemoryCampusRepository;
 import org.rsreu.map.domain.campus.Campus;
@@ -116,7 +118,7 @@ public class MapController {
     }
 
     public List<Space> selectedSpaces() {
-        return state.selectedRoomIds().stream().map(this::findSpaceById).flatMap(Optional::stream).toList();
+        return state.selectedRoomIds().stream().map(this::findSpaceById).flatMap(Optional::stream).collect(toUnmodifiableList());
     }
 
     /** Хитбокс можно зарегистрировать напрямую, выбрав его в режиме редактирования. */
@@ -154,7 +156,7 @@ public class MapController {
 
     private String commonFloor(List<String> roomIds) {
         List<String> floors = roomIds.stream().map(this::findSpaceById).flatMap(Optional::stream)
-            .map(space -> space.floorId().value()).distinct().toList();
+            .map(space -> space.floorId().value()).distinct().collect(toUnmodifiableList());
         return floors.size() == 1 ? floors.get(0) : null;
     }
 
@@ -196,7 +198,7 @@ public class MapController {
         state = new MapUiState(state.searchResults(), null, null, null, state.editMode(), List.copyOf(ids), commonFloor(List.copyOf(ids)));
         if (actions != null) {
             if (ids.isEmpty()) actions.clearFocus();
-            else if (toggle) actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).toList());
+            else if (toggle) actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).collect(toUnmodifiableList()));
             else actions.focusRoom(space.modelNodeName());
         }
         notifyListeners();
@@ -213,7 +215,7 @@ public class MapController {
         }
         if (state.editMode()) {
             List<String> ids = hitboxes.stream().map(this::findSpaceByHitbox).flatMap(Optional::stream)
-                .map(space -> space.id().value()).toList();
+                .map(space -> space.id().value()).collect(toUnmodifiableList());
             state = new MapUiState(state.searchResults(), null, null, null, true, ids, commonFloor(ids));
             if (actions != null) actions.focusSelection(hitboxes);
             notifyListeners();
@@ -231,7 +233,7 @@ public class MapController {
         // Выбирать можно только группы со строкой в дереве. В 3D-визуализацию включаем
         // и подходящие импортированные аудитории, у которых нет собственных строк.
         return spaces.stream().anyMatch(Space::edited)
-            ? spaces.stream().map(Space::modelNodeName).toList() : List.of();
+            ? spaces.stream().map(Space::modelNodeName).collect(toUnmodifiableList()) : List.of();
     }
 
     /**
@@ -272,7 +274,7 @@ public class MapController {
         }
         List<String> ids = state.selectedRoomIds();
         if (!editMode) {
-            ids = ids.stream().filter(id -> campusRepository.findSpaceById(id).isPresent()).toList();
+            ids = ids.stream().filter(id -> campusRepository.findSpaceById(id).isPresent()).collect(toUnmodifiableList());
             if (!ids.isEmpty()) ids = List.of(ids.get(ids.size() - 1));
             draftSpaces.clear();
         }
@@ -283,12 +285,21 @@ public class MapController {
             ids.isEmpty() ? lostDraft ? null : state.selectedFloorId() : commonFloor(ids));
         if (!editMode && actions != null) {
             if (lostDraft) actions.clearFocus();
-            else if (wasMultiple) actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).toList());
+            else if (wasMultiple) actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).collect(toUnmodifiableList()));
         }
         if (editMode && state.selectedCategoryId() != null) {
             selectCategory(state.selectedCategoryId(), state.selectedSubcategoryId());
             return;
         }
+        notifyListeners();
+    }
+
+    /** После импорта старые черновики и привязки выделения к узлам модели больше не действуют. */
+    public void importCampus(Campus campus) {
+        campusRepository.replaceCampus(campus);
+        draftSpaces.clear();
+        state = new MapUiState(findRooms.findByQuery(searchQuery), null, null, null, state.editMode());
+        if (actions != null) actions.clearFocus();
         notifyListeners();
     }
 
@@ -304,7 +315,7 @@ public class MapController {
         String groupId = state.selectedSubcategoryId();
         List<String> hitboxes = typeId == null ? List.of() : groupHitboxes(typeId, groupId);
         boolean lostGroup = typeId != null && hitboxes.isEmpty();
-        List<String> ids = state.selectedRoomIds().stream().filter(id -> findSpaceById(id).isPresent()).toList();
+        List<String> ids = state.selectedRoomIds().stream().filter(id -> findSpaceById(id).isPresent()).collect(toUnmodifiableList());
         boolean lostRoom = roomId != null && ids.isEmpty();
         String floorId = state.selectedFloorId();
         boolean lostFloor = floorId != null && floors().stream().noneMatch(floor -> floor.id().value().equals(floorId));
@@ -317,7 +328,7 @@ public class MapController {
             } else if (typeId != null) {
                 actions.focusCategory(hitboxes);
             } else if (state.editMode() && !ids.isEmpty()) {
-                actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).toList());
+                actions.focusSelection(selectedSpaces().stream().map(Space::modelNodeName).collect(toUnmodifiableList()));
             }
         }
         notifyListeners();
