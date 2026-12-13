@@ -1,5 +1,7 @@
 package org.rsreu.map.domain.campus;
 
+import static java.util.stream.Collectors.toUnmodifiableList;
+
 import org.rsreu.map.domain.model.BuildingId;
 import org.rsreu.map.domain.model.RoomId;
 
@@ -37,7 +39,7 @@ public record Campus(List<Building> buildings) {
         return buildings.stream()
             .flatMap(building -> building.floors().stream())
             .flatMap(floor -> floor.spaces().stream())
-            .toList();
+            .collect(toUnmodifiableList());
     }
 
     /** Проверяет уникальность помещений и согласованность типов и атрибутов во всём кампусе. */
@@ -119,7 +121,7 @@ public record Campus(List<Building> buildings) {
                     ObjectType type = space.objectType();
                     ObjectType updated = type == null ? null : changedTypes.getOrDefault(type.id(), type);
                     return space.withObjectDetails(space.displayName(), space.description(), updated, space.objectAttributes());
-                }).toList();
+                }).collect(toUnmodifiableList());
                 nextFloors.add(new Floor(floor.id(), floor.buildingId(), floor.level(), floor.heightMeters(), normalized));
             }
             nextBuildings.add(new Building(building.id(), building.name(), List.copyOf(nextFloors)));

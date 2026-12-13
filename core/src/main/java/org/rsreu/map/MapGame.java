@@ -18,6 +18,7 @@ import org.rsreu.map.content.ManifestStore;
 import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.input.CameraInputController;
 import org.rsreu.map.input.RoomPicker;
+import org.rsreu.map.input.TouchMapInput;
 import org.rsreu.map.input.WorkArea;
 import org.rsreu.map.render.BuildingRenderableSorter;
 import org.rsreu.map.render.BuildingSceneManager;
@@ -35,6 +36,23 @@ import java.util.List;
  * Основное приложение libGDX
  */
 public class MapGame extends ApplicationAdapter {
+
+    /** Платформенный интерфейс принимает команды карты в потоке libGDX. */
+    public interface TouchUi {
+        void attach(MapController controller, Runnable overview);
+    }
+
+    private final TouchUi touchUi;
+    private TouchMapInput touchInput;
+    private final BoundingBox sceneBounds = new BoundingBox();
+
+    public MapGame() {
+        this(null);
+    }
+
+    public MapGame(TouchUi touchUi) {
+        this.touchUi = touchUi;
+    }
 
     private static final String MODEL_PATH = "models/MainCampus.glb";
 
@@ -197,6 +215,25 @@ public class MapGame extends ApplicationAdapter {
             });
         }
 
+        if (touchUi != null) {
+            updateWorkAreaViewport();
+            touchInput = new TouchMapInput(cameraController, Gdx.graphics.getDensity());
+            Gdx.input.setInputProcessor(touchInput);
+            showOverview();
+            touchUi.attach(mapController, this::showOverview);
+        } else {
+            createDesktopHud();
+        }
+        Gdx.app.log("MapGame", "Application created successfully");
+    }
+
+    private void showOverview() {
+        mapController.clearSelection();
+        touchInput.reset();
+        cameraController.frame(sceneBounds);
+    }
+
+    private void createDesktopHud() {
         // Наложение интерфейса; сцена Scene2D обрабатывает ввод раньше контроллера камеры.
         // Преобразователь идентификаторов этажей переводит имя узла хитбокса ("floor2")
         // в идентификатор этажа из манифеста ("2") для заполнения редактора аудиторий.
@@ -210,8 +247,6 @@ public class MapGame extends ApplicationAdapter {
         cameraController.setPointerBlockedPredicate(hud::isPointerOverUi);
         Gdx.input.setInputProcessor(new InputMultiplexer(hud.getStage(), cameraController));
         updateWorkAreaViewport();
-
-        Gdx.app.log("MapGame", "Application created successfully");
     }
 
     /**
@@ -241,7 +276,7 @@ public class MapGame extends ApplicationAdapter {
         if (bounds == null) {
             return;
         }
-        cameraController.flyTo(bounds.getCenter(new Vector3()), FLY_ORBIT_DISTANCE);
+        cameraController.flyTo(bounds.getCenter(new Vector3()), touchUi == null ? FLY_ORBIT_DISTANCE : 2.4f);
     }
 
     /**
@@ -267,7 +302,8 @@ private void logFramebuffer() {
 
     /** Удерживает проекцию, выбор и GL-отрисовку в пределах центральной рабочей области. */
     private void updateWorkAreaViewport() {
-        hud.updateWorkArea(workArea);
+        if (hud != null) hud.updateWorkArea(workArea);
+        else workArea.set(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         camera.viewportWidth = workArea.width;
         camera.viewportHeight = workArea.height;
         camera.update();
@@ -293,6 +329,7 @@ private void logFramebuffer() {
 
             // Интерактивная изоляция этажей и подсветка аудиторий.
             roomMaterials = new RoomMaterialManager(scene.modelInstance, renderSorter);
+            if (touchUi != null) scene.modelInstance.calculateBoundingBox(sceneBounds);
             sceneManager.setRenderPasses(roomMaterials.renderPasses());
             roomPicker = new RoomPicker(scene.modelInstance.nodes);
             roomHighlighter = new RoomHighlighter(camera, workArea, roomPicker, roomMaterials);
@@ -321,12 +358,12 @@ private void logFramebuffer() {
     @Override
     public void render() {
         // Размещаем закреплённые панели до расчёта проекции и границ ввода.
-        hud.act(Gdx.graphics.getDeltaTime());
+        if (hud != null) hud.act(Gdx.graphics.getDeltaTime());
         updateWorkAreaViewport();
 
         // Обновляем камеру на основе ввода.
         cameraController.update();
-        cameraController.updatePointerState();
+        if (touchUi == null) cameraController.updatePointerState();
 
         // Обновляем анимацию непрозрачности этажей / аудиторий и подсветки.
         if (roomMaterials != null) {
@@ -367,10 +404,17 @@ private void logFramebuffer() {
     public void resize(int width, int height) {
         // Геометрия камеры и области вывода GL пересчитывается по высоте полос интерфейса
         // каждый кадр в render(); здесь пересчитывается только компоновка интерфейса.
-        if (hud != null) {
-            hud.resize(width, height);
-            if (camera != null) updateWorkAreaViewport();
+        if (hud != null) hud.resize(width, height);
+        if (camera != null) updateWorkAreaViewport();
+        if (touchInput != null && mapController.getState().selectedRoomId() == null) {
+            touchInput.reset();
+            cameraController.frame(sceneBounds);
         }
+    }
+
+    @Override
+    public void pause() {
+        if (touchInput != null) touchInput.reset();
     }
 
     @Override

@@ -19,6 +19,15 @@
         <module>desktop</module>
     </modules>
 
+    <profiles>
+        <profile>
+            <id>android</id>
+            <modules>
+                <module>android</module>
+            </modules>
+        </profile>
+    </profiles>
+
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

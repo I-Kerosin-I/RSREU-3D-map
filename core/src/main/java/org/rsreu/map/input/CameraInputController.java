@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.PerspectiveCamera;
 import com.badlogic.gdx.math.Quaternion;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.math.collision.Ray;
+import com.badlogic.gdx.math.collision.BoundingBox;
 import com.badlogic.gdx.utils.TimeUtils;
 import org.rsreu.map.render.RoomHighlighter;
 
@@ -160,6 +161,57 @@ public class CameraInputController extends InputAdapter {
      */
     public void setRoomHighlighter(RoomHighlighter roomHighlighter) {
         this.roomHighlighter = roomHighlighter;
+    }
+
+    /** Вписывает все восемь углов здания в портретную или альбомную проекцию. */
+    public void frame(BoundingBox bounds) {
+        if (!bounds.isValid() || camera.viewportWidth <= 0 || camera.viewportHeight <= 0) return;
+        beginTouch();
+        bounds.getCenter(pivot);
+        if (camera.viewportHeight > camera.viewportWidth * 1.15f) {
+            camera.direction.set(-1f, -2.05f, -0.18f).nor();
+        } else {
+            camera.direction.set(-0.25f, -0.85f, -1f).nor();
+        }
+        camera.up.set(Vector3.Y);
+        camera.normalizeUp();
+        readOrientationFromCamera();
+        Vector3 right = new Vector3(camera.direction).crs(camera.up);
+        float tanY = (float) Math.tan(Math.toRadians(camera.fieldOfView * 0.5));
+        float tanX = tanY * camera.viewportWidth / camera.viewportHeight;
+        float distance = MIN_ORBIT_DISTANCE;
+        for (int i = 0; i < 8; i++) {
+            Vector3 corner = tmpMove.set((i & 1) == 0 ? bounds.min.x : bounds.max.x,
+                (i & 2) == 0 ? bounds.min.y : bounds.max.y, (i & 4) == 0 ? bounds.min.z : bounds.max.z).sub(pivot);
+            float span = Math.max(Math.abs(corner.dot(right)) / tanX, Math.abs(corner.dot(camera.up)) / tanY);
+            distance = Math.max(distance, span * 1.08f - corner.dot(camera.direction));
+        }
+        orbitDistance = targetOrbitDistance = distance;
+        camera.position.set(pivot).mulAdd(camera.direction, -distance);
+        camera.update();
+    }
+
+    void beginTouch() {
+        cancelGesture();
+        flying = false;
+        readOrientationFromCamera();
+        updatePivot();
+    }
+
+    void tap(int x, int y) {
+        if (roomHighlighter != null) roomHighlighter.onClick(x, y);
+    }
+
+    void rotateTouch(float dx, float dy) {
+        orbit(-dx * ROTATION_SPEED, -dy * ROTATION_SPEED);
+    }
+
+    void transformTouch(float dx, float dy, float distanceRatio) {
+        float units = 2f * orbitDistance * (float) Math.tan(Math.toRadians(camera.fieldOfView * 0.5))
+            / camera.viewportHeight;
+        tmpRight.set(camera.direction).crs(camera.up).nor();
+        moveCameraAndPivot(tmpMove.set(tmpRight).scl(-dx * units).mulAdd(camera.up, dy * units));
+        targetOrbitDistance = clamp(targetOrbitDistance * distanceRatio, MIN_ORBIT_DISTANCE, MAX_ORBIT_DISTANCE);
     }
 
     /**

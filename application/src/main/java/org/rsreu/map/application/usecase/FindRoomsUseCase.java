@@ -1,5 +1,7 @@
 package org.rsreu.map.application.usecase;
 
+import static java.util.stream.Collectors.toUnmodifiableList;
+
 import org.rsreu.map.application.port.CampusRepository;
 import org.rsreu.map.domain.campus.Campus;
 import org.rsreu.map.domain.campus.ObjectCatalog;
@@ -37,7 +39,7 @@ public class FindRoomsUseCase {
         return campus.getAllSpaces().stream()
             .filter(space -> matchesQuery(space, lowerQuery))
             .sorted(Comparator.comparing(Space::displayName))
-            .toList();
+            .collect(toUnmodifiableList());
     }
 
     /**
@@ -57,7 +59,7 @@ public class FindRoomsUseCase {
             .filter(space -> group == null || (space.objectGroup() != null
                 && ObjectCatalog.key(group).equals(ObjectCatalog.key(space.objectGroup()))))
             .sorted(Comparator.comparing(Space::displayName))
-            .toList();
+            .collect(toUnmodifiableList());
     }
 
     private boolean matchesQuery(Space space, String lowerQuery) {

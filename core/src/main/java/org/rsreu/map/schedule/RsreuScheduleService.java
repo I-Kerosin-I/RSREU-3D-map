@@ -1,5 +1,7 @@
 package org.rsreu.map.schedule;
 
+import static java.util.stream.Collectors.toUnmodifiableList;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -71,7 +73,7 @@ public final class RsreuScheduleService implements ScheduleSource {
         List<ScheduleOption> options = directory == ScheduleDirectory.GROUP ? groupOptions : lecturerOptions;
         if (options == null) {
             options = readOptions(get(directoryUrl(directory)), directory == ScheduleDirectory.GROUP ? "group" : "lecturer")
-                .stream().filter(option -> option.id() > 0).toList();
+                .stream().filter(option -> option.id() > 0).collect(toUnmodifiableList());
             if (directory == ScheduleDirectory.GROUP) groupOptions = options;
             else lecturerOptions = options;
         }

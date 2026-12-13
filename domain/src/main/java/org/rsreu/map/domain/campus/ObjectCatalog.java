@@ -1,5 +1,7 @@
 package org.rsreu.map.domain.campus;
 
+import static java.util.stream.Collectors.toUnmodifiableList;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -71,7 +73,7 @@ public final class ObjectCatalog {
         Map<String, List<AttributeDefinition>> definitions = new LinkedHashMap<>();
         usage.forEach((id, forType) -> definitions.put(id, forType.values().stream()
             .map(value -> new AttributeDefinition(value.first.name(), value.first.kind(), List.copyOf(value.options.values())))
-            .toList()));
+            .collect(toUnmodifiableList())));
         return new ObjectCatalog(List.copyOf(types.values()), Map.copyOf(definitions));
     }
 
@@ -87,6 +89,6 @@ public final class ObjectCatalog {
 
     /** Убирает крайние и повторные пробелы, переводит в нижний регистр. */
     public static String key(String text) {
-        return text.strip().replaceAll("(?U)\\s+", " ").toLowerCase(Locale.ROOT);
+        return text.strip().replaceAll("[\\s\\p{Z}\\u0085]+", " ").toLowerCase(Locale.ROOT);
     }
 }
