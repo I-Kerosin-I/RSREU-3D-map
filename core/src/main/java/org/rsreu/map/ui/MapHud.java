@@ -448,6 +448,9 @@ public final class MapHud implements Disposable {
         if (scheduleOpen) scheduleCell.width(right);
         displayedObjectsWidth = left;
         displayedScheduleWidth = right;
+        // При свёрнутой панели оставляем над этажами место для кнопки её раскрытия.
+        workRegion.getCell(floorSelector.getActor()).padTop(UiTheme.SPACE_M
+            + (objectsOpen ? 0f : PanelToggleButton.HEIGHT + UiTheme.SPACE_S));
         contentRegion.invalidateHierarchy();
         root.validate();
         contentRegion.validate();
