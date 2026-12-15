@@ -40,6 +40,33 @@
         </dependency>
     </dependencies>
 
+    <profiles>
+        <profile>
+            <id>windows-package</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.7.0</version>
+                        <executions>
+                            <execution>
+                                <id>package-runtime-dependencies</id>
+                                <phase>package</phase>
+                                <goals><goal>copy-dependencies</goal></goals>
+                                <configuration>
+                                    <includeScope>runtime</includeScope>
+                                    <excludeClassifiers>natives-linux,natives-linux-arm32,natives-linux-arm64,natives-macos,natives-macos-arm64,natives-windows-x86</excludeClassifiers>
+                                    <outputDirectory>${project.build.directory}/package-input</outputDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
     <build>
         <plugins>
             <plugin>
