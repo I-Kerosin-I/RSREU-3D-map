@@ -39,7 +39,8 @@ public final class ManifestStore implements CampusStore {
     }
 
     public ManifestStore() {
-        this(null);
+        this(System.getProperty("rsreu.manifest") == null
+            ? null : Path.of(System.getProperty("rsreu.manifest")));
     }
 
     public ManifestStore(Path localPath) {

@@ -51,3 +51,15 @@ cd "D:\Projects\RSREU 3D Map"; mvn compile -q 2>&1 | Select-String -Pattern "ERR
 ```
 
 Запуск из IDE: `org.rsreu.map.desktop.DesktopLauncher`, classpath модуля `desktop`, рабочий каталог — корень репозитория. Подробности и ограничения запуска тестов — в [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Переносимая сборка Windows
+
+В Windows запустите из корня проекта, указав путь к установленному JDK 17 с jpackage.
+
+```powershell
+./desktop/package.ps1 -Jdk 'C:\Program Files\Java\jdk-17'
+```
+
+Скрипт собирает проект Maven и создаёт папку приложения и ZIP в `artifacts/windows/<дата-время>`. В комплект входят EXE, Java, библиотеки, текущая модель и манифест. Для другого компьютера перенесите ZIP, распакуйте целиком и запустите `RSREU 3D Map.exe`. Сборка рассчитана на Windows x64, установка Java не требуется. Для расписания нужен интернет.
+
+Рабочий манифест переносимой сборки находится в `app/assets/manifest.json`. Путь задан параметром JVM `rsreu.manifest` относительно каталога приложения через переменную jpackage `$APPDIR` и не зависит от того, из какой папки запущен EXE. Изменения в редакторе и импорт сохраняются в этот файл. Папка приложения должна быть доступна для записи.
