@@ -115,7 +115,7 @@ public final class ObjectBrowserPanel {
         hoveredNode = null;
 
         campus.getAllSpaces().stream()
-            .filter(Space::edited)
+//            .filter(Space::edited)
             .sorted(Comparator.comparing((Space space) -> space.objectType().name())
                 .thenComparing(space -> space.objectType().id())
                 .thenComparing(MapController::objectGroupId, Comparator.nullsLast(Comparator.naturalOrder()))

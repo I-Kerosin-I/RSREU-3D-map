@@ -1,6 +1,7 @@
 *.blend
 *.blend1
 *.py
+~$*
 artifacts
 assets/Фото снаружи
 target/
